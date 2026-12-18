@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionOverrides><actionName>View</actionName><content>HR_Contract_Record</content><formFactor>Large</formFactor><type>Flexipage</type></actionOverrides>
+    <actionOverrides><actionName>View</actionName><content>HR_Contract_Record</content><formFactor>Small</formFactor><type>Flexipage</type></actionOverrides>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <enableReports>true</enableReports>
+    <label>Contrato laboral</label>
+    <nameField>
+        <displayFormat>CON-{00000}</displayFormat>
+        <label>Folio de contrato</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Contratos laborales</pluralLabel>
+    <sharingModel>ControlledByParent</sharingModel>
+</CustomObject>

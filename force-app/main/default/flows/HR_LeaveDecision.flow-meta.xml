@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls><name>RecordDecision</name><label>Registrar decisión</label><locationX>0</locationX><locationY>0</locationY><actionName>HR_LeaveDecisionAction</actionName><actionType>apex</actionType><flowTransactionModel>CurrentTransaction</flowTransactionModel><inputParameters><name>entries</name><value><elementReference>$Record</elementReference></value></inputParameters><nameSegment>HR_LeaveDecisionAction</nameSegment></actionCalls>
+    <apiVersion>68.0</apiVersion><interviewLabel>Decisión de ausencia {!$Flow.CurrentDateTime}</interviewLabel><label>Decisión de ausencia</label><processType>AutoLaunchedFlow</processType>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>RecordDecision</targetReference></connector><filterFormula>ISCHANGED({!$Record.HR_Status__c})</filterFormula><object>HR_Leave_Request__c</object><recordTriggerType>Update</recordTriggerType><triggerType>RecordAfterSave</triggerType></start><status>Active</status>
+</Flow>

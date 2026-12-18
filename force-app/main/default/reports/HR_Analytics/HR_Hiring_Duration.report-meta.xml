@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>HR_Application__c$HR_Time_To_Hire__c</field>
+        <aggregateTypes>Average</aggregateTypes>
+    </columns>
+    <description>Días desde creación de la vacante hasta contratación de cada postulación incorporada.</description>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>HR_Application__c$HR_Job_Requisition__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Tiempo medio de contratación</name>
+    <reportType>HR_Recruiting_Analytics__c</reportType>
+    <scope>organization</scope>
+    <showDetails>false</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+</Report>

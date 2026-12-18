@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>HR_Time_To_Hire__c</fullName><formula>IF(OR(ISBLANK(HR_Hired_Date__c),ISBLANK(HR_Converted_Employee__c),HR_Hired_Date__c &lt; DATEVALUE(HR_Job_Requisition__r.CreatedDate)),NULL,HR_Hired_Date__c - DATEVALUE(HR_Job_Requisition__r.CreatedDate))</formula><formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs><label>Días hasta contratación</label><precision>10</precision><scale>0</scale><type>Number</type></CustomField>

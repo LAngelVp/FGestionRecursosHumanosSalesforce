@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Hiring_Manager__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Responsable de contratación</label>
+    <referenceTo>User</referenceTo>
+    <relationshipLabel>Vacantes</relationshipLabel>
+    <relationshipName>HR_HiringOpenings</relationshipName>
+    <type>Lookup</type>
+</CustomField>

@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <enableReports>true</enableReports>
+    <label>Concepto de recibo</label>
+    <nameField>
+        <displayFormat>LIN-{00000}</displayFormat>
+        <label>Concepto de recibo</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Conceptos de recibo</pluralLabel>
+    <sharingModel>ControlledByParent</sharingModel>
+</CustomObject>

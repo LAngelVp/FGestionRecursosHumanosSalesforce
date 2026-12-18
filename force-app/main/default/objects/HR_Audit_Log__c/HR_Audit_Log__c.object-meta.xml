@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <enableReports>true</enableReports>
+    <label>Evidencia de RH</label>
+    <nameField>
+        <displayFormat>AUD-{00000}</displayFormat>
+        <label>Folio de evidencia</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Evidencias de RH</pluralLabel>
+    <sharingModel>Private</sharingModel>
+</CustomObject>

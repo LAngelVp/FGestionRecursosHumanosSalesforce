@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Status__c</fullName>
+    <label>Estado</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Borrador</fullName>
+                <default>true</default>
+                <label>Borrador</label>
+            </value>
+            <value>
+                <fullName>Pendiente_Jefe</fullName>
+                <default>false</default>
+                <label>Pendiente de jefe</label>
+            </value>
+            <value>
+                <fullName>Pendiente_RH</fullName>
+                <default>false</default>
+                <label>Pendiente de RH</label>
+            </value>
+            <value>
+                <fullName>Aprobada</fullName>
+                <default>false</default>
+                <label>Aprobada</label>
+            </value>
+            <value>
+                <fullName>Rechazada</fullName>
+                <default>false</default>
+                <label>Rechazada</label>
+            </value>
+            <value>
+                <fullName>Cancelada</fullName>
+                <default>false</default>
+                <label>Cancelada</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

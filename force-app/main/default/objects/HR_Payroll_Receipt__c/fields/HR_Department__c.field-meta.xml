@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>HR_Department__c</fullName><deleteConstraint>Restrict</deleteConstraint><label>Departamento al cálculo</label><referenceTo>HR_Department__c</referenceTo><relationshipName>HR_PayrollCosts</relationshipName><type>Lookup</type></CustomField>

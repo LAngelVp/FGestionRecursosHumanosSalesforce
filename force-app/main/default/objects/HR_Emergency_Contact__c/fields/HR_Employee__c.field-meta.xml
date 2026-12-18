@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Employee__c</fullName>
+    <label>Empleado</label>
+    <referenceTo>HR_Employee__c</referenceTo>
+    <relationshipLabel>Contactos de emergencia</relationshipLabel>
+    <relationshipName>HR_EmergencyContacts</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

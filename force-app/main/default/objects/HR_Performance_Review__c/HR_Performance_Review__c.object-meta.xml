@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <enableReports>true</enableReports>
+    <label>Evaluación de desempeño</label>
+    <nameField>
+        <displayFormat>DES-{00000}</displayFormat>
+        <label>Evaluación de desempeño</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Evaluaciones de desempeño</pluralLabel>
+    <sharingModel>ControlledByParent</sharingModel>
+</CustomObject>

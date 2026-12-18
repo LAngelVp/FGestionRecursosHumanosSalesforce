@@ -1,0 +1,34 @@
+<template>
+    <lightning-card title={labels.title} icon-name="standard:employee">
+        <div class="slds-p-horizontal_medium">
+            <lightning-tabset>
+                <lightning-tab label={labels.self}>
+                    <template lwc:if={person.data}><lightning-record-form record-id={person.data.Id} object-api-name={employeeObject} fields={employeeFields} mode="readonly"></lightning-record-form></template>
+                    <template lwc:elseif={person.error}><p role="alert">{labels.noIdentity}</p></template>
+                </lightning-tab>
+                <lightning-tab label={labels.attendance}><c-hr-attendance-clock></c-hr-attendance-clock></lightning-tab>
+                <lightning-tab label={labels.vacation}>
+                    <template lwc:if={credit.error}><p role="alert">{labels.noIdentity}</p></template>
+                    <template lwc:elseif={hasCredit}><p class="slds-text-heading_small">{labels.balance}: <lightning-formatted-number value={credit.data}></lightning-formatted-number></p></template>
+                    <lightning-record-edit-form object-api-name={leaveObject} onsubmit={submit}>
+                        <lightning-input-field field-name={fields.kind} required></lightning-input-field>
+                        <lightning-input-field field-name={fields.start} required></lightning-input-field>
+                        <lightning-input-field field-name={fields.end} required></lightning-input-field>
+                        <lightning-input-field field-name={fields.comments}></lightning-input-field>
+                        <lightning-button type="submit" label={labels.submit} variant="brand" disabled={busy}></lightning-button>
+                    </lightning-record-edit-form>
+                    <template lwc:if={requests.error}><p role="alert">{labels.denied}</p></template>
+                    <template lwc:elseif={hasMine}><lightning-datatable key-field="Id" columns={columns} data={requests.data} hide-checkbox-column></lightning-datatable></template>
+                    <template lwc:elseif={requests.data}><p>{labels.empty}</p></template>
+                </lightning-tab>
+                <lightning-tab label={labels.team}>
+                    <template lwc:if={pending.error}><p role="alert">{labels.denied}</p></template>
+                    <template lwc:elseif={hasTeam}><lightning-datatable key-field="Id" columns={teamColumns} data={pending.data} onrowaction={resolve} hide-checkbox-column></lightning-datatable></template>
+                    <template lwc:elseif={pending.data}><p>{labels.empty}</p></template>
+                </lightning-tab>
+            </lightning-tabset>
+            <lightning-spinner lwc:if={busy} alternative-text={labels.loading} size="small"></lightning-spinner>
+            <p aria-live="polite">{message}</p>
+        </div>
+    </lightning-card>
+</template>

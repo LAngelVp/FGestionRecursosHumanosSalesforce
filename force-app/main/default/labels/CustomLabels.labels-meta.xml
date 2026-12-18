@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels><fullName>HR_GEN_ERR_CONFIG</fullName><language>es</language><protected>false</protected><shortDescription>Configuración no válida</shortDescription><value>La configuración necesaria no está disponible o no es válida.</value></labels>
+    <labels><fullName>HR_GEN_ERR_QUERY_NOT_FOUND</fullName><language>es</language><protected>false</protected><shortDescription>Consulta no disponible</shortDescription><value>La consulta no existe o está inactiva.</value></labels>
+    <labels><fullName>HR_GEN_ERR_INVALID_OBJECT</fullName><language>es</language><protected>false</protected><shortDescription>Objeto no válido</shortDescription><value>El objeto configurado no se puede consultar.</value></labels>
+    <labels><fullName>HR_GEN_ERR_INVALID_QUERY</fullName><language>es</language><protected>false</protected><shortDescription>Plan de consulta no válido</shortDescription><value>Compruebe los campos, filtros, orden y límite de la consulta.</value></labels>
+    <labels><fullName>HR_GEN_ERR_HANDLER_NOT_FOUND</fullName><language>es</language><protected>false</protected><shortDescription>Manejador no encontrado</shortDescription><value>No se encontró la clase configurada para el evento.</value></labels>
+    <labels><fullName>HR_GEN_ERR_HANDLER_INVALID</fullName><language>es</language><protected>false</protected><shortDescription>Manejador incompatible</shortDescription><value>El manejador no cumple el contrato del evento.</value></labels>
+    <labels><fullName>HR_GEN_ERR_TRIGGER_CONTEXT</fullName><language>es</language><protected>false</protected><shortDescription>Contexto no válido</shortDescription><value>La operación requiere un contexto de trigger válido.</value></labels>
+    <labels><fullName>HR_AUD_ERR_APPEND</fullName><language>es</language><protected>false</protected><shortDescription>Auditoría no registrada</shortDescription><value>No se pudo registrar la evidencia de auditoría.</value></labels>
+    <labels><fullName>HR_EMP_HDR_DIRECTORY</fullName><language>es</language><protected>false</protected><shortDescription>Directorio</shortDescription><value>Directorio de empleados</value></labels>
+    <labels><fullName>HR_EMP_LBL_FIRST_NAME</fullName><language>es</language><protected>false</protected><shortDescription>Nombre</shortDescription><value>Nombre</value></labels>
+    <labels><fullName>HR_EMP_LBL_LAST_NAME</fullName><language>es</language><protected>false</protected><shortDescription>Apellidos</shortDescription><value>Apellidos</value></labels>
+    <labels><fullName>HR_EMP_LBL_DEPARTMENT</fullName><language>es</language><protected>false</protected><shortDescription>Departamento</shortDescription><value>Departamento</value></labels>
+    <labels><fullName>HR_EMP_LBL_NUMBER</fullName><language>es</language><protected>false</protected><shortDescription>Folio</shortDescription><value>Folio</value></labels>
+    <labels><fullName>HR_EMP_BTN_SEARCH</fullName><language>es</language><protected>false</protected><shortDescription>Buscar</shortDescription><value>Buscar</value></labels>
+    <labels><fullName>HR_EMP_MSG_EMPTY</fullName><language>es</language><protected>false</protected><shortDescription>Sin coincidencias</shortDescription><value>No hay empleados visibles que coincidan con la búsqueda.</value></labels>
+    <labels><fullName>HR_EMP_MSG_LOADING</fullName><language>es</language><protected>false</protected><shortDescription>Cargando</shortDescription><value>Cargando registros</value></labels>
+    <labels><fullName>HR_EMP_ERR_DIRECTORY</fullName><language>es</language><protected>false</protected><shortDescription>Error de lectura</shortDescription><value>No se pudo leer el directorio con los permisos actuales.</value></labels>
+    <labels><fullName>HR_EMP_ERR_HISTORY</fullName><language>es</language><protected>false</protected><shortDescription>Error de historial</shortDescription><value>No se pudo registrar el historial salarial.</value></labels>
+    <labels><fullName>HR_AUD_ERR_IMMUTABLE</fullName><language>es</language><protected>false</protected><shortDescription>Protección de evidencia</shortDescription><value>La evidencia solo admite altas desde el servicio de auditoría.</value></labels>
+    <labels><fullName>HR_ORG_HDR_CHART</fullName><language>es</language><protected>false</protected><shortDescription>Organigrama</shortDescription><value>Organigrama</value></labels>
+    <labels><fullName>HR_ORG_MSG_WINDOW</fullName><language>es</language><protected>false</protected><shortDescription>Alcance del organigrama</shortDescription><value>Vista limitada a los empleados accesibles en esta consulta.</value></labels>
+    <labels><fullName>HR_EMP_HDR_DOCUMENTS</fullName><language>es</language><protected>false</protected><shortDescription>Documentación</shortDescription><value>Documentos del contrato</value></labels>
+    <labels><fullName>HR_EMP_LBL_UPLOAD</fullName><language>es</language><protected>false</protected><shortDescription>Subir archivo</shortDescription><value>Adjuntar documento</value></labels>
+    <labels><fullName>HR_EMP_BTN_FILES</fullName><language>es</language><protected>false</protected><shortDescription>Archivos</shortDescription><value>Ver archivos del contrato</value></labels>
+    <labels><fullName>HR_ASI_ERR_MARK</fullName><language>es</language><protected>false</protected><shortDescription>Marcaje no válido</shortDescription><value>Compruebe el turno, el día laboral y los marcajes abiertos.</value></labels>
+    <labels><fullName>HR_ASI_HDR_CLOCK</fullName><language>es</language><protected>false</protected><shortDescription>Asistencia</shortDescription><value>Mi asistencia</value></labels>
+    <labels><fullName>HR_ASI_BTN_IN</fullName><language>es</language><protected>false</protected><shortDescription>Entrada</shortDescription><value>Registrar entrada</value></labels>
+    <labels><fullName>HR_ASI_BTN_OUT</fullName><language>es</language><protected>false</protected><shortDescription>Salida</shortDescription><value>Registrar salida</value></labels>
+    <labels><fullName>HR_ASI_LBL_LOCATION</fullName><language>es</language><protected>false</protected><shortDescription>Ubicación opcional</shortDescription><value>Incluir ubicación en la entrada</value></labels>
+    <labels><fullName>HR_ASI_MSG_SAVED</fullName><language>es</language><protected>false</protected><shortDescription>Marcaje registrado</shortDescription><value>Marcaje registrado.</value></labels>
+    <labels><fullName>HR_VAC_ERR_BALANCE</fullName><language>es</language><protected>false</protected><shortDescription>Saldo o fechas no válidos</shortDescription><value>Compruebe las fechas, el periodo y los días disponibles.</value></labels>
+    <labels><fullName>HR_APR_ERR_DECISION</fullName><language>es</language><protected>false</protected><shortDescription>Decisión no autorizada</shortDescription><value>La operación no está permitida para este usuario o estado.</value></labels>
+    <labels><fullName>HR_GEN_ERR_IDENTITY</fullName><language>es</language><protected>false</protected><shortDescription>Vínculo de empleado</shortDescription><value>Se requiere un único expediente visible vinculado al usuario.</value></labels>
+    <labels><fullName>HR_EMP_HDR_SELF</fullName><language>es</language><protected>false</protected><shortDescription>Autoservicio</shortDescription><value>Autoservicio de RH</value></labels>
+    <labels><fullName>HR_EMP_LBL_SELF</fullName><language>es</language><protected>false</protected><shortDescription>Mis datos</shortDescription><value>Mis datos</value></labels>
+    <labels><fullName>HR_VAC_HDR_MINE</fullName><language>es</language><protected>false</protected><shortDescription>Mis vacaciones</shortDescription><value>Mis vacaciones</value></labels>
+    <labels><fullName>HR_APR_HDR_TEAM</fullName><language>es</language><protected>false</protected><shortDescription>Equipo</shortDescription><value>Aprobaciones de mi equipo</value></labels>
+    <labels><fullName>HR_VAC_LBL_START</fullName><language>es</language><protected>false</protected><shortDescription>Fecha inicial</shortDescription><value>Desde</value></labels>
+    <labels><fullName>HR_VAC_LBL_END</fullName><language>es</language><protected>false</protected><shortDescription>Fecha final</shortDescription><value>Hasta</value></labels>
+    <labels><fullName>HR_VAC_LBL_TYPE</fullName><language>es</language><protected>false</protected><shortDescription>Tipo</shortDescription><value>Tipo de ausencia</value></labels>
+    <labels><fullName>HR_VAC_LBL_BALANCE</fullName><language>es</language><protected>false</protected><shortDescription>Saldo</shortDescription><value>Días disponibles este año</value></labels>
+    <labels><fullName>HR_VAC_BTN_REQUEST</fullName><language>es</language><protected>false</protected><shortDescription>Solicitar</shortDescription><value>Enviar solicitud</value></labels>
+    <labels><fullName>HR_APR_BTN_ACCEPT</fullName><language>es</language><protected>false</protected><shortDescription>Aprobar</shortDescription><value>Aprobar</value></labels>
+    <labels><fullName>HR_APR_BTN_REJECT</fullName><language>es</language><protected>false</protected><shortDescription>Rechazar</shortDescription><value>Rechazar</value></labels>
+    <labels><fullName>HR_VAC_LBL_STATUS</fullName><language>es</language><protected>false</protected><shortDescription>Estado</shortDescription><value>Estado</value></labels>
+    <labels><fullName>HR_VAC_MSG_EMPTY</fullName><language>es</language><protected>false</protected><shortDescription>Sin solicitudes</shortDescription><value>No hay solicitudes para mostrar.</value></labels>
+    <labels><fullName>HR_VAC_MSG_SAVED</fullName><language>es</language><protected>false</protected><shortDescription>Operación registrada</shortDescription><value>La operación se ha registrado.</value></labels>
+    <labels><fullName>HR_NOM_ERR_RUN</fullName><language>es</language><protected>false</protected><shortDescription>Cálculo no permitido</shortDescription><value>Compruebe el acceso, el periodo, la ventana de cálculo y sus reglas.</value></labels>
+    <labels><fullName>HR_INT_ERR_PROVIDER</fullName><language>es</language><protected>false</protected><shortDescription>Proveedor no disponible</shortDescription><value>No se completó la operación con el proveedor autorizado.</value></labels>
+    <labels><fullName>HR_NOM_HDR_CONSOLE</fullName><language>es</language><protected>false</protected><shortDescription>Nómina</shortDescription><value>Consola de nómina</value></labels>
+    <labels><fullName>HR_NOM_HDR_RECEIPT</fullName><language>es</language><protected>false</protected><shortDescription>Recibo</shortDescription><value>Recibo de nómina de prácticas</value></labels>
+    <labels><fullName>HR_NOM_LBL_PERIOD</fullName><language>es</language><protected>false</protected><shortDescription>Periodo</shortDescription><value>Periodo de nómina</value></labels>
+    <labels><fullName>HR_NOM_LBL_GROSS</fullName><language>es</language><protected>false</protected><shortDescription>Percepciones</shortDescription><value>Percepciones</value></labels>
+    <labels><fullName>HR_NOM_LBL_DEDUCTIONS</fullName><language>es</language><protected>false</protected><shortDescription>Deducciones</shortDescription><value>Deducciones</value></labels>
+    <labels><fullName>HR_NOM_LBL_NET</fullName><language>es</language><protected>false</protected><shortDescription>Neto</shortDescription><value>Neto</value></labels>
+    <labels><fullName>HR_NOM_LBL_CONCEPT</fullName><language>es</language><protected>false</protected><shortDescription>Concepto</shortDescription><value>Concepto</value></labels>
+    <labels><fullName>HR_NOM_LBL_AMOUNT</fullName><language>es</language><protected>false</protected><shortDescription>Importe</shortDescription><value>Importe</value></labels>
+    <labels><fullName>HR_NOM_BTN_CALCULATE</fullName><language>es</language><protected>false</protected><shortDescription>Calcular</shortDescription><value>Calcular periodo</value></labels>
+    <labels><fullName>HR_NOM_BTN_EXPORT</fullName><language>es</language><protected>false</protected><shortDescription>Exportar</shortDescription><value>Exportar prenómina</value></labels>
+    <labels><fullName>HR_NOM_BTN_REFRESH</fullName><language>es</language><protected>false</protected><shortDescription>Actualizar</shortDescription><value>Actualizar estado</value></labels>
+    <labels><fullName>HR_NOM_MSG_STARTED</fullName><language>es</language><protected>false</protected><shortDescription>Iniciado</shortDescription><value>Cálculo encolado.</value></labels>
+    <labels><fullName>HR_ONB_LBL_TASK_IT</fullName><language>es</language><protected>false</protected><shortDescription>Alta TI</shortDescription><value>Preparar accesos y equipo</value></labels>
+    <labels><fullName>HR_ONB_LBL_TASK_PEOPLE</fullName><language>es</language><protected>false</protected><shortDescription>Alta RH</shortDescription><value>Validar el expediente de incorporación</value></labels>
+    <labels><fullName>HR_ONB_LBL_TASK_MANAGER</fullName><language>es</language><protected>false</protected><shortDescription>Alta jefe</shortDescription><value>Organizar la bienvenida del equipo</value></labels>
+    <labels><fullName>HR_ONB_ERR_CONVERT</fullName><language>es</language><protected>false</protected><shortDescription>Alta no válida</shortDescription><value>No se completó el alta. Revise el candidato, la vacante y las asignaciones.</value></labels>
+    <labels><fullName>HR_DES_HDR_REVIEW</fullName><language>es</language><protected>false</protected><shortDescription>Evaluación</shortDescription><value>Evaluación de desempeño</value></labels>
+    <labels><fullName>HR_DES_LBL_EMPLOYEE</fullName><language>es</language><protected>false</protected><shortDescription>Empleado</shortDescription><value>Empleado a evaluar</value></labels>
+    <labels><fullName>HR_DES_BTN_SAVE</fullName><language>es</language><protected>false</protected><shortDescription>Registrar</shortDescription><value>Registrar evaluación</value></labels>
+    <labels><fullName>HR_DES_ERR_REVIEW</fullName><language>es</language><protected>false</protected><shortDescription>Evaluación no válida</shortDescription><value>Revise sus permisos, el ciclo, la puntuación y los objetivos.</value></labels>
+    <labels><fullName>HR_DES_MSG_SAVED</fullName><language>es</language><protected>false</protected><shortDescription>Evaluación registrada</shortDescription><value>Evaluación registrada.</value></labels>
+    <labels><fullName>HR_DES_LBL_GOALS</fullName><language>es</language><protected>false</protected><shortDescription>Objetivos</shortDescription><value>Objetivos de desarrollo</value></labels>
+    <labels><fullName>HR_CAP_HDR_CATALOG</fullName><language>es</language><protected>false</protected><shortDescription>Catálogo</shortDescription><value>Catálogo de formación</value></labels>
+    <labels><fullName>HR_CAP_LBL_COURSE</fullName><language>es</language><protected>false</protected><shortDescription>Curso</shortDescription><value>Curso</value></labels>
+    <labels><fullName>HR_CAP_LBL_HOURS</fullName><language>es</language><protected>false</protected><shortDescription>Duración</shortDescription><value>Horas</value></labels>
+    <labels><fullName>HR_CAP_BTN_ENROLL</fullName><language>es</language><protected>false</protected><shortDescription>Inscripción</shortDescription><value>Inscribirme</value></labels>
+    <labels><fullName>HR_CAP_MSG_SAVED</fullName><language>es</language><protected>false</protected><shortDescription>Inscrito</shortDescription><value>Inscripción registrada.</value></labels>
+    <labels><fullName>HR_CAP_ERR_ENROLL</fullName><language>es</language><protected>false</protected><shortDescription>Inscripción no disponible</shortDescription><value>Compruebe el acceso al curso y si ya está inscrito.</value></labels>
+    <labels><fullName>HR_CAP_MSG_EMPTY</fullName><language>es</language><protected>false</protected><shortDescription>Sin cursos</shortDescription><value>No hay cursos visibles.</value></labels>
+</CustomLabels>

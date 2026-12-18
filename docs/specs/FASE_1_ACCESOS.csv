@@ -1,0 +1,14 @@
+Object,Fields,Admin,Nomina,Gerente,Empleado
+Department,Code Parent_Department Manager Is_Active,rce,r,r,r
+Department,Cost_Center,rce,r,-,-
+Position,Code Department Level,rce,r,r,r
+Position,Min_Salary Max_Salary,rce,r,-,-
+Employee,First_Name Last_Name Department Position Manager,rce,r,r,r
+Employee,User Email Hire_Date Termination_Date Status,rce,r,-,-
+Employee,Tax_ID Current_Salary Bank_Account,rce,r,-,-
+Employee,SSN,rce,-,-,-
+Contract,Employee Contract_Type Start_Date End_Date Status Signed_Date,rce,r,-,-
+Salary_History,Employee Previous_Salary New_Salary Effective_Date Reason,rc,r,-,-
+Salary_History,Approved_By,r,r,-,-
+Emergency_Contact,Employee Contact_Name Relationship Phone,rce,-,-,-
+Audit_Log,Object_Name Record_Id Action Field_Changes_JSON Executed_By Timestamp,rc,-,-,-

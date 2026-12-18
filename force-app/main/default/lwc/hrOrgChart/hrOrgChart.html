@@ -1,0 +1,11 @@
+<template>
+    <lightning-card title={labels.title} icon-name="standard:hierarchy">
+        <div class="slds-p-horizontal_medium slds-is-relative" aria-live="polite">
+            <p class="slds-text-body_small slds-m-bottom_small">{labels.windowLabel}</p>
+            <template lwc:if={result.error}><p class="slds-text-color_error" role="alert">{labels.error}</p></template>
+            <template lwc:elseif={hasRows}><lightning-tree header={labels.title} items={items} onselect={openEmployee}></lightning-tree></template>
+            <template lwc:elseif={result.data}><p>{labels.empty}</p></template>
+            <template lwc:else><lightning-spinner alternative-text={labels.loading} size="small"></lightning-spinner></template>
+        </div>
+    </lightning-card>
+</template>

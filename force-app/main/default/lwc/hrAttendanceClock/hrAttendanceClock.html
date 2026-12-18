@@ -1,0 +1,10 @@
+<template>
+    <lightning-layout multiple-rows vertical-align="end">
+        <lightning-layout-item padding="around-small"><lightning-input type="checkbox" label={labels.location} checked={useLocation} onchange={toggle} disabled={busy}></lightning-input></lightning-layout-item>
+        <lightning-layout-item padding="around-small"><lightning-button-group>
+            <lightning-button variant="brand" name="in" label={labels.enter} onclick={mark} disabled={busy}></lightning-button>
+            <lightning-button name="out" label={labels.leave} onclick={mark} disabled={busy}></lightning-button>
+        </lightning-button-group></lightning-layout-item>
+    </lightning-layout>
+    <p class="slds-p-horizontal_small" aria-live="polite">{message}</p>
+</template>

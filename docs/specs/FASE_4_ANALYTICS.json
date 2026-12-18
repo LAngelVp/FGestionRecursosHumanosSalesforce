@@ -1,0 +1,13 @@
+{
+  "tabs": {
+    "HR_Job_Requisition__c":["Vacantes","object","Admin"],"HR_Candidate__c":["Candidatos","object","Admin"],"HR_Application__c":["Postulaciones","object","Admin"],
+    "HR_Training_Course__c":["Cursos","object","Admin"],"HR_Performance":["Desempeño","hrPerformanceEvaluation","Admin Gerente"],"HR_Training":["Formación","hrTrainingCatalog","Admin Gerente Empleado"]
+  },
+  "reports": [
+    {"name":"HR_Cohort_Rotation","type":"HR_Employee_Analytics","object":"HR_Employee__c","group":"HR_Department__c","measure":"HR_Cohort_Exit__c","aggregate":"Average","label":"Rotación de la cohorte inicial","description":"Porcentaje de bajas del año sobre la cohorte activa al inicio del año natural."},
+    {"name":"HR_Recorded_Absence","type":"HR_Attendance_Analytics","object":"HR_Attendance_Log__c","group":"HR_Date__c","dateGroup":"Month","measure":"HR_Absence_Rate__c","aggregate":"Average","label":"Ausentismo registrado","description":"Porcentaje de marcajes clasificados como falta entre los marcajes con estado."},
+    {"name":"HR_Department_Cost","type":"HR_Payroll_Analytics","object":"HR_Payroll_Receipt__c","group":"HR_Department__c","measure":"HR_Recognized_Cost__c","aggregate":"Sum","label":"Coste por departamento","description":"Percepciones de periodos calculados agrupadas por departamento al cálculo."},
+    {"name":"HR_Employee_Tenure","type":"HR_Employee_Analytics","object":"HR_Employee__c","group":"HR_Department__c","measure":"HR_Tenure_Days__c","aggregate":"Average","label":"Antigüedad media en días","description":"Media de días de servicio hasta hoy o la baja efectiva, por departamento."},
+    {"name":"HR_Hiring_Duration","type":"HR_Recruiting_Analytics","object":"HR_Application__c","group":"HR_Job_Requisition__c","measure":"HR_Time_To_Hire__c","aggregate":"Average","label":"Tiempo medio de contratación","description":"Días desde creación de la vacante hasta contratación de cada postulación incorporada."}
+  ]
+}

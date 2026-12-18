@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>HR_Shift__c</fullName><deleteConstraint>Restrict</deleteConstraint><label>Turno asignado</label><referenceTo>HR_Shift__c</referenceTo><relationshipName>HR_ShiftEmployees</relationshipName><type>Lookup</type></CustomField>

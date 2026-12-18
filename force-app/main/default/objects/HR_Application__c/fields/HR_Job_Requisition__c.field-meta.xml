@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Job_Requisition__c</fullName>
+    <label>Vacante</label>
+    <referenceTo>HR_Job_Requisition__c</referenceTo>
+    <relationshipLabel>Postulaciones</relationshipLabel>
+    <relationshipName>HR_Applications</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>true</writeRequiresMasterRead>
+</CustomField>

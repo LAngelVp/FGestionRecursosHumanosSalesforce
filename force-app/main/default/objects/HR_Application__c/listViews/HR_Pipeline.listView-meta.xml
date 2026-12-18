@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>HR_Pipeline</fullName><columns>NAME</columns><columns>HR_Stage__c</columns><columns>HR_Candidate__c</columns><columns>HR_Job_Requisition__c</columns><filterScope>Everything</filterScope><label>Pipeline</label></ListView>

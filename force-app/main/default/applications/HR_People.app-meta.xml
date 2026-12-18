@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <formFactors>Large</formFactors>
+    <formFactors>Small</formFactors>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <label>Recursos humanos</label>
+    <navType>Standard</navType>
+    <tabs>HR_SelfService</tabs>
+    <tabs>HR_Directory</tabs>
+    <tabs>HR_Organization</tabs>
+    <tabs>HR_Employee__c</tabs>
+    <tabs>HR_Department__c</tabs>
+    <tabs>HR_Position__c</tabs>
+    <tabs>HR_Contract__c</tabs>
+    <tabs>HR_Payroll</tabs>
+    <tabs>HR_Payroll_Period__c</tabs>
+    <tabs>HR_Job_Requisition__c</tabs>
+    <tabs>HR_Candidate__c</tabs>
+    <tabs>HR_Application__c</tabs>
+    <tabs>HR_Training_Course__c</tabs>
+    <tabs>HR_Performance</tabs>
+    <tabs>HR_Training</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>

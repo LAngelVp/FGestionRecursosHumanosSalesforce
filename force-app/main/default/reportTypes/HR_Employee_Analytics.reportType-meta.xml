@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ReportType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <baseObject>HR_Employee__c</baseObject>
+    <category>other</category>
+    <deployed>true</deployed>
+    <description>Indicadores RH sobre registros visibles del usuario.</description>
+    <label>Rotación de la cohorte inicial</label>
+    <sections>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>HR_Cohort_Exit__c</field>
+            <table>HR_Employee__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>HR_Department__c</field>
+            <table>HR_Employee__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>HR_Tenure_Days__c</field>
+            <table>HR_Employee__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Name</field>
+            <table>HR_Employee__c</table>
+        </columns>
+        <masterLabel>Indicadores RH</masterLabel>
+    </sections>
+</ReportType>

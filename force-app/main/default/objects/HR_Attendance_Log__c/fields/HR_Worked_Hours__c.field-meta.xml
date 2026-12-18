@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Worked_Hours__c</fullName>
+    <formula>IF(ISBLANK(HR_Check_Out__c), NULL, (HR_Check_Out__c - HR_Check_In__c) * 24)</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <label>Horas trabajadas</label>
+    <precision>16</precision>
+    <scale>2</scale>
+    <type>Number</type>
+</CustomField>

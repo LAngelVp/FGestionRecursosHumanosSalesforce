@@ -1,0 +1,10 @@
+<template><lightning-card title={labels.title} icon-name="standard:goals">
+    <div class="slds-p-around_medium"><lightning-record-edit-form object-api-name={objectName} onsubmit={submit}>
+        <lightning-input-field field-name={fields.employee} required></lightning-input-field>
+        <lightning-input-field field-name={fields.cycle} required></lightning-input-field>
+        <lightning-input-field field-name={fields.type} required></lightning-input-field>
+        <lightning-input-field field-name={fields.score} required></lightning-input-field>
+        <lightning-textarea label={labels.goalLabel} value={goals} onchange={changeGoals} required></lightning-textarea>
+        <lightning-button class="slds-m-top_small" type="submit" variant="brand" label={labels.save} disabled={busy}></lightning-button>
+    </lightning-record-edit-form><p aria-live="polite">{message}</p></div>
+</lightning-card></template>

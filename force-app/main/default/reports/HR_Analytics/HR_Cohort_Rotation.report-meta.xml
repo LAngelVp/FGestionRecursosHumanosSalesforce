@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>HR_Employee__c$HR_Cohort_Exit__c</field>
+        <aggregateTypes>Average</aggregateTypes>
+    </columns>
+    <description>Porcentaje de bajas del año sobre la cohorte activa al inicio del año natural.</description>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>HR_Employee__c$HR_Department__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Rotación de la cohorte inicial</name>
+    <reportType>HR_Employee_Analytics__c</reportType>
+    <scope>organization</scope>
+    <showDetails>false</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+</Report>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls><name>AccrueAnniversary</name><label>Devengar por aniversario</label><locationX>0</locationX><locationY>0</locationY><actionName>HR_AccrualService</actionName><actionType>apex</actionType><flowTransactionModel>CurrentTransaction</flowTransactionModel><inputParameters><name>employeeIds</name><value><elementReference>$Record.Id</elementReference></value></inputParameters><nameSegment>HR_AccrualService</nameSegment></actionCalls>
+    <apiVersion>68.0</apiVersion><interviewLabel>Devengo anual {!$Flow.CurrentDateTime}</interviewLabel><label>Devengo anual de vacaciones</label><processType>AutoLaunchedFlow</processType>
+    <start><locationX>0</locationX><locationY>0</locationY><connector><targetReference>AccrueAnniversary</targetReference></connector><object>HR_Employee__c</object><schedule><frequency>Daily</frequency><startDate>2026-12-18</startDate><startTime>06:00:00.000Z</startTime></schedule><triggerType>Scheduled</triggerType></start><status>Active</status>
+</Flow>

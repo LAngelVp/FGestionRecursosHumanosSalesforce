@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <enableReports>true</enableReports>
+    <label>Periodo de nómina</label>
+    <nameField>
+        <label>Periodo de nómina</label>
+        <type>Text</type>
+    </nameField>
+    <pluralLabel>Periodos de nómina</pluralLabel>
+    <sharingModel>Private</sharingModel>
+</CustomObject>

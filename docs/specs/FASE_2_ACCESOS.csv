@@ -1,0 +1,9 @@
+Object,Fields,Admin,Nomina,Gerente,Empleado
+Employee,User Shift,rce,r,r,r
+Shift,Start_Time End_Time Tolerance_Minutes Work_Days,rce,r,r,r
+Attendance_Log,Employee Date Check_In Check_Out Status Geo_Location Source Key Open_Key,rce,r,rce,rce
+Attendance_Log,Worked_Hours,r,r,r,r
+Vacation_Balance,Employee Period_Year Entitled_Days Taken_Days Expiration_Date Key,rce,r,r,r
+Vacation_Balance,Available_Days,r,r,r,r
+Leave_Request,Employee Leave_Type Start_Date End_Date Total_Days Status Approver Comments,rce,r,rce,rc
+Audit_Log,Object_Name Record_Id Action Field_Changes_JSON Executed_By Timestamp,rc,-,rc,-

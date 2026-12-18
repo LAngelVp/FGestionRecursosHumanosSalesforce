@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Manager__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Jefe directo</label>
+    <referenceTo>HR_Employee__c</referenceTo>
+    <relationshipName>HR_DirectReports</relationshipName>
+    <type>Lookup</type>
+</CustomField>

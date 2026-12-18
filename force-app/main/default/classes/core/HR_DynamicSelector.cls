@@ -1,0 +1,98 @@
+public with sharing class HR_DynamicSelector {
+    private static final Integer CMDT_LONG_TEXT_PREFIX = 255;
+    private static final Pattern PREDICATE = Pattern.compile('(?i)^([a-z][a-z0-9_]*)\\s+(=|!=|<=|>=|<|>|IN|NOT\\s+IN|LIKE)\\s+:([a-z][a-z0-9_]*)$');
+    private static final Pattern SORT_FIELD = Pattern.compile('(?i)^([a-z][a-z0-9_]*)(?:\\s+(ASC|DESC))?$');
+
+    public static List<SObject> executeQuery(String queryDevName, Map<String,Object> bindParams) {
+        return executePlan(String.isBlank(queryDevName) ? null : HR_Query_Config__mdt.getInstance(queryDevName), bindParams);
+    }
+
+    public static List<SObject> lockRows(String queryDevName, Map<String,Object> bindParams) {
+        return readPlan(HR_Query_Config__mdt.getInstance(queryDevName), bindParams, true);
+    }
+
+    private static HR_Exception invalidQuery() {
+        return new HR_Exception(System.Label.HR_GEN_ERR_INVALID_QUERY);
+    }
+
+    private static Schema.DescribeFieldResult field(Map<String,Schema.SObjectField> fields, String name) {
+        Schema.SObjectField token = fields.get(name.trim());
+        if (token == null || !token.getDescribe().isAccessible()) {
+            throw invalidQuery();
+        }
+        return token.getDescribe();
+    }
+
+    @TestVisible
+    private static List<SObject> executePlan(HR_Query_Config__mdt cfg, Map<String,Object> bindParams) {
+        return readPlan(cfg, bindParams, false);
+    }
+
+    private static List<SObject> readPlan(HR_Query_Config__mdt cfg, Map<String,Object> bindParams, Boolean locking) {
+        if (cfg == null || cfg.Is_Active__c != true) {
+            throw new HR_Exception(System.Label.HR_GEN_ERR_QUERY_NOT_FOUND);
+        }
+        Schema.SObjectType token = Schema.getGlobalDescribe().get(cfg.Object_API_Name__c);
+        if (token == null || !token.getDescribe().isQueryable() || !token.getDescribe().isAccessible()) {
+            throw new HR_Exception(System.Label.HR_GEN_ERR_INVALID_OBJECT);
+        }
+        if (String.isBlank(cfg.Fields_CSV__c) || cfg.Fields_CSV__c.length() >= CMDT_LONG_TEXT_PREFIX ||
+            (cfg.Where_Clause__c != null && cfg.Where_Clause__c.length() >= CMDT_LONG_TEXT_PREFIX)) {
+            throw invalidQuery();
+        }
+        Schema.DescribeSObjectResult objectInfo = token.getDescribe();
+        Map<String,Schema.SObjectField> fields = objectInfo.fields.getMap();
+        List<String> projection = new List<String>();
+        for (String part : cfg.Fields_CSV__c.split(',')) {
+            projection.add(field(fields, part).getName());
+        }
+        if (projection.isEmpty() || cfg.Fields_CSV__c.trim().endsWith(',')) {
+            throw invalidQuery();
+        }
+        String statement = 'SELECT ' + String.join(projection, ',') + ' FROM ' + objectInfo.getName();
+        Map<String,Object> bindings = bindParams == null ? new Map<String,Object>() : bindParams;
+        if (String.isNotBlank(cfg.Where_Clause__c)) {
+            List<String> terms = new List<String>();
+            for (String part : cfg.Where_Clause__c.trim().split('(?i)\\s+AND\\s+')) {
+                Matcher term = PREDICATE.matcher(part.trim());
+                if (!term.matches() || !bindings.containsKey(term.group(3))) {
+                    throw invalidQuery();
+                }
+                Schema.DescribeFieldResult filtered = field(fields, term.group(1));
+                if (!filtered.isFilterable()) {
+                    throw invalidQuery();
+                }
+                terms.add(filtered.getName() + ' ' + term.group(2).toUpperCase() + ' :' + term.group(3));
+            }
+            statement += ' WHERE ' + String.join(terms, ' AND ');
+        }
+        if (String.isNotBlank(cfg.Order_By__c)) {
+            if (locking) { throw invalidQuery(); }
+            List<String> ordering = new List<String>();
+            for (String part : cfg.Order_By__c.split(',')) {
+                Matcher item = SORT_FIELD.matcher(part.trim());
+                if (!item.matches()) {
+                    throw invalidQuery();
+                }
+                Schema.DescribeFieldResult sortedField = field(fields, item.group(1));
+                if (!sortedField.isSortable()) {
+                    throw invalidQuery();
+                }
+                ordering.add(sortedField.getName() + (item.group(2) == null ? '' : ' ' + item.group(2).toUpperCase()));
+            }
+            if (ordering.isEmpty() || cfg.Order_By__c.trim().endsWith(',')) {
+                throw invalidQuery();
+            }
+            statement += ' ORDER BY ' + String.join(ordering, ',');
+        }
+        Integer rowLimit = cfg.Query_Limit__c == null ? HR_ConfigService.getDefaultQueryLimit() : HR_ConfigService.queryLimit(cfg.Query_Limit__c);
+        if (rowLimit > Limits.getLimitQueryRows() - Limits.getQueryRows()) {
+            throw invalidQuery();
+        }
+        try {
+            return Database.queryWithBinds(statement + ' LIMIT ' + String.valueOf(rowLimit) + (locking ? ' FOR UPDATE' : ''), bindings, AccessLevel.USER_MODE);
+        } catch (QueryException failure) {
+            throw invalidQuery();
+        }
+    }
+}

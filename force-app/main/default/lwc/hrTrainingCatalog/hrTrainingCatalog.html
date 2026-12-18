@@ -1,0 +1,10 @@
+<template><lightning-card title={labels.title} icon-name="standard:knowledge">
+    <div class="slds-p-around_medium slds-is-relative">
+        <p lwc:if={memberships.error} class="slds-text-color_error" role="alert">{labels.error}</p>
+        <template lwc:if={catalog.error}><p role="alert">{labels.error}</p></template>
+        <template lwc:elseif={hasRows}><lightning-datatable key-field="Id" data={rows} columns={columns} onrowaction={register} hide-checkbox-column></lightning-datatable></template>
+        <template lwc:elseif={catalog.data}><p>{labels.empty}</p></template>
+        <template lwc:else><lightning-spinner alternative-text={labels.loading} size="small"></lightning-spinner></template>
+        <p aria-live="polite">{message}</p>
+    </div>
+</lightning-card></template>

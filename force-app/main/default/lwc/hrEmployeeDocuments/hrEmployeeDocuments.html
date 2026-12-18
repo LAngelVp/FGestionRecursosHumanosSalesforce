@@ -1,0 +1,9 @@
+<template>
+    <lightning-record-form lwc:if={recordId} record-id={recordId} object-api-name={contractObject} layout-type="Full" mode="view"></lightning-record-form>
+    <lightning-card title={labels.title} icon-name="standard:file">
+        <div lwc:if={recordId} class="slds-p-horizontal_medium">
+            <lightning-file-upload record-id={recordId} label={labels.upload} multiple onuploadfinished={refreshFiles}></lightning-file-upload>
+            <lightning-button class="slds-m-top_small" label={labels.files} icon-name="utility:open_folder" onclick={openFiles}></lightning-button>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Rule_Type__c</fullName>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>Tipo de regla</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>ISR_TABLE</fullName>
+                <default>false</default>
+                <label>Tabla ISR</label>
+            </value>
+            <value>
+                <fullName>SOCIAL_SECURITY</fullName>
+                <default>false</default>
+                <label>Seguridad social</label>
+            </value>
+            <value>
+                <fullName>PERCEPTION</fullName>
+                <default>false</default>
+                <label>Percepción</label>
+            </value>
+            <value>
+                <fullName>DEDUCTION</fullName>
+                <default>false</default>
+                <label>Deducción</label>
+            </value>
+            <value>
+                <fullName>BONUS</fullName>
+                <default>false</default>
+                <label>Prima</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

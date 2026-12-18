@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Action__c</fullName>
+    <label>Acción</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>CREATE</fullName>
+                <default>false</default>
+                <label>Alta</label>
+            </value>
+            <value>
+                <fullName>UPDATE</fullName>
+                <default>false</default>
+                <label>Cambio</label>
+            </value>
+            <value>
+                <fullName>DELETE</fullName>
+                <default>false</default>
+                <label>Baja</label>
+            </value>
+            <value>
+                <fullName>APPROVE</fullName>
+                <default>false</default>
+                <label>Aprobación</label>
+            </value>
+            <value>
+                <fullName>PAYROLL_RUN</fullName>
+                <default>false</default>
+                <label>Cierre de nómina</label>
+            </value>
+            <value>
+                <fullName>CALLOUT</fullName>
+                <default>false</default>
+                <label>Integración</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

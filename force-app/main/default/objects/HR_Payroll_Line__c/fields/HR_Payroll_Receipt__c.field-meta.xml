@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Payroll_Receipt__c</fullName>
+    <label>Recibo</label>
+    <referenceTo>HR_Payroll_Receipt__c</referenceTo>
+    <relationshipLabel>Conceptos de recibo</relationshipLabel>
+    <relationshipName>HR_PayrollLines</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>true</writeRequiresMasterRead>
+</CustomField>

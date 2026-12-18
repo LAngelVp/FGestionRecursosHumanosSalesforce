@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <enableReports>true</enableReports>
+    <label>Recibo de nómina</label>
+    <nameField>
+        <displayFormat>REC-{00000}</displayFormat>
+        <label>Recibo de nómina</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Recibos de nómina</pluralLabel>
+    <sharingModel>ControlledByParent</sharingModel>
+</CustomObject>

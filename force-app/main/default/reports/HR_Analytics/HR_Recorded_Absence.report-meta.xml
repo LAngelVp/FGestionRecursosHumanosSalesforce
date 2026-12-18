@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>HR_Attendance_Log__c$HR_Absence_Rate__c</field>
+        <aggregateTypes>Average</aggregateTypes>
+    </columns>
+    <description>Porcentaje de marcajes clasificados como falta entre los marcajes con estado.</description>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Month</dateGranularity>
+        <field>HR_Attendance_Log__c$HR_Date__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Ausentismo registrado</name>
+    <reportType>HR_Attendance_Analytics__c</reportType>
+    <scope>organization</scope>
+    <showDetails>false</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+</Report>

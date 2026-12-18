@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Leave_Type__c</fullName>
+    <label>Tipo de solicitud</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Vacaciones</fullName>
+                <default>true</default>
+                <label>Vacaciones</label>
+            </value>
+            <value>
+                <fullName>Permiso_Con_Goce</fullName>
+                <default>false</default>
+                <label>Permiso con goce</label>
+            </value>
+            <value>
+                <fullName>Permiso_Sin_Goce</fullName>
+                <default>false</default>
+                <label>Permiso sin goce</label>
+            </value>
+            <value>
+                <fullName>Incapacidad</fullName>
+                <default>false</default>
+                <label>Incapacidad</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+	<fullName>HR_Tenure_Days__c</fullName>
+	<formula>IF(OR(ISBLANK(HR_Hire_Date__c), HR_Hire_Date__c &gt; TODAY(),
+		AND(NOT(ISBLANK(HR_Termination_Date__c)), HR_Termination_Date__c &lt; HR_Hire_Date__c)), NULL,
+		IF(AND(NOT(ISBLANK(HR_Termination_Date__c)), HR_Termination_Date__c &lt; TODAY()), HR_Termination_Date__c, TODAY()) - HR_Hire_Date__c)</formula>
+	<formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+	<label>Antigüedad en días</label>
+	<precision>10</precision><scale>0</scale><type>Number</type>
+</CustomField>

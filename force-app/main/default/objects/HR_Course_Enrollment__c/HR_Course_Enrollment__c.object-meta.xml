@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <enableReports>true</enableReports>
+    <label>Inscripción a curso</label>
+    <nameField>
+        <displayFormat>CAP-{00000}</displayFormat>
+        <label>Inscripción a curso</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Inscripciones a cursos</pluralLabel>
+    <sharingModel>ControlledByParent</sharingModel>
+</CustomObject>

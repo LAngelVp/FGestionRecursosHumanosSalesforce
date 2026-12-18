@@ -1,0 +1,11 @@
+<apex:page controller="HR_ReceiptPDFController" renderAs="pdf" showHeader="false" sidebar="false" cache="false">
+    <h1>{!$Label.HR_NOM_HDR_RECEIPT}</h1>
+    <p><apex:outputText value="{!receipt.Name}"/></p>
+    <apex:dataTable value="{!lines}" var="entry" width="100%">
+        <apex:column headerValue="{!$Label.HR_NOM_LBL_CONCEPT}"><apex:outputText value="{!entry['HR_Concept_Name__c']}"/></apex:column>
+        <apex:column headerValue="{!$Label.HR_NOM_LBL_AMOUNT}"><apex:outputText value="{!entry['HR_Total_Amount__c']}"/></apex:column>
+    </apex:dataTable>
+    <p>{!$Label.HR_NOM_LBL_GROSS}: <apex:outputField value="{!receipt.HR_Total_Perceptions__c}"/></p>
+    <p>{!$Label.HR_NOM_LBL_DEDUCTIONS}: <apex:outputField value="{!receipt.HR_Total_Deductions__c}"/></p>
+    <p>{!$Label.HR_NOM_LBL_NET}: <apex:outputField value="{!receipt.HR_Net_Pay__c}"/></p>
+</apex:page>

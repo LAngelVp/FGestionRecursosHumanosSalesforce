@@ -1,0 +1,14 @@
+Object,Fields,Admin,Nomina,Gerente,Empleado
+Job_Requisition,Position Department Hiring_Manager Status Openings Target_Date,rce,-,-,-
+Candidate,Full_Name Email Phone Source LinkedIn_URL,rce,-,-,-
+Application,Job_Requisition Candidate Stage Score Offer_Salary Converted_Employee Hired_Date,rce,-,-,-
+Application,Time_To_Hire,r,-,-,-
+Performance_Review,Employee Reviewer Cycle_Name Review_Type Overall_Score Status Goals_JSON,rc,-,rc,r
+Training_Course,Category Duration_Hours Is_Mandatory Provider,rce,-,r,r
+Course_Enrollment,Employee Training_Course Status Key,rc,-,rc,rc
+Course_Enrollment,Completion_Date Score,r,-,r,r
+Employee,Source_Candidate Legal_Name,rce,-,-,-
+Employee,Cohort_Exit Tenure_Days,r,-,r,-
+Attendance_Log,Absence_Rate,r,r,r,-
+Payroll_Receipt,Department,rce,rce,-,-
+Payroll_Receipt,Recognized_Cost,r,r,-,-

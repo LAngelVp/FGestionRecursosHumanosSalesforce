@@ -1,0 +1,15 @@
+<template>
+    <lightning-card title={labels.title} icon-name="standard:calculated_insights">
+        <div class="slds-p-around_medium">
+            <lightning-record-picker label={labels.periodLabel} object-api-name={objectName} disabled={busy} onchange={select}></lightning-record-picker>
+            <lightning-button-group class="slds-m-top_small">
+                <lightning-button name="calculate" label={labels.startLabel} variant="brand" onclick={command} disabled={disabled}></lightning-button>
+                <lightning-button-icon name="refresh" icon-name="utility:refresh" title={labels.refresh} alternative-text={labels.refresh} onclick={command} disabled={disabled}></lightning-button-icon>
+                <lightning-button name="export" icon-name="utility:download" label={labels.exportLabel} onclick={command} disabled={disabled}></lightning-button>
+            </lightning-button-group>
+            <p lwc:if={state.data} class="slds-p-vertical_small" aria-live="polite">{state.data.stage} {state.data.job} <lightning-formatted-number value={state.data.done}></lightning-formatted-number> / <lightning-formatted-number value={state.data.total}></lightning-formatted-number></p>
+            <p lwc:if={state.error} role="alert">{labels.error}</p><p aria-live="polite">{message}</p>
+            <lightning-datatable lwc:if={hasRows} key-field="Id" data={rows} columns={columns} hide-checkbox-column></lightning-datatable>
+        </div>
+    </lightning-card>
+</template>

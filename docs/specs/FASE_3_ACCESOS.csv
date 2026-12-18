@@ -1,0 +1,8 @@
+Object,Fields,Admin,Nomina,Webhook
+Payroll_Period,Frequency Start_Date End_Date Payment_Date Status Total_Gross Total_Deductions Total_Net Job_Id Country_Code,rce,rce,r
+Payroll_Receipt,Payroll_Period Employee Worked_Days Total_Perceptions Total_Deductions Net_Pay Key File_Id,rce,rce,r
+Payroll_Receipt,Fiscal_UUID Stamp_Status Error_Message,rce,rce,re
+Payroll_Line,Payroll_Receipt Concept_Code Concept_Name Line_Type Taxable_Amount Exempt_Amount Total_Amount,rc,rc,-
+Integration_Log,Provider_Key Direction Status_Code Success Related_Record_Id Event_Key,rc,rc,rc
+Integration_Log,Request_Payload Response_Payload,-,-,-
+Audit_Log,Object_Name Record_Id Action Field_Changes_JSON Executed_By Timestamp,rc,rc,rc
