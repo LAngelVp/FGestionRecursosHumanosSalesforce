@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>HR_Employee__c</fullName><label>Empleado destinatario</label><referenceTo>HR_Employee__c</referenceTo><relationshipLabel>Empleado destinatario</relationshipLabel><relationshipName>HR_ReceiptDispatches</relationshipName><type>MasterDetail</type><writeRequiresMasterRead>true</writeRequiresMasterRead>
+</CustomField>

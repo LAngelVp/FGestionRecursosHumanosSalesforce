@@ -78,6 +78,13 @@ Resultado final del Bloque 5: **858/858 componentes, 78/78 pruebas y mínimo 94 
 - [x] BAT 01 `Succeeded`, 1077/1077 componentes; BAT 02 código 0; BAT 03 `Passed`, 88/88 pruebas, cero fallos. Las 36 clases HR ejecutables alcanzaron al menos 94 % y los nueve triggers, 100 %. Cobertura de toda la org: 81 %.
 - [x] BAT 05, primera ejecución: `Presentacion creada y verificada.` Segunda: `Presentacion verificada sin escrituras.` Ambas con código 0 en `ScrathPracticas`. La [guía de presentación](FLUJO_OPERACION.md) identifica a los seis empleados con su sucursal y PIN demo verificado. No se realizó una prueba visual en tablet con GPS físico.
 
+## Fase 7 | Operación empresarial (CERRADA)
+
+- [x] [Especificación previa](specs/SPEC_FASE_7_POLITICAS_EMPRESARIALES.md). Consola de políticas por org y país, aprobación secuencial de contratos, salario e historial, clasificación y cierre de jornada, sanciones en nómina, Autoservicio delegado y seis fichas Lightning. Doce asignaciones de página verificadas en la app (Large y Small).
+- [x] BAT 01 en `ScrathPracticas`: `Succeeded`, **1261/1261** componentes; BAT 02: código **0**.
+- [x] BAT 03: **101/101** pruebas aprobadas. **41 clases HR ejecutables**, mínimo individual **94 %**; **12 triggers al 100 %**. Cobertura de la org completa **83 %**, distinta de la cobertura por clase del proyecto. Se probaron las dos fórmulas sobre líneas persistidas y el rechazo de correo tras un traslado de equipo.
+- [x] BAT 05: tras el bloqueo inicial `PIN_ROUTE_MISMATCH`, se autorizó conciliar exclusivamente `EMP-DEMO-01` a `EMP-DEMO-06` con `DemoPins`. Primera corrida, código 0: `Presentacion verificada; politica base creada.` Segunda corrida, con el seed normal y código 0: `Presentacion verificada sin escrituras.` No se sustituyó la clave de la org ni se dejó habilitado el restablecimiento automático de PIN.
+
 ## Evidencia histórica de Fase 0
 
 **Fase 0 CERRADA.** El 2026-12-17 la consulta dirigida `SELECT OrganizationType, IsSandbox FROM Organization LIMIT 1` devolvió **Developer Edition**, `IsSandbox=false`, para `ScrathPracticas`. `sf org display` confirmó el alias exacto y `Connected`. Es la única org autorizada. La política anterior, exclusiva de scratch, explica el bloqueo histórico; no se ha cambiado el alias ni consultado otra org para esta verificación.

@@ -42,6 +42,7 @@ public with sharing class HR_PayrollConsoleController {
         if (!HR_PayrollData.finalized(HR_PayrollData.period(receipt.HR_Payroll_Period__c,false).HR_Status__c)) { throw HR_Operations.problem(System.Label.HR_NOM_ERR_RUN); }
         return HR_PayrollData.window('ReceiptLines',new Map<String,Object>{'receiptId'=>receiptId});
     }
+    @AuraEnabled public static List<SObject> exportConcepts(Id periodId){Set<Id> ids=new Map<Id,SObject>(receipts(periodId)).keySet();return HR_PayrollData.window('ExportConcepts',new Map<String,Object>{'ids'=>ids});}
     @AuraEnabled public static void closePeriod(Id periodId) {
         HR_PayrollData.authorize(); HR_Payroll_Period__c period=HR_PayrollData.period(periodId,true);
         if (period.HR_Status__c!=HR_PayrollData.text('PayCalculated')) { throw HR_Operations.problem(System.Label.HR_NOM_ERR_RUN); }

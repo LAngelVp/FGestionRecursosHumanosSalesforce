@@ -1,0 +1,5 @@
+.good { --slds-c-badge-color-background: var(--slds-g-color-success-base-90,#cdefc4); --slds-c-badge-text-color: #194e31; }
+.warning { --slds-c-badge-color-background: #fff1a8; --slds-c-badge-text-color: #574600; }
+.late { --slds-c-badge-color-background: #ffdbc1; --slds-c-badge-text-color: #752f00; }
+.bad { --slds-c-badge-color-background: #fdd7da; --slds-c-badge-text-color: #8e1926; }
+.info { --slds-c-badge-color-background: #d7edff; --slds-c-badge-text-color: #084b76; }

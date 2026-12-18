@@ -3,6 +3,7 @@ public with sharing class HR_PinService implements HR_ITriggerHandler {
     private static Map<Id,String> routing=new Map<Id,String>();
     public static Boolean kioskLocked {get; private set;}
     private static Boolean employeeLocked;
+    private static Integer allowedFailures;
     private static Id checking;
     private static Blob proof;
     private static Boolean accepted;
@@ -54,24 +55,30 @@ public with sharing class HR_PinService implements HR_ITriggerHandler {
         for(Database.SaveResult result:results){if(!result.isSuccess()){for(Database.Error issue:result.getErrors()){if(issue.getStatusCode()==StatusCode.DUPLICATE_VALUE){throw HR_Operations.problem(System.Label.HR_ASI_ERR_DUP_PIN);}}throw HR_Operations.problem(System.Label.HR_ASI_ERR_PIN);}}
     }
     public static Boolean demoRoutesMatch(Map<Id,String> pins){
-        if(!FeatureManagement.checkPermission('HR_Manage_Enterprise') || pins==null || pins.isEmpty()){return false;}
-        Blob secret=indexKey(false);if(secret==null){return false;}Map<String,Id> expected=new Map<String,Id>();
+        return demoRouteIssue(pins)==null;
+    }
+    public static String demoRouteIssue(Map<Id,String> pins){
+        if(!FeatureManagement.checkPermission('HR_Manage_Enterprise') || pins==null || pins.isEmpty()){return 'PIN_CONFIG';}
+        Blob secret=indexKey(false);if(secret==null){return 'PIN_KEY_MISSING';}Map<String,Id> expected=new Map<String,Id>();
         for(Id employee:pins.keySet()){expected.put(route(secret,pins.get(employee)),employee);}
         List<SObject> rows=HR_DynamicSelector.executeQuery('DemoRouteCheck',new Map<String,Object>{'routes'=>expected.keySet()});
-        if(rows.size()!=pins.size()){return false;}for(SObject row:rows){HR_Pin_Control__c control=(HR_Pin_Control__c)row;if(expected.get(control.HR_Route__c)!=control.HR_Employee__c){return false;}}return true;
+        for(SObject row:rows){HR_Pin_Control__c control=(HR_Pin_Control__c)row;if(expected.get(control.HR_Route__c)!=control.HR_Employee__c){return 'PIN_OWNER_MISMATCH';}}
+        if(rows.size()==pins.size()){return null;}Set<String> keys=new Set<String>();for(Id employee:pins.keySet()){keys.add(String.valueOf(employee));}
+        List<SObject> controls=HR_DynamicSelector.executeQuery('PinResetControls',new Map<String,Object>{'keys'=>keys});return controls.size()==pins.size()?'PIN_ROUTE_MISMATCH':'PIN_CONTROLS_MISSING';
     }
-    public static HR_Employee__c identify(String pin){
+    public static HR_Employee__c identify(String pin){return identifyAt(pin,null);}
+    public static HR_Employee__c identifyAt(String pin,String nation){
         if(!FeatureManagement.checkPermission('HR_Run_Kiosk')){throw HR_Operations.problem(System.Label.HR_APR_ERR_DECISION);}
         kioskLocked=false;employeeLocked=false;String gate=String.valueOf(UserInfo.getUserId());
         if(HR_DynamicSelector.lockRows('KioskGate',new Map<String,Object>{'gate'=>gate}).isEmpty()){HR_Operations.save(new HR_Kiosk_Attempt__c(HR_Gate__c=gate),System.Label.HR_ASI_ERR_LOCKED);}
-        Integer maximum=HR_PayrollData.amount('PinMaxFailures');if(maximum>HR_Query_Config__mdt.getInstance('KioskDenials').Query_Limit__c){throw HR_Exception.invalidConfig();}
+        Integer maximum=HR_PolicyService.policy('PolicyTimes',nation).HR_Max_Pin_Failures__c.intValue();if(maximum>HR_Query_Config__mdt.getInstance('KioskDenials').Query_Limit__c){throw HR_Exception.invalidConfig();}
         List<SObject> denials=HR_DynamicSelector.executeQuery('KioskDenials',new Map<String,Object>{'actor'=>UserInfo.getUserId(),'since'=>System.now().addMinutes(-HR_PayrollData.amount('PinWaitMinutes')),'empty'=>null});
         for(SObject denial:denials){if(((HR_Kiosk_Attempt__c)denial).HR_Blocked__c){kioskLocked=true;return null;}}
         if(denials.size()>=maximum){kioskLocked=true;return null;}
         Blob secret=indexKey(false);
         if(secret!=null && String.isNotBlank(pin) && pin.length()<=HR_PayrollData.amount('PinMaxLength') && Pattern.matches('[0-9]+',pin)){
             List<SObject> hits=HR_DynamicSelector.lockRows('PinRoutes',new Map<String,Object>{'routes'=>new Set<String>{route(secret,pin)}});
-            if(!hits.isEmpty() && hits.size()==1 && verifyControl(hits[0].Id,pin)){
+            if(!hits.isEmpty() && hits.size()==1 && verifyControl(hits[0].Id,pin,maximum)){
                 List<SObject> staff=HR_DynamicSelector.executeQuery('KioskEmployee',new Map<String,Object>{'employee'=>((HR_Pin_Control__c)hits[0]).HR_Employee__c,'active'=>HR_ConfigService.getText('ActiveEmployee')});
                 if(!staff.isEmpty()){return (HR_Employee__c)staff[0];}
             }
@@ -86,12 +93,12 @@ public with sharing class HR_PinService implements HR_ITriggerHandler {
         if (employeeId==null) {return false;}
         List<SObject> controls=HR_DynamicSelector.lockRows('PinControl',new Map<String,Object>{'key'=>String.valueOf(employeeId)});
         if (controls.isEmpty()) {return false;}
-        return verifyControl(controls[0].Id,pin);
+        List<SObject> staff=HR_DynamicSelector.executeQuery('ApprovalOrg',new Map<String,Object>{'ids'=>new Set<Id>{employeeId}});if(staff.isEmpty()){return false;}return verifyControl(controls[0].Id,pin,HR_PolicyService.policy('PolicyTimes',HR_PolicyService.siteCountry(((HR_Employee__c)staff[0]).HR_Branch__c)).HR_Max_Pin_Failures__c.intValue());
     }
-    private static Boolean verifyControl(Id controlId,String pin){
+    private static Boolean verifyControl(Id controlId,String pin,Integer maximum){allowedFailures=maximum;
         try {checking=controlId;proof=Blob.valueOf(pin!=null && pin.length()<=HR_PayrollData.amount('PinMaxLength')?pin:'');accepted=false;employeeLocked=false;
             HR_Operations.save(new HR_Pin_Control__c(Id=checking),System.Label.HR_ASI_ERR_PIN);return accepted;
-        } finally {checking=null;proof=null;accepted=false;}
+        } finally {checking=null;proof=null;accepted=false;allowedFailures=null;}
     }
     public void execute(Map<String,Object> context){handle((System.TriggerOperation)context.get('operation'),(List<SObject>)context.get('newRows'),(List<SObject>)context.get('oldRows'));}
     public void handle(System.TriggerOperation operation,List<SObject> newRows,List<SObject> oldRows){
@@ -107,7 +114,7 @@ public with sharing class HR_PinService implements HR_ITriggerHandler {
                 String actual=EncodingUtil.convertToHex(digest),expected=stored.substringAfter(':');
                 if(actual.length()==expected.length()){Integer difference=0;for(Integer index=0;index<actual.length();index++){difference=difference | (actual.charAt(index) ^ expected.charAt(index));}accepted=difference==0;}}
             control.HR_Failures__c=accepted?0:failures+1;
-            if(!accepted && control.HR_Failures__c>=HR_PayrollData.amount('PinMaxFailures')) {control.HR_Locked_Until__c=nowValue.addMinutes(HR_PayrollData.amount('PinWaitMinutes'));}
+            if(!accepted && control.HR_Failures__c>=allowedFailures) {control.HR_Locked_Until__c=nowValue.addMinutes(HR_PayrollData.amount('PinWaitMinutes'));}
         }
     }
 }

@@ -3,12 +3,9 @@
     <lightning-record-form lwc:if={person.data} record-id={person.data.Id} object-api-name={employee} fields={shiftFields} mode="readonly"></lightning-record-form>
     <lightning-layout multiple-rows vertical-align="end">
         <lightning-layout-item padding="around-small"><lightning-input type="checkbox" label={labels.location} checked={useLocation} onchange={toggle} disabled={busy}></lightning-input></lightning-layout-item>
-        <lightning-layout-item padding="around-small"><lightning-button-group>
-            <lightning-button variant="brand" name="in" label={labels.enter} onclick={mark} disabled={busy}></lightning-button>
-            <lightning-button name="out" label={labels.leave} onclick={mark} disabled={busy}></lightning-button>
-        </lightning-button-group></lightning-layout-item>
+        <lightning-layout-item padding="around-small"><lightning-button variant="brand" label={labels.punch} onclick={mark} disabled={busy}></lightning-button></lightning-layout-item>
     </lightning-layout>
     <p class="slds-p-horizontal_small" aria-live="polite">{message}</p>
     <h3 class="slds-text-heading_small slds-m-vertical_small">{labels.HR_ASI_HDR_HISTORY}</h3>
-    <p lwc:if={marks.error} role="alert">{labels.HR_GEN_ERR_SAVE}</p><lightning-datatable lwc:elseif={marks.data} key-field="Id" data={marks.data} columns={columns} hide-checkbox-column></lightning-datatable>
+    <c-hr-team-attendance section="marks"></c-hr-team-attendance>
 </template>

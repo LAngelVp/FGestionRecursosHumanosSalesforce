@@ -1,9 +1,8 @@
 <template>
-    <lightning-card title={labels.title} icon-name="standard:employee">
+    <section class="slds-theme_default slds-p-around_medium"><header class="slds-page-header"><h1 class="slds-text-heading_medium">{labels.title}</h1><template lwc:if={person.data}><c-hr-employee-summary record-id={person.data.Id} readonly></c-hr-employee-summary><lightning-record-view-form record-id={person.data.Id} object-api-name={employeeObject}><div class="slds-grid slds-wrap slds-gutters_small"><lightning-output-field class="slds-col" field-name="HR_Position__c"></lightning-output-field><lightning-output-field class="slds-col" field-name="HR_Branch__c"></lightning-output-field></div></lightning-record-view-form><c-hr-team-attendance section="summary"></c-hr-team-attendance></template></header>
         <div class="slds-p-horizontal_medium">
             <lightning-tabset>
                 <lightning-tab label={labels.self}>
-                    <c-hr-employee-summary lwc:if={person.data} record-id={person.data.Id} readonly></c-hr-employee-summary>
                     <template lwc:if={person.data}><lightning-record-form record-id={person.data.Id} object-api-name={employeeObject} fields={employeeFields} mode="readonly"></lightning-record-form></template>
                     <template lwc:elseif={person.error}><p role="alert">{labels.noIdentity}</p></template>
                     <h2 class="slds-text-heading_small slds-m-vertical_small">{labels.HR_EMP_HDR_MY_PDF}</h2>
@@ -12,6 +11,7 @@
                 </lightning-tab>
                 <lightning-tab label={labels.attendance}><c-hr-attendance-clock></c-hr-attendance-clock></lightning-tab>
                 <lightning-tab label={labels.vacation}>
+                    <c-hr-team-attendance section="leaves"></c-hr-team-attendance>
                     <template lwc:if={credit.error}><p role="alert">{labels.noIdentity}</p></template>
                     <div lwc:elseif={credit.data} class="slds-grid slds-wrap slds-gutters_small slds-m-vertical_small">
                         <div class="slds-col"><dl class="slds-box"><dt>{labels.HR_VAC_LBL_ENTITLED}</dt><dd>{currentCredit.HR_Entitled_Days__c}</dd></dl></div>
@@ -23,6 +23,7 @@
                     <template lwc:elseif={requests.data}><p>{labels.empty}</p></template>
                 </lightning-tab>
                 <lightning-tab label={labels.team}>
+                    <lightning-combobox label={labels.HR_VAC_LBL_BENEFICIARY} options={options} value={selectedEmployee} onchange={selectEmployee}></lightning-combobox><template lwc:if={selectedEmployee}><c-hr-team-attendance employee-id={selectedEmployee}></c-hr-team-attendance><lightning-button label={labels.HR_VAC_BTN_NEW} onclick={submit}></lightning-button></template>
                     <template lwc:if={pending.error}><p role="alert">{labels.denied}</p></template>
                     <template lwc:elseif={hasTeam}><lightning-datatable key-field="Id" columns={teamColumns} data={pending.data} onrowaction={resolve} hide-checkbox-column></lightning-datatable></template>
                     <template lwc:elseif={pending.data}><p>{labels.empty}</p></template>
@@ -31,5 +32,5 @@
             <lightning-spinner lwc:if={busy} alternative-text={labels.loading} size="small"></lightning-spinner>
             <p aria-live="polite">{message}</p>
         </div>
-    </lightning-card>
+    </section>
 </template>

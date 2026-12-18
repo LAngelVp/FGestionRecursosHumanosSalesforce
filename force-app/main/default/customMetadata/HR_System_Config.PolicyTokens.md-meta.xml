@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<label>PolicyTokens</label><protected>false</protected>
+<values><field>Config_Key__c</field><value xsi:type="xsd:string">PolicyTokens</value></values>
+<values><field>Config_Value__c</field><value xsi:type="xsd:string">{"ontime":"Puntual","tolerance":"En_Tolerancia","late":"Retardo","absent":"Falta","missing":"Omision_Registro","vacation":"Vacaciones","remote":"HomeOffice","excused":"Justificado","fixed":"Monto_Fijo","concept":"AUS_ACUM"}</value></values>
+<values><field>Module__c</field><value xsi:type="xsd:string">Operacion</value></values>
+<values><field>Is_Active__c</field><value xsi:type="xsd:boolean">true</value></values>
+</CustomMetadata>

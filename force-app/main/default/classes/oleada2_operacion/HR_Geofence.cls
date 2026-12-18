@@ -12,8 +12,7 @@ public with sharing class HR_Geofence {
         if(selected!=null && selected!=assigned){throw HR_Operations.problem(System.Label.HR_ASI_ERR_BRANCH);}if(assigned==null){return null;}
         List<SObject> rows=HR_DynamicSelector.executeQuery('BranchById',new Map<String,Object>{'branchId'=>assigned});
         if(rows.isEmpty() || !((HR_Branch__c)rows[0]).HR_Is_Active__c){throw HR_Operations.problem(System.Label.HR_ASI_ERR_BRANCH);}HR_Branch__c site=(HR_Branch__c)rows[0];
-        HR_System_Config__mdt flag=HR_System_Config__mdt.getInstance('GeoEnabled');if(flag==null || !flag.Is_Active__c){throw HR_Exception.invalidConfig();}
-        if(flag.Boolean_Value__c && site.HR_Geo_Location__Latitude__s!=null){if(lat==null || site.HR_Geofence_Radius_Meters__c==null || site.HR_Geofence_Radius_Meters__c<=0 || distance(lat,lon,site.HR_Geo_Location__Latitude__s,site.HR_Geo_Location__Longitude__s)>site.HR_Geofence_Radius_Meters__c){throw HR_Operations.problem(System.Label.HR_ASI_ERR_GEO);}}
+        if(HR_PolicyService.policy('PolicyTimes',site.HR_Country__c).HR_Geo_Enabled__c && site.HR_Geo_Location__Latitude__s!=null){if(lat==null || site.HR_Geofence_Radius_Meters__c==null || site.HR_Geofence_Radius_Meters__c<=0 || distance(lat,lon,site.HR_Geo_Location__Latitude__s,site.HR_Geo_Location__Longitude__s)>site.HR_Geofence_Radius_Meters__c){throw HR_Operations.problem(System.Label.HR_ASI_ERR_GEO);}}
         return site;
     }
 }

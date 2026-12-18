@@ -8,7 +8,7 @@ public with sharing class HR_LeaveRequestPDFController {
         List<SObject> staff=HR_DynamicSelector.executeQuery('OperationEmployee',new Map<String,Object>{'employeeId'=>leave.HR_Employee__c});
         if(staff.isEmpty() || leave.HR_Status__c!=HR_ConfigService.getText('ApprovedStage')){throw HR_Operations.problem(System.Label.HR_APR_ERR_DECISION);}
         HR_Employee__c employee=(HR_Employee__c)staff[0];Id actor=UserInfo.getUserId();Set<Id> parties=new Set<Id>{employee.HR_User__c,leave.HR_Requested_By__c,leave.HR_Manager_Decided_By__c,leave.HR_HR_Decided_By__c};
-        if(!parties.contains(actor) && !FeatureManagement.checkPermission('HR_Approve_Leave')){throw HR_Operations.problem(System.Label.HR_APR_ERR_DECISION);}
+        if(!parties.contains(actor) && !FeatureManagement.checkPermission('HR_Approve_Leave')){if(!FeatureManagement.checkPermission('HR_Delegate_Leave') || !new Map<Id,SObject>(HR_VacationService.beneficiaries()).containsKey(employee.Id)){throw HR_Operations.problem(System.Label.HR_APR_ERR_DECISION);}}
         employeeName=String.join(new List<String>{employee.HR_First_Name__c,employee.HR_Last_Name__c},' ').trim();
         department=lookupName('EnterpriseDepartments',employee.HR_Department__c);branch=lookupName('BranchNames',employee.HR_Branch__c);
         parties.remove(null);List<SObject> users=HR_DynamicSelector.executeQuery('LeaveUserNames',new Map<String,Object>{'ids'=>parties});Map<Id,String> names=new Map<Id,String>();

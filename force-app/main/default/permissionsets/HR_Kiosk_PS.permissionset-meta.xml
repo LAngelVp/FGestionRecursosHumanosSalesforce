@@ -118,6 +118,16 @@
     <fieldPermissions><editable>false</editable><field>HR_Pin_Control__c.HR_Route__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>HR_Kiosk_Attempt__c.HR_Gate__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>HR_Kiosk_Attempt__c.HR_Blocked__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Absence_Cutoff_Minutes__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Country__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Geo_Enabled__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Key__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Max_Lunch_Minutes__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Max_Pin_Failures__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Tolerance_Minutes__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Branch__c.HR_Country__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Attendance_Log__c.HR_Four_Required__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Attendance_Log__c.HR_Lunch_Excess__c</field><readable>true</readable></fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Operador de kiosko RH</label>
     <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Kiosk_Attempt__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
@@ -166,6 +176,7 @@
         <object>HR_Attendance_Log__c</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
+    <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Policy_Config__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <tabSettings>
         <tab>HR_Kiosk</tab>
         <visibility>Visible</visibility>

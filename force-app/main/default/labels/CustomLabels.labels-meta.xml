@@ -245,4 +245,57 @@
     <labels><fullName>HR_ATS_BTN_APPLY</fullName><language>es</language><protected>false</protected><shortDescription>HR_ATS_BTN_APPLY</shortDescription><value>Guardar postulación</value></labels>
     <labels><fullName>HR_VAC_MSG_SAMPLE</fullName><language>es</language><protected>false</protected><shortDescription>Muestra de presentación</shortDescription><value>Muestra sintética de presentación. No acredita una firma ni una autorización laboral real.</value></labels>
     <labels><fullName>HR_ASI_MSG_NO_BRANCH</fullName><language>es</language><protected>false</protected><shortDescription>Sin sucursales</shortDescription><value>No hay sucursales activas disponibles para este operador.</value></labels>
-</CustomLabels>
+<labels><fullName>HR_ORG_HDR_POLICY</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_HDR_POLICY</shortDescription><value>Configuración RH</value></labels>
+    <labels><fullName>HR_ORG_ERR_POLICY</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_ERR_POLICY</shortDescription><value>Revise la política de RH, sus límites y los aprobadores obligatorios.</value></labels>
+    <labels><fullName>HR_ORG_MSG_POLICY</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_MSG_POLICY</shortDescription><value>Política guardada.</value></labels>
+    <labels><fullName>HR_NOM_LBL_PENALTY</fullName><language>es</language><protected>false</protected><shortDescription>HR_NOM_LBL_PENALTY</shortDescription><value>Descuento por faltas y retardos acumulados</value></labels>
+    <labels><fullName>HR_APR_ERR_CONTRACT</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_ERR_CONTRACT</shortDescription><value>La operación no está permitida para este contrato o esta etapa.</value></labels>
+    <labels><fullName>HR_APR_LBL_MANAGER</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_LBL_MANAGER</shortDescription><value>Gerente de Departamento</value></labels>
+    <labels><fullName>HR_APR_LBL_HR</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_LBL_HR</shortDescription><value>Recursos Humanos</value></labels>
+    <labels><fullName>HR_APR_LBL_DIRECTOR</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_LBL_DIRECTOR</shortDescription><value>Dirección General</value></labels>
+    <labels><fullName>HR_APR_LBL_EXTRA</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_LBL_EXTRA</shortDescription><value>Aprobador adicional</value></labels>
+    <labels><fullName>HR_APR_HDR_CONTRACT</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_HDR_CONTRACT</shortDescription><value>Aprobación de contrato</value></labels>
+    <labels><fullName>HR_APR_MSG_CONTRACT</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_MSG_CONTRACT</shortDescription><value>Se actualizó el trámite de aprobación de un contrato.</value></labels>
+    <labels><fullName>HR_ASI_MSG_MISSING</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_MSG_MISSING</shortDescription><value>Sin registro</value></labels>
+    <labels><fullName>HR_ASI_LBL_EXCESS</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_LBL_EXCESS</shortDescription><value>Comida fuera del límite</value></labels>
+    <labels><fullName>HR_ASI_HDR_MONTH</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_HDR_MONTH</shortDescription><value>Asistencias del mes</value></labels>
+    <labels><fullName>HR_ASI_HDR_TARDIES</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_HDR_TARDIES</shortDescription><value>Retardos del mes</value></labels>
+    <labels><fullName>HR_NOM_HDR_LAST</fullName><language>es</language><protected>false</protected><shortDescription>HR_NOM_HDR_LAST</shortDescription><value>Último recibo</value></labels>
+    <labels><fullName>HR_EMP_BTN_SEND_RECEIPT</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_BTN_SEND_RECEIPT</shortDescription><value>Enviar recibo al empleado</value></labels>
+    <labels><fullName>HR_VAC_BTN_EMAIL</fullName><language>es</language><protected>false</protected><shortDescription>HR_VAC_BTN_EMAIL</shortDescription><value>Enviar comprobante por correo</value></labels>
+    <labels><fullName>HR_EMP_MSG_MAIL</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_MSG_MAIL</shortDescription><value>Salesforce aceptó el envío al correo registrado del empleado.</value></labels>
+    <labels><fullName>HR_EMP_ERR_MAIL</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_ERR_MAIL</shortDescription><value>No fue posible enviar el documento. Revise permisos, destinatario y política de correo.</value></labels>
+    <labels><fullName>HR_APR_BTN_SUBMIT</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_BTN_SUBMIT</shortDescription><value>Enviar a aprobación</value></labels>
+    <labels><fullName>HR_APR_BTN_ADD</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_BTN_ADD</shortDescription><value>Agregar aprobador</value></labels>
+    <labels><fullName>HR_APR_BTN_REASSIGN</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_BTN_REASSIGN</shortDescription><value>Reasignar con motivo</value></labels>
+    <labels><fullName>HR_APR_LBL_OBSERVATIONS</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_LBL_OBSERVATIONS</shortDescription><value>Observaciones o motivo</value></labels>
+    <labels><fullName>HR_APR_LBL_USER</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_LBL_USER</shortDescription><value>Usuario aprobador</value></labels>
+    <labels><fullName>HR_APR_LBL_EMAIL</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_LBL_EMAIL</shortDescription><value>Correo de aprobador externo</value></labels>
+    <labels><fullName>HR_APR_LBL_PROPOSAL</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_LBL_PROPOSAL</shortDescription><value>Salario oficial propuesto</value></labels>
+    <labels><fullName>HR_APR_LBL_ROUTE</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_LBL_ROUTE</shortDescription><value>Secuencia de aprobación</value></labels>
+    <labels><fullName>HR_APR_BTN_REMOVE</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_BTN_REMOVE</shortDescription><value>Quitar aprobador</value></labels>
+    <labels><fullName>HR_APR_LBL_SENT</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_LBL_SENT</shortDescription><value>Alertas aceptadas</value></labels>
+    <labels><fullName>HR_ASI_BTN_CLOSE_DAY</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_BTN_CLOSE_DAY</shortDescription><value>Cerrar jornadas vencidas</value></labels>
+    <labels><fullName>HR_ASI_BTN_SCHEDULE</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_BTN_SCHEDULE</shortDescription><value>Activar cierre automático</value></labels>
+    <labels><fullName>HR_ASI_MSG_CLOSE</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_MSG_CLOSE</shortDescription><value>Proceso de cierre registrado.</value></labels>
+    <labels><fullName>HR_NOM_MSG_QUEUED</fullName><language>es</language><protected>false</protected><shortDescription>HR_NOM_MSG_QUEUED</shortDescription><value>Envío de recibo pendiente de procesamiento por nómina.</value></labels>
+    <labels><fullName>HR_NOM_BTN_SCHEDULE</fullName><language>es</language><protected>false</protected><shortDescription>HR_NOM_BTN_SCHEDULE</shortDescription><value>Activar envío periódico de recibos</value></labels>
+    <labels><fullName>HR_NOM_BTN_PROCESS</fullName><language>es</language><protected>false</protected><shortDescription>HR_NOM_BTN_PROCESS</shortDescription><value>Procesar envíos pendientes</value></labels>
+    <labels><fullName>HR_EMP_LBL_TEAM_MEMBER</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_LBL_TEAM_MEMBER</shortDescription><value>Empleado del equipo</value></labels>
+    <labels><fullName>HR_ASI_BTN_PUNCH</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_BTN_PUNCH</shortDescription><value>Registrar marcaje</value></labels>
+    <labels><fullName>HR_ASI_LBL_NET</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_LBL_NET</shortDescription><value>Horas netas</value></labels>
+    <labels><fullName>HR_ASI_LBL_DAY</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_LBL_DAY</shortDescription><value>Jornada</value></labels>
+    <labels><fullName>HR_EMP_HDR_PROFILE</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_HDR_PROFILE</shortDescription><value>Perfil y datos laborales</value></labels>
+    <labels><fullName>HR_EMP_HDR_HISTORY</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_HDR_HISTORY</shortDescription><value>Vacaciones e historial salarial</value></labels>
+    <labels><fullName>HR_EMP_BTN_CONTRACT</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_BTN_CONTRACT</shortDescription><value>Ver contrato</value></labels>
+    <labels><fullName>HR_EMP_HDR_METRICS</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_HDR_METRICS</shortDescription><value>Indicadores</value></labels>
+    <labels><fullName>HR_ORG_LBL_ACTIVE_STAFF</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_LBL_ACTIVE_STAFF</shortDescription><value>Plantilla activa</value></labels>
+    <labels><fullName>HR_ORG_LBL_POSITIONS</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_LBL_POSITIONS</shortDescription><value>Puestos</value></labels>
+    <labels><fullName>HR_ORG_LBL_DEPARTMENTS</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_LBL_DEPARTMENTS</shortDescription><value>Departamentos</value></labels>
+    <labels><fullName>HR_ORG_LBL_HEADCOUNT</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_LBL_HEADCOUNT</shortDescription><value>Plazas autorizadas</value></labels>
+    <labels><fullName>HR_ORG_LBL_ASSIGNED</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_LBL_ASSIGNED</shortDescription><value>Empleados asignados</value></labels>
+    <labels><fullName>HR_ORG_LBL_BAND</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_LBL_BAND</shortDescription><value>Banda salarial</value></labels>
+    <labels><fullName>HR_ORG_LBL_RELATED</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_LBL_RELATED</shortDescription><value>Registros relacionados</value></labels>
+    <labels><fullName>HR_ASI_LBL_MONTH</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_LBL_MONTH</shortDescription><value>Mes de asistencia</value></labels>
+    <labels><fullName>HR_ORG_LBL_DETAILS</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_LBL_DETAILS</shortDescription><value>Detalles</value></labels>
+    </CustomLabels>

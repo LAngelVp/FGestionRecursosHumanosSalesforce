@@ -43,6 +43,7 @@ export default class HrSelfServicePortal extends LightningElement {
     fileColumns=[col(labels.HR_EMP_LBL_NUMBER,'title'),{label:labels.HR_GEN_BTN_PDF,type:'url',fieldName:'url',typeAttributes:{label:labels.HR_GEN_BTN_PDF,target:'_blank'}}];
     @wire(myPayslips) files;
     @wire(beneficiaries) teamMembers;
+    selectedEmployee;get options(){return (this.teamMembers.data||[]).map(row=>({value:row.Id,label:[row.HR_First_Name__c,row.HR_Last_Name__c].filter(Boolean).join(' ')||row.Name}));}selectEmployee(event){this.selectedEmployee=event.detail.value;}
     @wire(printSettings) printConfig;
     get leaveRows(){const config=this.printConfig.data;return (this.requests.data||[]).map(r=>({...r,printUrl:config && r.HR_Status__c===config.approved?config.path+r.Id:null,printLabel:config && r.HR_Status__c===config.approved?labels.HR_VAC_BTN_PRINT:''}));}
     get mineColumns(){return [...this.columns,{label:labels.HR_VAC_HDR_PDF,type:'url',fieldName:'printUrl',typeAttributes:{label:{fieldName:'printLabel'},target:'_blank'}}];}
@@ -68,7 +69,7 @@ export default class HrSelfServicePortal extends LightningElement {
     }
     submit() {
         return this.dialog(labels.HR_VAC_BTN_NEW,{objectName:leaveObject.objectApiName,fields:[kind,start,end,comments].map(f=>f.fieldApiName),
-            options:(this.teamMembers.data||[]).map(r=>({value:r.Id,label:[r.HR_First_Name__c,r.HR_Last_Name__c].filter(Boolean).join(' ')||r.Name})),selection:this.person.data?.Id,selectionLabel:labels.HR_VAC_LBL_BENEFICIARY,prompt:labels.HR_ASI_LBL_PIN,promptType:'password',
+            options:this.options,selection:this.selectedEmployee||this.person.data?.Id,selectionLabel:labels.HR_VAC_LBL_BENEFICIARY,prompt:labels.HR_ASI_LBL_PIN,promptType:'password',
             requiredFields:[kind,start,end].map(f=>f.fieldApiName),dateRange:[start.fieldApiName,end.fieldApiName],errorLabel:invalid,
             command:async(data,pin,employeeId)=>{const id=await request({employeeId,pin,startDate:data[start.fieldApiName],endDate:data[end.fieldApiName],leaveType:data[kind.fieldApiName],comments:data[comments.fieldApiName]||null});if(!id)throw new Error(labels.HR_ASI_ERR_PIN);return id;}},invalid);
     }

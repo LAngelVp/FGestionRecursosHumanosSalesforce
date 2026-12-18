@@ -43,7 +43,7 @@ public with sharing class HR_EmployeeHandler implements HR_ITriggerHandler {
             evidence.add(new HR_Audit_Log__c(HR_Object_Name__c = objectName, HR_Record_Id__c = String.valueOf(employee.Id),
                 HR_Action__c = action, HR_Field_Changes_JSON__c = JSON.serialize(changed),
                 HR_Executed_By__c = UserInfo.getUserId(), HR_Timestamp__c = timestamp));
-            if (updating && before.HR_Current_Salary__c != employee.HR_Current_Salary__c) {
+            if (updating && before.HR_Current_Salary__c != employee.HR_Current_Salary__c && !HR_ContractApprovalService.finalizing(employee.Id)) {
                 history.add(new HR_Salary_History__c(HR_Employee__c = employee.Id, HR_Previous_Salary__c = before.HR_Current_Salary__c,
                     HR_New_Salary__c = employee.HR_Current_Salary__c, HR_Effective_Date__c = timestamp.date(), HR_Reason__c = reason));
             }

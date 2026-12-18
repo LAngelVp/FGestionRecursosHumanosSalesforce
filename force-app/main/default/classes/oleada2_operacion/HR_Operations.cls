@@ -7,6 +7,7 @@ public with sharing class HR_Operations {
         return result;
     }
     private static Schema.SObjectType writeTarget;
+    @TestVisible private static StatusCode lastFailureCode;
 
     public static Boolean isWriting(Schema.SObjectType target) { return writeTarget == target; }
 
@@ -37,7 +38,7 @@ public with sharing class HR_Operations {
                 : Database.update(rows, false, AccessLevel.USER_MODE);
             for (Database.SaveResult result : results) {
                 if (!result.isSuccess()) {
-                    for(Database.Error issue : result.getErrors()) { if(issue.getStatusCode()==StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION) { throw problem(issue.getMessage()); } }
+                    for(Database.Error issue : result.getErrors()) { lastFailureCode=issue.getStatusCode();if(lastFailureCode==StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION) { throw problem(issue.getMessage()); } }
                     throw problem(errorLabel);
                 }
             }

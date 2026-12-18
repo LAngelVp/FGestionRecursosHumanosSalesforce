@@ -1,4 +1,8 @@
 public with sharing class HR_PracticeCalculator implements HR_IPayrollCalculator {
+    public static Decimal penalty(HR_Policy_Config__c policy,Decimal daily,Integer absences,Integer tardies){
+        Integer count=absences+tardies/policy.HR_Tardies_Per_Absence__c.intValue();Decimal unit=policy.HR_Absence_Penalty_Type__c==HR_PolicyService.token('fixed')?policy.HR_Absence_Penalty_Value__c:daily*policy.HR_Absence_Penalty_Value__c/100;
+        return (count*unit).setScale(2,RoundingMode.HALF_UP);
+    }
     public Decimal calculate(Decimal taxableBase, HR_Payroll_Rule__mdt rule) {
         if (taxableBase == null || taxableBase < 0 || rule.Fixed_Fee__c == null || rule.Rate_Percent__c == null) { throw HR_Exception.invalidConfig(); }
         return (rule.Fixed_Fee__c + (taxableBase - rule.Lower_Limit__c) * rule.Rate_Percent__c / 100).setScale(2,RoundingMode.HALF_UP);
@@ -29,6 +33,7 @@ public with sharing class HR_PracticeCalculator implements HR_IPayrollCalculator
             output.put(employee,new List<HR_Payroll_Line__c>{
                 new HR_Payroll_Line__c(HR_Concept_Code__c=perception.Concept_Code__c,HR_Concept_Name__c=perception.MasterLabel,HR_Line_Type__c=grossLine,HR_Taxable_Amount__c=gross,HR_Exempt_Amount__c=0,HR_Total_Amount__c=gross),
                 new HR_Payroll_Line__c(HR_Concept_Code__c=deduction.Concept_Code__c,HR_Concept_Name__c=deduction.MasterLabel,HR_Line_Type__c=taxLine,HR_Taxable_Amount__c=0,HR_Exempt_Amount__c=0,HR_Total_Amount__c=tax)});
+            Map<Id,Decimal> penalties=(Map<Id,Decimal>)context.get('penalties');if(penalties!=null && penalties.get(employee)>0){output.get(employee).add(new HR_Payroll_Line__c(HR_Concept_Code__c=HR_PolicyService.token('concept'),HR_Concept_Name__c=System.Label.HR_NOM_LBL_PENALTY,HR_Line_Type__c=taxLine,HR_Taxable_Amount__c=0,HR_Exempt_Amount__c=0,HR_Total_Amount__c=penalties.get(employee)));}
         }
         context.put('lines',output);
     }

@@ -4,6 +4,7 @@ function summarize(envelope) {
     const result = envelope.result || envelope.data || {};
     const logs = typeof result.logs === 'string' ? result.logs : '';
     const marker = /\|USER_DEBUG\|\[\d+\]\|(?:DEBUG|INFO)\|RH6_ACCEPTED_(CREATED|UNCHANGED)(?:\r?$)/m.exec(logs);
+    if(envelope.status===0 && result.compiled===true && result.success===true && /\|USER_DEBUG\|\[\d+\]\|INFO\|RH7_ACCEPTED_POLICY\r?$/m.test(logs))return {ok:true,text:'Presentacion verificada; politica base creada.'};
     if (envelope.status === 0 && result.compiled === true && result.success === true && marker) {
         return {ok:true, text:marker[1] === 'CREATED' ? 'Presentacion creada y verificada.' : 'Presentacion verificada sin escrituras.'};
     }
@@ -12,7 +13,7 @@ function summarize(envelope) {
     const stages = [...logs.matchAll(/\|(?:DEBUG|INFO)\|RH6_STAGE_(PREFLIGHT|STRUCTURE|EMPLOYEES|CONTRACTS|LEAVES|RECRUITMENT|TALENT|MEDIA|VERIFY)\b/g)];
     const causes = ['DUPLICATE_VALUE','INVALID_CROSS_REFERENCE_KEY','INSUFFICIENT_ACCESS','FIELD_CUSTOM_VALIDATION_EXCEPTION','CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY','STRING_TOO_LONG','UNABLE_TO_LOCK_ROW','LIMIT_EXCEEDED','ApexCodeCompileError','ApexCodeExecutionError','ApexExecCompileException','ApexExecRuntimeException','NullPointerException','ListException','QueryException','DmlException','HR_Exception','AuraHandledException'];
     const facts = causes.filter(value => evidence.includes(value));
-    const block=/\|(?:DEBUG|INFO)\|RH6_BLOCK_(LEGACY_DEMO_IDENTITY|OCCUPIED_IDENTITY|UNITS|JOBS|STAFF|SHIFTS|COURSES|VACANCIES|CANDIDATES|PERIOD)\b/.exec(logs);
+    const block=/\|(?:DEBUG|INFO)\|RH6_BLOCK_(LEGACY_DEMO_IDENTITY|OCCUPIED_IDENTITY|UNITS|JOBS|STAFF|SHIFTS|COURSES|VACANCIES|CANDIDATES|PERIOD|PIN_CONFIG|PIN_KEY_MISSING|PIN_OWNER_MISMATCH|PIN_ROUTE_MISMATCH|PIN_CONTROLS_MISSING)\b/.exec(logs);
     if(block)facts.push('bloqueo '+block[1]);
     if (stages.length) facts.push('etapa '+stages[stages.length-1][1]);
     for (const diagnostic of diagnostics) {

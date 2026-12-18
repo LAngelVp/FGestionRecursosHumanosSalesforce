@@ -5,6 +5,7 @@ import sheetjs from '@salesforce/resourceUrl/SheetJS';
 import calculate from '@salesforce/apex/HR_PayrollConsoleController.start';
 import summary from '@salesforce/apex/HR_PayrollConsoleController.summary';
 import concepts from '@salesforce/apex/HR_PayrollConsoleController.concepts';
+import exportConcepts from '@salesforce/apex/HR_PayrollConsoleController.exportConcepts';
 import closePeriod from '@salesforce/apex/HR_PayrollConsoleController.closePeriod';
 import { labels,openDialog,fieldNames,col } from 'c/hrEnterpriseUi';
 import period from '@salesforce/schema/HR_Payroll_Period__c';
@@ -58,6 +59,8 @@ export default class HrPayrollConsole extends LightningElement {
                 const excel = window.XLSX, book = excel.utils.book_new();
                 const rows = [this.exportColumns.map(column => column.label), ...this.rows.map(row => this.exportColumns.map(column => row[column.fieldName]))];
                 excel.utils.book_append_sheet(book, excel.utils.aoa_to_sheet(rows), net);
+                const names=new Map(this.rows.map(row=>[row.Id,row.Name]));const details=await exportConcepts({periodId:this.periodId});
+                excel.utils.book_append_sheet(book,excel.utils.aoa_to_sheet([[number,labels.HR_NOM_LBL_CONCEPT,labels.HR_VAC_LBL_TYPE,labels.HR_NOM_LBL_AMOUNT],...details.map(row=>[names.get(row.HR_Payroll_Receipt__c),row.HR_Concept_Name__c,row.HR_Line_Type__c,row.HR_Total_Amount__c])]),labels.HR_NOM_HDR_LINES);
                 excel.writeFile(book, `${title}.xlsx`, { bookType: 'xlsx' });
             }
         } catch { this.message = error; this.library = undefined; } finally { this.busy = false; }

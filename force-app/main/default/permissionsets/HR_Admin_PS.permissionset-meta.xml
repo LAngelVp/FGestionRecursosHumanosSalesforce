@@ -68,6 +68,11 @@
         <apexClass>HR_RecruitmentQuickController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses><apexClass>HR_PolicyService</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_ContractApprovalService</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_AttendanceCloseBatch</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_TeamOperations</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_ReceiptDeliveryBatch</apexClass><enabled>true</enabled></classAccesses>
     <customPermissions>
         <enabled>true</enabled>
         <name>HR_Approve_Leave</name>
@@ -1197,6 +1202,42 @@
     <fieldPermissions><editable>false</editable><field>HR_Pin_Control__c.HR_Route__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>HR_Kiosk_Attempt__c.HR_Gate__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>HR_Kiosk_Attempt__c.HR_Blocked__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Absence_Cutoff_Minutes__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Absence_Penalty_Type__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Absence_Penalty_Value__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Country__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Department_Stage__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Director_Stage__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Director_User__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Geo_Enabled__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_HR_Stage__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_HR_User__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Key__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Max_Lunch_Minutes__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Max_Pin_Failures__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Notify_Email__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Notify_Internal__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Tardies_Per_Absence__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Tolerance_Minutes__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Branch__c.HR_Country__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Contract__c.HR_Approval_Status__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Contract__c.HR_Proposed_Salary__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Contract__c.HR_Submitted_By__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Attendance_Log__c.HR_Four_Required__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Attendance_Log__c.HR_Lunch_Excess__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Contract_Approval__c.HR_Approver_Email__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Contract_Approval__c.HR_Approver_User__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Contract_Approval__c.HR_Decision_Date__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Contract_Approval__c.HR_Email_Sent__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Contract_Approval__c.HR_Notice_Sent__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Contract_Approval__c.HR_Observations__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Contract_Approval__c.HR_Role_Label__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Contract_Approval__c.HR_Sequence__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Contract_Approval__c.HR_Status__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Contract__c.HR_Notice_Type__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Receipt_Dispatch__c.HR_Open_Key__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Receipt_Dispatch__c.HR_Processed__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Receipt_Dispatch__c.HR_Status__c</field><readable>true</readable></fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Administración de RH</label>
     <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Kiosk_Attempt__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
@@ -1416,6 +1457,9 @@
         <object>HR_Dossier_Item__c</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Policy_Config__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Contract_Approval__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Receipt_Dispatch__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <pageAccesses>
         <apexPage>HR_PayrollReceiptPDF</apexPage>
         <enabled>true</enabled>
@@ -1500,4 +1544,5 @@
         <tab>HR_Quick_ATS</tab>
         <visibility>Visible</visibility>
     </tabSettings>
-</PermissionSet>
+<tabSettings><tab>HR_Settings</tab><visibility>Visible</visibility></tabSettings>
+    </PermissionSet>

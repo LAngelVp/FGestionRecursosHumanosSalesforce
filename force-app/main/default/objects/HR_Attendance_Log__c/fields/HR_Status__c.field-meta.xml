@@ -32,6 +32,9 @@
                 <default>false</default>
                 <label>Trabajo remoto</label>
             </value>
+        <value><fullName>En_Tolerancia</fullName><default>false</default><label>En tolerancia</label></value>
+        <value><fullName>Omision_Registro</fullName><default>false</default><label>Omisión de registro</label></value>
+        <value><fullName>Vacaciones</fullName><default>false</default><label>Vacaciones</label></value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

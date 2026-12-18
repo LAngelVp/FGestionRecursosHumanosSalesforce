@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<label>PolicyDefaults</label><protected>false</protected>
+<values><field>Config_Key__c</field><value xsi:type="xsd:string">PolicyDefaults</value></values>
+<values><field>Config_Value__c</field><value xsi:type="xsd:string">{"tolerance":10,"cutoff":60,"lunch":60,"tardies":3,"penalty":0,"type":"Porcentaje_Salario_Diario","internal":true,"email":false,"manager":false,"hr":false,"director":false}</value></values>
+<values><field>Module__c</field><value xsi:type="xsd:string">Operacion</value></values>
+<values><field>Is_Active__c</field><value xsi:type="xsd:boolean">true</value></values>
+</CustomMetadata>

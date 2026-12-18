@@ -121,10 +121,13 @@ public with sharing class HR_TestDataFactory implements HR_ITriggerHandler {
     }
 
     public static HR_Payroll_Period__c payrollPeriod(String statusKey) {
+        return payrollPeriod(statusKey,0);
+    }
+    public static HR_Payroll_Period__c payrollPeriod(String statusKey,Integer extraDays) {
         HR_Payroll_Rule__mdt rule=HR_Payroll_Rule__mdt.getInstance('PracticeTax2026');
         Date day=Date.newInstance(rule.Fiscal_Year__c.intValue(),6,15);
         HR_Payroll_Period__c period=new HR_Payroll_Period__c(Name='Periodo test',HR_Status__c=HR_PayrollData.text(statusKey),
-            HR_Start_Date__c=day,HR_End_Date__c=day,HR_Payment_Date__c=day,HR_Country_Code__c=rule.Country_Code__c);
+            HR_Start_Date__c=day,HR_End_Date__c=day.addDays(extraDays),HR_Payment_Date__c=day.addDays(extraDays),HR_Country_Code__c=rule.Country_Code__c);
         persist(new List<SObject>{period}); return period;
     }
 

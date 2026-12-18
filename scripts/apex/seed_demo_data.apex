@@ -39,7 +39,8 @@ class ExecutiveFixture {
             if(!courses.isEmpty()){stop('COURSES');}if(!vacancies.isEmpty()){stop('VACANCIES');}if(!candidates.isEmpty()){stop('CANDIDATES');}if(!periods.isEmpty()){stop('PERIOD');}
             Savepoint checkpoint=Database.setSavepoint();try{createRows();readHeads();verifyRows();}catch(Exception failure){Database.rollback(checkpoint);throw failure;}finally{Database.releaseSavepoint(checkpoint);}
             System.debug(LoggingLevel.INFO,'RH6_ACCEPTED_CREATED');
-        }else{verifyRows();require(Limits.getDmlStatements()==before);System.debug(LoggingLevel.INFO,'RH6_ACCEPTED_UNCHANGED');}
+        }else{verifyRows();require(Limits.getDmlStatements()==before);if(HR_PolicyService.ensureBase()){System.debug(LoggingLevel.INFO,'RH7_ACCEPTED_POLICY');}else{require(Limits.getDmlStatements()==before);System.debug(LoggingLevel.INFO,'RH6_ACCEPTED_UNCHANGED');}return;}
+        HR_PolicyService.ensureBase();require(HR_PolicyService.policy('PolicyTimes',null).Id!=null);
     }
     void createRows(){
         System.debug(LoggingLevel.INFO,'RH6_STAGE_STRUCTURE');String zoneName=cfg('DemoTZ'),domain=cfg('DemoDomain');Integer radius=HR_PayrollData.amount('DemoRadius');
@@ -81,7 +82,7 @@ class ExecutiveFixture {
         System.debug(LoggingLevel.INFO,'RH6_STAGE_VERIFY');require(sites.size()==2 && units.size()==4 && jobs.size()==6 && shifts.size()==2 && people.size()==6 && periods.size()==1 && vacancies.size()==2 && candidates.size()==3 && courses.size()==3 && linked.size()==1);
         Map<String,HR_Employee__c> staff=new Map<String,HR_Employee__c>();for(SObject row:people){HR_Employee__c emp=(HR_Employee__c)row;staff.put(emp.HR_Employee_Code__c,emp);}require(staff.keySet()==new Set<String>(employeeKeys));require(!linked.isEmpty() && linked[0].Id==staff.get(employeeKeys[0]).Id && staff.get(employeeKeys[0]).HR_Photo_File_Id__c!=null);
         for(Integer index=0;index<employeeKeys.size();index++){HR_Employee__c emp=staff.get(employeeKeys[index]);Id manager=bosses[index]<0?null:staff.get(employeeKeys[bosses[index]]).Id;require(emp.HR_Manager__c==manager && emp.HR_User__c==(index==0?actor:null) && ids(sites).contains(emp.HR_Branch__c) && ids(units).contains(emp.HR_Department__c) && ids(jobs).contains(emp.HR_Position__c) && ids(shifts).contains(emp.HR_Shift__c));}
-        Map<Id,String> assignments=new Map<Id,String>();for(Integer index=0;index<employeeKeys.size();index++){assignments.put(staff.get(employeeKeys[index]).Id,demoPins[index]);}require(HR_PinService.demoRoutesMatch(assignments));
+        Map<Id,String> assignments=new Map<Id,String>();for(Integer index=0;index<employeeKeys.size();index++){assignments.put(staff.get(employeeKeys[index]).Id,demoPins[index]);}String issue=HR_PinService.demoRouteIssue(assignments);if(issue!=null){stop(issue);}
         for(SObject row:sites){HR_Branch__c site=(HR_Branch__c)row;require(site.HR_Is_Active__c && site.HR_Geo_Location__Latitude__s!=null && site.HR_Geo_Location__Longitude__s!=null && site.HR_Geofence_Radius_Meters__c==HR_PayrollData.amount('DemoRadius'));}
         for(SObject row:units){require(ids(sites).contains(((HR_Department__c)row).HR_Branch__c));}for(SObject row:jobs){HR_Position__c job=(HR_Position__c)row;require(job.HR_Min_Salary__c>0 && job.HR_Max_Salary__c>=job.HR_Min_Salary__c);}
         Set<Id> staffIds=ids(people);List<SObject> contracts=find('DemoContracts','ids',staffIds);Set<String> contractStates=new Set<String>();for(SObject row:contracts){contractStates.add(((HR_Contract__c)row).HR_Status__c);}require(contracts.size()==6 && contractStates==new Set<String>{cfg('ContractDraft'),cfg('ContractActive'),cfg('ContractSigned')});

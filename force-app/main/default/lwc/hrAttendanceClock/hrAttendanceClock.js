@@ -6,8 +6,8 @@ import requiresLocation from '@salesforce/apex/HR_AttendanceService.requiresLoca
 import employee from '@salesforce/schema/HR_Employee__c';
 import shift from '@salesforce/schema/HR_Employee__c.HR_Shift__c';
 import {labels,col} from 'c/hrEnterpriseUi';
-import checkIn from '@salesforce/apex/HR_AttendanceService.checkIn';
-import checkOut from '@salesforce/apex/HR_AttendanceService.checkOutAt';
+import selfPunch from '@salesforce/apex/HR_AttendanceService.selfPunch';
+import punch from '@salesforce/label/c.HR_ASI_BTN_PUNCH';
 import title from '@salesforce/label/c.HR_ASI_HDR_CLOCK';
 import enter from '@salesforce/label/c.HR_ASI_BTN_IN';
 import leave from '@salesforce/label/c.HR_ASI_BTN_OUT';
@@ -16,7 +16,7 @@ import saved from '@salesforce/label/c.HR_ASI_MSG_SAVED';
 import error from '@salesforce/label/c.HR_ASI_ERR_MARK';
 
 export default class HrAttendanceClock extends LightningElement {
-    labels = { ...labels,title, enter, leave, location };employee=employee;shiftFields=[shift];now=Date.now();timer;
+    labels = { ...labels,title, enter, leave, location,punch };employee=employee;shiftFields=[shift];now=Date.now();timer;
     @wire(identity) person;@wire(history) marks;
     @wire(requiresLocation) geo;
     columns=[col(labels.HR_ASI_LBL_IN,'HR_Check_In__c','date'),col(labels.HR_ASI_LBL_OUT,'HR_Check_Out__c','date'),col(labels.HR_ASI_LBL_HOURS,'HR_Worked_Hours__c','number'),col(labels.HR_VAC_LBL_STATUS,'HR_Status__c')].map(c=>c.type==='date'?{...c,typeAttributes:{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}}:c);
@@ -28,13 +28,12 @@ export default class HrAttendanceClock extends LightningElement {
     toggle(event) { this.useLocation = event.target.checked; }
     async mark(event) {
         if (this.busy) return;
-        const entering = event.currentTarget.name === 'in';
         this.busy = true;
         this.message = '';
         try {
             const position = this.useLocation || this.geo.data ? await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject)) : null;
-            await (entering?checkIn:checkOut)({latitude:position?.coords.latitude??null,longitude:position?.coords.longitude??null});
-            this.message = saved;await refreshApex(this.marks);
+            const result=await selfPunch({latitude:position?.coords.latitude??null,longitude:position?.coords.longitude??null});
+            this.message = `${saved} ${result.event}`;await this.template.querySelector('c-hr-team-attendance')?.refresh();
         } catch (failure) { this.message = failure?.body?.message || (failure?.code?labels.HR_ASI_ERR_GEO:error); } finally { this.busy = false; }
     }
 }

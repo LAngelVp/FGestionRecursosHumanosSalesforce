@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>HR_Approval_Status__c</fullName><label>Estado de aprobación</label><type>Picklist</type><valueSet><restricted>true</restricted><valueSetDefinition><sorted>false</sorted><value><fullName>Sin_Enviar</fullName><default>true</default><label>Sin Enviar</label></value><value><fullName>En_Aprobacion</fullName><default>false</default><label>En Aprobacion</label></value><value><fullName>Aprobado</fullName><default>false</default><label>Aprobado</label></value><value><fullName>Rechazado</fullName><default>false</default><label>Rechazado</label></value></valueSetDefinition></valueSet>
+</CustomField>
