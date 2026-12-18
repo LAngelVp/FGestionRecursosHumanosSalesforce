@@ -1,0 +1,15 @@
+DeveloperName,MasterLabel,Object_API_Name__c,Fields_CSV__c,Where_Clause__c,Order_By__c,Query_Limit__c,Is_Active__c
+HiringApplications,Postulaciones de alta,HR_Application__c,"Id,HR_Stage__c,HR_Candidate__c,HR_Job_Requisition__c,HR_Converted_Employee__c",Id IN :ids,,201,true
+HiringCandidates,Candidatos de alta,HR_Candidate__c,"Id,HR_Full_Name__c,HR_Email__c",Id IN :ids,,201,true
+HiringOpenings,Vacantes de alta,HR_Job_Requisition__c,"Id,HR_Position__c,HR_Department__c,HR_Hiring_Manager__c",Id IN :ids,,201,true
+HiringQueues,Colas de alta,Group,"Id,DeveloperName",DeveloperName IN :names AND Type = :kind,,3,true
+HiringEmployees,Empleados por candidato,HR_Employee__c,"Id,HR_Source_Candidate__c",HR_Source_Candidate__c IN :keys,,201,true
+HiringTasks,Tareas de alta,Task,"Id,WhatId,OwnerId,Subject",WhatId IN :ids,,601,true
+TrainingCourses,Catálogo de cursos,HR_Training_Course__c,"Id,Name,HR_Category__c,HR_Duration_Hours__c,HR_Is_Mandatory__c,HR_Provider__c",,"Name,Id",200,true
+CourseById,Curso visible,HR_Training_Course__c,"Id,Name",Id = :courseId,,1,true
+MyEnrollments,Inscripciones propias,HR_Course_Enrollment__c,"Id,HR_Training_Course__c,HR_Status__c",HR_Employee__c = :employeeId,CreatedDate DESC,200,true
+EmployeeById,Empleado evaluable,HR_Employee__c,Id,Id = :employeeId,,1,true
+EmployeeAnalytics,Indicadores de plantilla,HR_Employee__c,"Id,HR_Tenure_Days__c,HR_Cohort_Exit__c",Id IN :ids,,201,true
+ApplicationAnalytics,Indicador de contratación,HR_Application__c,"Id,HR_Time_To_Hire__c",Id IN :ids,,201,true
+AttendanceAnalytics,Indicador de asistencia,HR_Attendance_Log__c,"Id,HR_Absence_Rate__c",Id IN :ids,,201,true
+CostAnalytics,Indicador de nómina,HR_Payroll_Receipt__c,"Id,HR_Department__c,HR_Recognized_Cost__c",Id IN :ids,,201,true

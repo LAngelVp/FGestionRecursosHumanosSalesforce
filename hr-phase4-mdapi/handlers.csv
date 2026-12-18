@@ -1,0 +1,7 @@
+DeveloperName,MasterLabel,Event_Key__c,Apex_Class_Name__c,Execution_Order__c,Is_Active__c
+EnrollmentInsert,Alta de inscripción,HR_Course_Enrollment__c.BEFORE_INSERT,HR_OperationGuard,10,true
+EnrollmentUpdate,Edición de inscripción,HR_Course_Enrollment__c.BEFORE_UPDATE,HR_OperationGuard,10,true
+EnrollmentDelete,Baja de inscripción,HR_Course_Enrollment__c.BEFORE_DELETE,HR_OperationGuard,10,true
+ReviewInsert,Alta de evaluación,HR_Performance_Review__c.BEFORE_INSERT,HR_OperationGuard,10,true
+ReviewUpdate,Edición de evaluación,HR_Performance_Review__c.BEFORE_UPDATE,HR_OperationGuard,10,true
+ReviewDelete,Baja de evaluación,HR_Performance_Review__c.BEFORE_DELETE,HR_OperationGuard,10,true

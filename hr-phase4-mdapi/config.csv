@@ -1,0 +1,12 @@
+DeveloperName,MasterLabel,Config_Key__c,Config_Value__c,Numeric_Value__c,Module__c,Is_Active__c
+HiredStage,Etapa de alta,HiredStage,Contratado,,Talento,true
+AbsentStatus,Incidencia de falta,AbsentStatus,Falta,,Operacion,true
+OnboardIT,Cola de TI,OnboardIT,HR_IT_Work,,Talento,true
+OnboardPeople,Cola de RH,OnboardPeople,HR_People_Work,,Talento,true
+TaskIT,Plantilla TI,TaskIT,HR_ONB_LBL_TASK_IT,,Talento,true
+TaskPeople,Plantilla RH,TaskPeople,HR_ONB_LBL_TASK_PEOPLE,,Talento,true
+TaskManager,Plantilla jefe,TaskManager,HR_ONB_LBL_TASK_MANAGER,,Talento,true
+TrainingEnrolled,Inscripción inicial,TrainingEnrolled,Inscrito,,Talento,true
+ReviewComplete,Evaluación registrada,ReviewComplete,Completada,,Talento,true
+MinScore,Puntuación mínima,MinScore,,0,Talento,true
+MaxScore,Puntuación máxima,MaxScore,,100,Talento,true
