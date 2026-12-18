@@ -63,4 +63,7 @@
     <layoutAssignments>
         <layout>HR_Payroll_Line__c-RH Concepto de recibo</layout>
     </layoutAssignments>
+    <layoutAssignments>
+        <layout>HR_Branch__c-RH Sucursal</layout>
+    </layoutAssignments>
 </Profile>

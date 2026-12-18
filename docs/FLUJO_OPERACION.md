@@ -41,6 +41,21 @@ sequenceDiagram
 
 Ante un error, revisar el registro, el estado, los campos requeridos, CRUD/FLS y el acceso de fila antes de repetir. No añadir permisos globales, publicar Files ni ejecutar el seed para corregir un fallo de acceso.
 
-### Datos de prácticas opcionales
+### Presentación de Fase 6
 
-El operador puede ejecutar [05_seed_demo_data.bat](../scripts/bat/05_seed_demo_data.bat) desde Windows. Requiere el alias conectado y verificado, el permiso de administración empresarial y que el usuario no esté ya vinculado a un empleado ajeno a la demo. Se crean tres departamentos, seis puestos, dos turnos, cinco empleados en jerarquía, sus cinco contratos y saldos, un periodo abierto, dos cursos publicados, una vacante con dos postulaciones y una evaluación. No se calculan nóminas ni se activan proveedores. El fixture completo se deja intacto al repetir; una colisión o un conjunto parcial requiere revisión, no borrado automático. Este BAT no se ejecuta en las pruebas ni en los despliegues.
+La tabla contiene los seis empleados demo cuya asignación de PIN verificó el [BAT de población](../scripts/bat/05_seed_demo_data.bat) en `ScrathPracticas`. La primera ejecución creó y verificó la presentación; la segunda comprobó los mismos datos sin escrituras. No es necesario repetir la carga antes de probar el kiosko. El BAT vincula al usuario conectado exclusivamente al director del fixture; no sustituye identidades, borra datos, calcula nómina ni activa proveedores. Véase la [evidencia de cierre](PROGRESS.md).
+
+| Código demo | Empleado sintético | Sucursal | PIN solo demo |
+|---|---|---|---|
+| EMP-DEMO-01 | Elena Vega del Río | Matriz | `1001` |
+| EMP-DEMO-02 | Mauricio Santos Prado | Matriz | `1002` |
+| EMP-DEMO-03 | Gabriela Luna Ortega | Sucursal Norte | `1003` |
+| EMP-DEMO-04 | Lucía Robles Solís | Matriz | `1004` |
+| EMP-DEMO-05 | Andrés Cano Ruiz | Sucursal Norte | `1005` |
+| EMP-DEMO-06 | Sofía Marín Flores | Sucursal Norte | `1006` |
+
+1. Abrir **Kiosko Checador** en una sesión supervisada autorizada con acceso a las filas. Seleccionar una sola sucursal. Matriz (`SUC-MTZ`): 19.43261, -99.13321; Norte (`SUC-NTE`): 19.49891, -99.13992. Ambas geocercas demo tienen 200 m de radio. Permitir ubicación cuando la sucursal lo requiera; no desactivar la geocerca para hacer pasar un intento.
+2. Introducir el PIN en el teclado de pantalla o en el físico y pulsar **Aceptar**. El Toast identifica a la persona, el evento y la hora local de la sucursal. Repetir durante la jornada para salida a comer, regreso de comer y salida. Un quinto intento no reabre la jornada. Los cierres históricos sin comida siguen computando la diferencia entre entrada y salida.
+3. En **Autoservicio**, el líder elige a un descendiente visible y se usa el PIN del beneficiario. La decisión final corresponde a un actor autorizado distinto del solicitante. El PDF de una solicitud aprobada está restringido; la muestra histórica no representa una firma humana ni un aviso entregado.
+
+Los seis PIN son públicos **solo** para estas identidades sintéticas. Para empleados preexistentes con un verificador antiguo, RH debe restablecer el PIN individualmente para habilitar búsqueda sin código. No se puede deducir un índice nuevo del verificador anterior. No registrar PIN reales ni habilitar trazas con datos sensibles.

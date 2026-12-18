@@ -14,10 +14,17 @@ import files from '@salesforce/label/c.HR_EMP_BTN_FILES';
 
 export default class HrEmployeeDocuments extends NavigationMixin(LightningElement) {
     @api recordId;
+    @api section='all';
+    get contractId(){return this.section==='employee'?undefined:this.recordId;}
+    get showPath(){return this.section==='all'||this.section==='path';}
+    get showDetail(){return this.section==='all'||this.section==='detail';}
+    get showDocuments(){return this.section==='all'||this.section==='files';}
+    get employeePage(){return this.section==='employee';}
+    get manageDossier(){return Boolean(manage);}
     contractObject = contract.objectApiName;
     labels = { ...labels,title, upload, files }; message='';
     @wire(stages) config;
-    @wire(getRecord,{recordId:'$recordId',fields:[state]}) contract;
+    @wire(getRecord,{recordId:'$contractId',fields:[state]}) contract;
     get current(){return getFieldValue(this.contract.data,state)||this.config.data?.ContractDraft;}
     get steps(){const c=this.config.data;if(!c)return [];const ended=this.current===c.ContractEnded;return [
         [c.ContractDraft,labels.HR_GEN_LBL_DRAFT],[c.ContractActive,labels.HR_GEN_LBL_ACTIVE],[c.ContractSigned,labels.HR_GEN_LBL_SIGNED],

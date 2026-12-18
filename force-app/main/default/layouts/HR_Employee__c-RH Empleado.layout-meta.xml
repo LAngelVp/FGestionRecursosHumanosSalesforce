@@ -161,6 +161,10 @@
                 <behavior>Readonly</behavior>
                 <field>HR_Cohort_Exit__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>HR_Branch__c</field>
+            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>
     </layoutSections>

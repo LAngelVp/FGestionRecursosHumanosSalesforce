@@ -1,0 +1,7 @@
+Object,Access,ReadFields,WriteFields
+Employee,r,Employee_Code First_Name Last_Name Shift Branch Status,
+Shift,r,Start_Time End_Time Tolerance_Minutes Work_Days,
+Branch,r,Is_Active Geo_Location Geofence_Radius_Meters Timezone,
+Pin_Control,re,Key Route,
+Kiosk_Attempt,rc,Gate Blocked,Gate Blocked
+Attendance_Log,rce,Date Check_In Lunch_Out Lunch_In Check_Out Status Open_Key,Employee Date Check_In Lunch_Out Lunch_In Check_Out Status Source Geo_Location Key Open_Key

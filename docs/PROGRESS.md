@@ -2,7 +2,7 @@
 
 Destino exclusivo: `ScrathPracticas`. Un archivo presente no equivale a un componente desplegado. Una fase se cierra con auditoría de fuentes, despliegue y pruebas de org satisfactorios; no se inicia código de la siguiente antes del cierre.
 
-**Estado final (2026-12-18): Fases 0 a 5 CERRADAS.** Paquete acumulado `Succeeded` (858/858), BAT de cuatro permisos de negocio con código 0 y `RunLocalTests` en verde (78/78). Las 31 clases HR ejecutables tienen entre **94 % y 100 %**; org completa: **78 %**. El resultado ponderado de Fase 4 se conserva como evidencia histórica, no como medición de Fase 5.
+**Fases 0 a 5 cerradas.** Su último paquete fue `Succeeded` (858/858), con cuatro permisos de negocio y `RunLocalTests` en verde (78/78). Las 31 clases HR ejecutables tuvieron entre **94 % y 100 %**; org completa: **78 %**. Para el estado de la iteración actual, véase **Fase 6** más abajo.
 
 ## Base documental
 
@@ -64,6 +64,19 @@ El archivo solicitado `docs/copilot-instructions.md` no estaba presente. La refe
 - [x] Bloque 5: reglas, permisos, transiciones y filtros; BAT 01/02/03, cobertura, inventario y cierre.
 
 Resultado final del Bloque 5: **858/858 componentes, 78/78 pruebas y mínimo 94 %** en clases HR. Se mantuvo la segregación de gerencia, empleado y nómina. La aceptación no incluye inspección visual autenticada ni ejecución del seed.
+
+## Fase 6 | Operación avanzada (CERRADA)
+
+- [x] [Especificación previa](specs/SPEC_FASE_6_OPERACION_AVANZADA.md), modelo, seguridad y gates de presentación.
+- [x] Sucursales, lookups, relacionados, layouts, compacto, navegación y permisos.
+- [x] Reset y validación privada de PIN, control de intentos, geocerca y kiosko supervisado. Regresión 82/82.
+- [x] Solicitud propia/delegada con PIN, evidencia, notificación interna y PDF de aprobación. Jerarquía indirecta y rechazo del superior verificados.
+- [x] Fotos, categorías, expediente protegido, preview y fichas de empleado/contrato; pruebas de aislamiento de Files aprobadas.
+- [x] Alta ATS rápida, parser local sin red con PDF comprimido y fallback sin texto; transacción y deduplicación probadas.
+- [x] Revisión de presentación en fuente: correos canónicos de candidatos, seis PIN individuales, selección de sucursal y jornada con comida. Máscara, teclado físico, doble envío, confirmación y limpieza ejercitados localmente con servicios simulados. Las seis filas de la [guía](FLUJO_OPERACION.md) coinciden con metadata.
+- [x] Línea base previa al rediseño: BAT 01 1049/1049, BAT 02 código 0, BAT 03 85/85 y mínimo individual 94 %. No se reutiliza como acreditación del kiosko revisado ni de población.
+- [x] BAT 01 `Succeeded`, 1077/1077 componentes; BAT 02 código 0; BAT 03 `Passed`, 88/88 pruebas, cero fallos. Las 36 clases HR ejecutables alcanzaron al menos 94 % y los nueve triggers, 100 %. Cobertura de toda la org: 81 %.
+- [x] BAT 05, primera ejecución: `Presentacion creada y verificada.` Segunda: `Presentacion verificada sin escrituras.` Ambas con código 0 en `ScrathPracticas`. La [guía de presentación](FLUJO_OPERACION.md) identifica a los seis empleados con su sucursal y PIN demo verificado. No se realizó una prueba visual en tablet con GPS físico.
 
 ## Evidencia histórica de Fase 0
 

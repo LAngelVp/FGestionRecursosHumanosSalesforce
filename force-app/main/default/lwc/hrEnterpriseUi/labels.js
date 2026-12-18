@@ -1,3 +1,39 @@
+import HR_ASI_HDR_KIOSK from '@salesforce/label/c.HR_ASI_HDR_KIOSK';
+import HR_ASI_LBL_BRANCH from '@salesforce/label/c.HR_ASI_LBL_BRANCH';
+import HR_ASI_LBL_PIN from '@salesforce/label/c.HR_ASI_LBL_PIN';
+import HR_ASI_ERR_PIN from '@salesforce/label/c.HR_ASI_ERR_PIN';
+import HR_ASI_ERR_GEO from '@salesforce/label/c.HR_ASI_ERR_GEO';
+import HR_ASI_ERR_BRANCH from '@salesforce/label/c.HR_ASI_ERR_BRANCH';
+import HR_EMP_BTN_RESET_PIN from '@salesforce/label/c.HR_EMP_BTN_RESET_PIN';
+import HR_EMP_MSG_PIN from '@salesforce/label/c.HR_EMP_MSG_PIN';
+import HR_ASI_LBL_TIME from '@salesforce/label/c.HR_ASI_LBL_TIME';
+import HR_VAC_LBL_BENEFICIARY from '@salesforce/label/c.HR_VAC_LBL_BENEFICIARY';
+import HR_VAC_ERR_TEAM from '@salesforce/label/c.HR_VAC_ERR_TEAM';
+import HR_VAC_HDR_PDF from '@salesforce/label/c.HR_VAC_HDR_PDF';
+import HR_VAC_BTN_PRINT from '@salesforce/label/c.HR_VAC_BTN_PRINT';
+import HR_VAC_LBL_PIN_STAMP from '@salesforce/label/c.HR_VAC_LBL_PIN_STAMP';
+import HR_VAC_LBL_REQUESTER from '@salesforce/label/c.HR_VAC_LBL_REQUESTER';
+import HR_VAC_LBL_HR_APPROVER from '@salesforce/label/c.HR_VAC_LBL_HR_APPROVER';
+import HR_VAC_LBL_SIGNATURE from '@salesforce/label/c.HR_VAC_LBL_SIGNATURE';
+import HR_VAC_LBL_LEAD_SIGNATURE from '@salesforce/label/c.HR_VAC_LBL_LEAD_SIGNATURE';
+import HR_VAC_MSG_APPROVED from '@salesforce/label/c.HR_VAC_MSG_APPROVED';
+import HR_VAC_MSG_VERIFIED from '@salesforce/label/c.HR_VAC_MSG_VERIFIED';
+import HR_VAC_MSG_UNVERIFIED from '@salesforce/label/c.HR_VAC_MSG_UNVERIFIED';
+import HR_EMP_HDR_DOSSIER from '@salesforce/label/c.HR_EMP_HDR_DOSSIER';
+import HR_EMP_LBL_CATEGORY from '@salesforce/label/c.HR_EMP_LBL_CATEGORY';
+import HR_EMP_LBL_PHOTO from '@salesforce/label/c.HR_EMP_LBL_PHOTO';
+import HR_EMP_BTN_PREVIEW from '@salesforce/label/c.HR_EMP_BTN_PREVIEW';
+import HR_EMP_ERR_FILE from '@salesforce/label/c.HR_EMP_ERR_FILE';
+import HR_ATS_HDR_QUICK from '@salesforce/label/c.HR_ATS_HDR_QUICK';
+import HR_ATS_LBL_CV from '@salesforce/label/c.HR_ATS_LBL_CV';
+import HR_ATS_LBL_OPENING from '@salesforce/label/c.HR_ATS_LBL_OPENING';
+import HR_ATS_LBL_NAME from '@salesforce/label/c.HR_ATS_LBL_NAME';
+import HR_ATS_LBL_PHONE from '@salesforce/label/c.HR_ATS_LBL_PHONE';
+import HR_ATS_LBL_LINK from '@salesforce/label/c.HR_ATS_LBL_LINK';
+import HR_ATS_MSG_MANUAL from '@salesforce/label/c.HR_ATS_MSG_MANUAL';
+import HR_ATS_MSG_SAVED from '@salesforce/label/c.HR_ATS_MSG_SAVED';
+import HR_ATS_ERR_APPLY from '@salesforce/label/c.HR_ATS_ERR_APPLY';
+import HR_ATS_BTN_APPLY from '@salesforce/label/c.HR_ATS_BTN_APPLY';
 import HR_GEN_ERR_CONFIG from '@salesforce/label/c.HR_GEN_ERR_CONFIG';
 import HR_GEN_ERR_QUERY_NOT_FOUND from '@salesforce/label/c.HR_GEN_ERR_QUERY_NOT_FOUND';
 import HR_GEN_ERR_INVALID_OBJECT from '@salesforce/label/c.HR_GEN_ERR_INVALID_OBJECT';
@@ -195,6 +231,43 @@ import HR_GEN_LBL_EXPIRED from '@salesforce/label/c.HR_GEN_LBL_EXPIRED';
 import HR_GEN_LBL_TERMINATED from '@salesforce/label/c.HR_GEN_LBL_TERMINATED';
 
 export const labels = {
+    HR_ASI_HDR_KIOSK,
+    HR_ASI_LBL_BRANCH,
+    HR_ASI_LBL_PIN,
+    HR_ASI_ERR_PIN,
+    HR_ASI_ERR_GEO,
+    HR_ASI_ERR_BRANCH,
+    HR_EMP_BTN_RESET_PIN,
+    HR_EMP_MSG_PIN,
+    HR_ASI_LBL_TIME,
+    HR_VAC_LBL_BENEFICIARY,
+    HR_VAC_ERR_TEAM,
+    HR_VAC_HDR_PDF,
+    HR_VAC_BTN_PRINT,
+    HR_VAC_LBL_PIN_STAMP,
+    HR_VAC_LBL_REQUESTER,
+    HR_VAC_LBL_HR_APPROVER,
+    HR_VAC_LBL_SIGNATURE,
+    HR_VAC_LBL_LEAD_SIGNATURE,
+    HR_VAC_MSG_APPROVED,
+    HR_VAC_MSG_VERIFIED,
+    HR_VAC_MSG_UNVERIFIED,
+    HR_EMP_HDR_DOSSIER,
+    HR_EMP_LBL_CATEGORY,
+    HR_EMP_LBL_PHOTO,
+    HR_EMP_BTN_PREVIEW,
+    HR_EMP_ERR_FILE,
+    HR_ATS_HDR_QUICK,
+    HR_ATS_LBL_CV,
+    HR_ATS_LBL_OPENING,
+    HR_ATS_LBL_NAME,
+    HR_ATS_LBL_PHONE,
+    HR_ATS_LBL_LINK,
+    HR_ATS_MSG_MANUAL,
+    HR_ATS_MSG_SAVED,
+    HR_ATS_ERR_APPLY,
+    HR_ATS_BTN_APPLY,
+
     HR_GEN_ERR_CONFIG,
     HR_GEN_ERR_QUERY_NOT_FOUND,
     HR_GEN_ERR_INVALID_OBJECT,

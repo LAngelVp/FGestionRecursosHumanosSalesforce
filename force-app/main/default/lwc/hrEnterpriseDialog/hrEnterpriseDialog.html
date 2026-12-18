@@ -12,13 +12,16 @@
                         <lightning-input-field field-name={field.name} required={field.required} disabled={field.disabled} onchange={changed}></lightning-input-field>
                     </div>
                 </div>
-                <lightning-textarea lwc:if={prompt} label={prompt} value={answer} onchange={answerChange}></lightning-textarea>
+                <lightning-combobox lwc:if={options} label={selectionLabel} value={selection} options={options} onchange={selectOption}></lightning-combobox>
+                <lightning-input lwc:if={secretPrompt} type="password" inputmode="numeric" autocomplete="off" label={prompt} value={answer} onchange={answerChange} required></lightning-input>
+                <lightning-textarea lwc:elseif={prompt} label={prompt} value={answer} onchange={answerChange}></lightning-textarea>
                 <p lwc:if={hasDays}>{daysLabel}: <lightning-formatted-number value={days}></lightning-formatted-number></p>
                 <lightning-button class="slds-m-top_medium" type="submit" label={saveLabel} variant="brand" disabled={busy}></lightning-button>
             </lightning-record-edit-form>
         </template>
         <template lwc:else>
-            <lightning-input lwc:if={numberPrompt} type="number" step="0.01" label={prompt} value={answer} onchange={answerChange}></lightning-input>
+            <lightning-input lwc:if={secretPrompt} type="password" inputmode="numeric" autocomplete="off" label={prompt} value={answer} onchange={answerChange} required></lightning-input>
+            <lightning-input lwc:elseif={numberPrompt} type="number" step="0.01" label={prompt} value={answer} onchange={answerChange}></lightning-input>
             <lightning-textarea lwc:elseif={prompt} label={prompt} value={answer} onchange={answerChange}></lightning-textarea>
             <lightning-button class="slds-m-top_small" label={saveLabel} onclick={confirm} variant="brand" disabled={busy}></lightning-button>
         </template>

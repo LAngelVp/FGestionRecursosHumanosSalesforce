@@ -41,6 +41,8 @@
                 <behavior>Edit</behavior>
                 <field>HR_Check_In__c</field>
             </layoutItems>
+            <layoutItems><behavior>Edit</behavior><field>HR_Lunch_Out__c</field></layoutItems>
+            <layoutItems><behavior>Edit</behavior><field>HR_Lunch_In__c</field></layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>HR_Check_Out__c</field>

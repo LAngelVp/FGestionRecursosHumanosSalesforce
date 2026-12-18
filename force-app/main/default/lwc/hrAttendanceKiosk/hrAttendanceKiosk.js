@@ -1,0 +1,92 @@
+import { LightningElement } from 'lwc';
+import kiosk from '@salesforce/apex/HR_AttendanceService.kiosk';
+import kioskBranches from '@salesforce/apex/HR_AttendanceService.kioskBranches';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import locale from '@salesforce/i18n/locale';
+import accept from '@salesforce/label/c.HR_ASI_BTN_ACCEPT';
+import clear from '@salesforce/label/c.HR_ASI_BTN_CLEAR';
+import back from '@salesforce/label/c.HR_ASI_BTN_BACK';
+import eventMessage from '@salesforce/label/c.HR_ASI_MSG_EVENT';
+import noBranches from '@salesforce/label/c.HR_ASI_MSG_NO_BRANCH';
+import { labels } from 'c/hrEnterpriseUi';
+
+export default class HrAttendanceKiosk extends LightningElement {
+    labels = { ...labels, accept, clear, back };
+    digits = Array.from('123456789');
+    sites = [];
+    selected;
+    maxLength;
+    pin = '';
+    busy = false;
+    notice = '';
+    generation = 0;
+
+    connectedCallback() { this.loadBranches(); }
+    disconnectedCallback() { this.generation++; this.pin = ''; this.selected = undefined; }
+    async loadBranches() {
+        const generation = ++this.generation;
+        this.busy = true;
+        try {
+            let afterId = null;
+            const branches = [];
+            do {
+                const page = await kioskBranches({ afterId });
+                if (generation !== this.generation) return;
+                branches.push(...page.branches);
+                this.maxLength = page.maxLength;
+                afterId = page.afterId;
+            } while (afterId);
+            this.sites = branches.sort((left, right) => left.name.localeCompare(right.name, locale));
+            this.notice = branches.length ? '' : noBranches;
+        } catch (error) { this.notice = error?.body?.message || labels.HR_ASI_ERR_BRANCH; }
+        finally { if (generation === this.generation) this.busy = false; }
+    }
+    get branches() {
+        return this.sites.map(site => ({ ...site, pressed: site.id === this.selected?.id,
+            style: 'slds-button slds-badge slds-m-around_xx-small slds-p-horizontal_medium slds-p-vertical_small ' +
+                (site.id === this.selected?.id ? 'slds-button_brand' : 'slds-button_neutral') }));
+    }
+    get mask() { return '•'.repeat(this.pin.length); }
+    get disabled() { return this.busy || !this.selected || !this.pin; }
+    focusPad() { this.template.querySelector('[data-pad]')?.focus(); }
+    choose(event) {
+        if (this.busy) return;
+        this.selected = this.sites.find(site => site.id === event.currentTarget.dataset.id);
+        this.pin = ''; this.focusPad();
+    }
+    append(digit) { if (!this.busy && this.pin.length < this.maxLength) this.pin += digit; }
+    press(event) { this.append(event.currentTarget.dataset.digit); this.focusPad(); }
+    erase() { if (!this.busy) this.pin = ''; }
+    pop() { if (!this.busy) this.pin = this.pin.slice(0, -1); }
+    keydown(event) {
+        if (this.busy || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+        if (/^[0-9]$/.test(event.key)) { this.append(event.key); this.focusPad(); }
+        else if (event.key === 'Backspace') this.pop();
+        else if (event.key === 'Escape' || event.key === 'Delete') this.erase();
+        else if (event.key === 'Enter' && event.target.dataset.pad !== undefined) this.mark();
+        else return;
+        event.preventDefault();
+    }
+    toast(message, variant) {
+        this.dispatchEvent(new ShowToastEvent({ title: variant === 'success' ? labels.HR_ASI_MSG_SAVED : labels.HR_ASI_HDR_KIOSK, message, variant }));
+    }
+    async mark() {
+        if (this.disabled) return;
+        const pin = this.pin, site = this.selected, generation = this.generation;
+        this.pin = ''; this.busy = true;
+        try {
+            let coords;
+            if (site.gps) {
+                try { coords = (await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, maximumAge: 0 }))).coords; }
+                catch { this.toast(labels.HR_ASI_ERR_GEO, 'error'); return; }
+            }
+            if (generation !== this.generation) return;
+            const result = await kiosk({ pin, branchId: site.id, latitude: coords?.latitude ?? null, longitude: coords?.longitude ?? null });
+            if (generation !== this.generation) return;
+            if (result.error) { this.toast(result.error, 'error'); return; }
+            const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: result.zone }).format(new Date(result.at));
+            this.toast(eventMessage.replace(/\{([012])\}/g, (_, index) => [result.name, result.event, time][index]), 'success');
+        } catch (error) { this.toast(error?.body?.message || labels.HR_ASI_ERR_MARK, 'error'); }
+        finally { if (generation === this.generation) { this.pin = ''; this.busy = false; this.focusPad(); } }
+    }
+}

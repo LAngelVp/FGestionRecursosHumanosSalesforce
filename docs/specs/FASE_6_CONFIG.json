@@ -1,0 +1,3 @@
+{
+  "GeoEnabled":true,"EarthRadiusM":6371000,"PinMinLength":6,"PinMaxLength":12,"PinMaxFailures":5,"PinWaitMinutes":15,"KioskResetMs":5000,"MaxHierarchyDepth":12,"UploadMaxBytes":900000,"PhotoMaxBytes":300000,"VacancyOpen":"Abierta","ApplicationStart":"Postulado","KioskSource":"Web","LeavePdfPath":"/apex/HR_LeaveRequestPDF?id=","DemoPin":"1234","DemoEmployeePrefix":"EMP-DEMO-","DemoKind":"Demostración sintética"
+}

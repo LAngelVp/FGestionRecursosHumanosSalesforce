@@ -8,6 +8,7 @@ private with sharing class HR_VacationService_Test {
         System.runAs(installer) {
             employee = HR_TestDataFactory.activeEmployee(applicant.Id,null,applicant.Id);
             HR_TestDataFactory.shareEmployee(employee.Id,manager.Id);
+            HR_PinService.resetPin(employee.Id,'684207');
         }
         System.runAs(applicant) {
             try { HR_VacationService.request(day,day,kind,null); Assert.fail(); }
@@ -17,9 +18,9 @@ private with sharing class HR_VacationService_Test {
         Id favorable; Id rejected; Id waiting; Decimal initial;
         System.runAs(applicant) {
             initial = HR_VacationService.available();
-            favorable = HR_VacationService.request(day,day,kind,null);
-            rejected = HR_VacationService.request(day,day,kind,null);
-            waiting = HR_VacationService.request(day,day,kind,null);
+            favorable = HR_VacationService.requestVerified(employee.Id,'684207',day,day,kind,null);
+            rejected = HR_VacationService.requestVerified(employee.Id,'684207',day,day,kind,null);
+            waiting = HR_VacationService.requestVerified(employee.Id,'684207',day,day,kind,null);
             Assert.areEqual(3,HR_VacationService.mine().size());
             Assert.isTrue(HR_VacationService.inbox().isEmpty());
             denyDecision(favorable);
@@ -33,6 +34,10 @@ private with sharing class HR_VacationService_Test {
             Assert.isTrue(FeatureManagement.checkPermission('HR_Approve_Leave'));
             Assert.areEqual(2,HR_VacationService.inbox().size());
             HR_VacationService.decideWithComment(favorable,true,'Revisada por RH'); denyDecision(favorable);
+            List<SObject> printable=HR_DynamicSelector.executeQuery('LeavePrint',new Map<String,Object>{'requestId'=>favorable});Assert.isFalse(printable.isEmpty());
+            Assert.areEqual(true,printable[0].get(HR_Leave_Request__c.HR_Verified_By_PIN__c));Assert.areEqual(manager.Id,printable[0].get(HR_Leave_Request__c.HR_Manager_Decided_By__c));
+            List<SObject> notification=HR_TestDataFactory.byIds(HR_Leave_Request__c.SObjectType,new Set<Id>{favorable},new List<Schema.SObjectField>{HR_Leave_Request__c.HR_Notification_Sent__c,HR_Leave_Request__c.HR_Requested_By__c});Assert.isFalse(notification.isEmpty());Assert.areEqual(true,notification[0].get(HR_Leave_Request__c.HR_Notification_Sent__c));Assert.areEqual(applicant.Id,notification[0].get(HR_Leave_Request__c.HR_Requested_By__c));
+            Test.setCurrentPage(Page.HR_LeaveRequestPDF);ApexPages.currentPage().getParameters().put('id',String.valueOf(favorable));Assert.areEqual(favorable,new HR_LeaveRequestPDFController().leave.Id);
             List<SObject> notes=HR_TestDataFactory.byIds(HR_Leave_Request__c.SObjectType,new Set<Id>{favorable},new List<Schema.SObjectField>{HR_Leave_Request__c.HR_Manager_Comment__c,HR_Leave_Request__c.HR_HR_Comment__c,HR_Leave_Request__c.HR_Comments__c});
             Assert.isFalse(notes.isEmpty());Assert.areEqual('Conforme del jefe',notes[0].get(HR_Leave_Request__c.HR_Manager_Comment__c));Assert.areEqual('Revisada por RH',notes[0].get(HR_Leave_Request__c.HR_HR_Comment__c));Assert.isNull(notes[0].get(HR_Leave_Request__c.HR_Comments__c));
             Map<String,Object> filters = new Map<String,Object>{'keys' => new Set<String>{String.valueOf(favorable)},'action' => HR_ConfigService.getText('DecisionAction')};

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Employee__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Empleado titular</label>
+    <referenceTo>HR_Employee__c</referenceTo>
+    <relationshipName>HR_PrivateDossierItems</relationshipName>
+    <type>Lookup</type>
+</CustomField>

@@ -1,0 +1,10 @@
+{
+  "DemoBranches":["Matriz","Sucursal Norte"],"DemoBranchCodes":["SUC-MTZ","SUC-NTE"],"DemoLats":[19.43261,19.49891],"DemoLons":[-99.13321,-99.13992],"DemoRadius":200,"DemoTZ":"America/Mexico_City",
+  "DemoPins":["1001","1002","1003","1004","1005","1006"],
+  "DemoUnits":["Dirección General","Personas y Cultura","Operaciones Norte","Servicios Compartidos"],"DemoUnitSites":[0,0,1,1],
+  "DemoJobs":["Dirección General","Líder de Personas","Líder de Operaciones","Especialista de Talento","Coordinación Operativa","Analista de Servicios"],"DemoJobUnits":[0,1,2,1,2,3],
+  "DemoFirst":["Elena","Mauricio","Gabriela","Lucía","Andrés","Sofía"],"DemoLast":["Vega del Río","Santos Prado","Luna Ortega","Robles Solís","Cano Ruiz","Marín Flores"],"DemoManagers":[-1,0,0,1,2,2],"DemoSalaries":[72000,49500,48000,31000,32000,29500],"DemoBandMargin":5000,
+  "DemoShiftNames":["DEMO6 Matutino","DEMO6 Mixto"],"DemoHours":[8,16,11,19],"DemoWorkdays":"1;2;3;4;5;6;7","DemoOpenings":["DEMO6 Especialista de talento","DEMO6 Coordinación operativa"],
+  "DemoCourses":["DEMO6 Cultura y bienvenida","DEMO6 Liderazgo de equipos","DEMO6 Seguridad operativa"],"DemoCandidates":["Andrea Salas Ríos","Julián Mora Paz","Mariana Ortiz León"],"DemoStages":["Postulado","Entrevista_Tecnica","Oferta"],
+  "DemoPeriod":"DEMO6 Prenómina ejecutiva","DemoCycles":["DEMO6 Revisión de liderazgo","DEMO6 Desarrollo operativo"],"DemoScores":[92,88],"DemoCredit":12,"DemoCourseCapacity":12,"DemoPrefix":"RH6","DemoDomain":"example.invalid","DemoFrequency":"Mensual","DemoContractKind":"Indeterminado","DemoPerspective":"180","DemoGoal":"Acordar hitos de desarrollo con el equipo.","DemoPermit":"Permiso_Con_Goce"
+}

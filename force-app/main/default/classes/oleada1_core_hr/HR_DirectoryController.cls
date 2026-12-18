@@ -28,9 +28,10 @@ public with sharing class HR_DirectoryController {
             for (SObject entry : reports) { Id parent=((HR_Employee__c)entry).HR_Manager__c; counts.put(parent,(counts.containsKey(parent)?counts.get(parent):0)+1); }
         }
         List<Map<String,Object>> result=new List<Map<String,Object>>();
+        String filePath=HR_ConfigService.getText('PdfDownloadPath');
         for (SObject entry : employees) {
             HR_Employee__c employee=(HR_Employee__c)entry;
-            result.add(new Map<String,Object>{'Id'=>employee.Id,'fullName'=>displayName(employee),'code'=>employee.HR_Employee_Code__c,
+            result.add(new Map<String,Object>{'Id'=>employee.Id,'fullName'=>displayName(employee),'code'=>employee.HR_Employee_Code__c,'photo'=>String.isBlank(employee.HR_Photo_File_Id__c)?null:filePath+employee.HR_Photo_File_Id__c,
                 'department'=>units.get(employee.HR_Department__c),'position'=>jobs.get(employee.HR_Position__c),'manager'=>leaders.get(employee.HR_Manager__c),
                 'managerId'=>employee.HR_Manager__c,'email'=>employee.HR_Email__c,'modality'=>employee.HR_Work_Modality__c,'hired'=>employee.HR_Hire_Date__c,
                 'status'=>employee.HR_Status__c,'reports'=>counts.containsKey(employee.Id)?counts.get(employee.Id):0});

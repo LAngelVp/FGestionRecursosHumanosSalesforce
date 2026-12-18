@@ -5,7 +5,7 @@ import { refreshApex } from '@salesforce/apex';
 import canManage from '@salesforce/customPermission/HR_Manage_Enterprise';
 import department from '@salesforce/schema/HR_Department__c';
 import position from '@salesforce/schema/HR_Position__c';
-import { labels, orgColumns, fullNameColumn, col, openDialog, choice } from 'c/hrEnterpriseUi';
+import { labels, orgColumns, fullNameColumn,photoColumn, col, openDialog, choice } from 'c/hrEnterpriseUi';
 import employee from '@salesforce/schema/HR_Employee__c';
 import title from '@salesforce/label/c.HR_ORG_HDR_CHART';
 import windowLabel from '@salesforce/label/c.HR_ORG_MSG_WINDOW';
@@ -16,7 +16,7 @@ import { buildForest } from './tree';
 
 export default class HrOrgChart extends NavigationMixin(LightningElement) {
     labels = { ...labels,title, windowLabel, error, loading, empty };departmentObject=department.objectApiName; canManage=Boolean(canManage);
-    departmentId=null; columns=[fullNameColumn,...orgColumns,col(labels.HR_ORG_LBL_REPORTS,'reports','number')];
+    departmentId=null; columns=[fullNameColumn,photoColumn,...orgColumns,col(labels.HR_ORG_LBL_REPORTS,'reports','number')];
     @wire(directory,{text:'',departmentId:'$departmentId',positionId:null,status:'',hierarchy:true}) result;
     get items() {
         const convert = node => { const {items,...row}=node; if(items.length)row._children=items.map(convert);return row; };

@@ -1,0 +1,11 @@
+<template><lightning-card title={labels.HR_ATS_HDR_QUICK} icon-name="standard:people"><div class="slds-p-around_medium slds-is-relative">
+    <div class="slds-box slds-m-bottom_medium" ondragover={prevent} ondrop={drop}><lightning-input type="file" accept=".pdf" label={labels.HR_ATS_LBL_CV} onchange={choose} disabled={busy}></lightning-input><p lwc:if={file}>{file.name}</p></div>
+    <lightning-combobox label={labels.HR_ATS_LBL_OPENING} value={vacancyId} options={choices} onchange={select} disabled={busy} required></lightning-combobox>
+    <p lwc:if={available.error} role="alert">{labels.HR_ATS_ERR_APPLY}</p>
+    <lightning-record-edit-form object-api-name={objectName} onsubmit={submit}><div class="slds-grid slds-wrap slds-gutters_small">
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2"><lightning-input-field field-name="HR_Full_Name__c" value={name} disabled={busy} required></lightning-input-field><lightning-input-field field-name="HR_Email__c" value={email} disabled={busy} required></lightning-input-field></div>
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2"><lightning-input-field field-name="HR_Phone__c" value={phone} disabled={busy}></lightning-input-field><lightning-input-field field-name="HR_LinkedIn_URL__c" value={linkedin} disabled={busy}></lightning-input-field></div>
+        <div for:each={fields} for:item="field" key={field} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2"><lightning-input-field field-name={field} disabled={busy}></lightning-input-field></div>
+    </div><lightning-button variant="brand" type="submit" label={labels.HR_ATS_BTN_APPLY} disabled={disabled}></lightning-button></lightning-record-edit-form>
+    <p aria-live="polite">{message}</p><lightning-button lwc:if={created} label={labels.HR_GEN_BTN_DETAIL} onclick={open}></lightning-button>
+</div></lightning-card></template>

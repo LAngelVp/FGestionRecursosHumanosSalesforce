@@ -1,0 +1,17 @@
+Name,Object,Fields,Where,Limit
+PinResetBatch,HR_Employee__c,"Id,HR_Employee_Code__c",Id IN :ids,201
+PinResetControls,HR_Pin_Control__c,"Id,HR_Employee__c",HR_Key__c IN :keys,201
+DemoRouteCheck,HR_Pin_Control__c,"HR_Employee__c,HR_Route__c",HR_Route__c IN :routes,7
+DemoBranchesByCode,HR_Branch__c,"Id,Name,HR_Code__c,HR_Is_Active__c,HR_Geofence_Radius_Meters__c,HR_Geo_Location__Latitude__s,HR_Geo_Location__Longitude__s",HR_Code__c IN :keys,3
+DemoUnitsByCode,HR_Department__c,"Id,Name,HR_Code__c,HR_Branch__c",HR_Code__c IN :keys,5
+DemoJobsByCode,HR_Position__c,"Id,Name,HR_Code__c,HR_Department__c,HR_Min_Salary__c,HR_Max_Salary__c",HR_Code__c IN :keys,7
+DemoPeopleByCode,HR_Employee__c,"Id,HR_Employee_Code__c,HR_User__c,HR_Manager__c,HR_Branch__c,HR_Department__c,HR_Position__c,HR_Shift__c,HR_Photo_File_Id__c",HR_Employee_Code__c IN :keys,7
+DemoOffers,HR_Job_Requisition__c,"Id,Name,HR_Status__c,HR_Branch__c",Name IN :keys,3
+DemoClasses,HR_Training_Course__c,"Id,Name,HR_Status__c,HR_Enrollment_Count__c",Name IN :keys,4
+DemoContracts,HR_Contract__c,"Id,HR_Status__c,HR_Employee__c",HR_Employee__c IN :ids,7
+DemoLeaves,HR_Leave_Request__c,"Id,HR_Demo_Key__c,HR_Status__c,HR_Verified_By_PIN__c,HR_PIN_Verified_At__c,HR_Employee__c,HR_Requested_By__c",HR_Demo_Key__c IN :keys,3
+DemoMarks,HR_Attendance_Log__c,"Id,HR_Employee__c,HR_Check_In__c,HR_Check_Out__c",HR_Key__c IN :keys,7
+DemoApplications,HR_Application__c,"Id,HR_Candidate__c,HR_Job_Requisition__c,HR_Stage__c",HR_Job_Requisition__c IN :ids,4
+DemoReviews,HR_Performance_Review__c,"Id,HR_Employee__c,HR_Cycle_Name__c,HR_Status__c",HR_Cycle_Name__c IN :keys,3
+DemoEnrollments,HR_Course_Enrollment__c,"Id,HR_Employee__c,HR_Training_Course__c,HR_Status__c",HR_Employee__c IN :ids,7
+DemoMedia,StaticResource,"Id,Name,Body",Name IN :keys,3

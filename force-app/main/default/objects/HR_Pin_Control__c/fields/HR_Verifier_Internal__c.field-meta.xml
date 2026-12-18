@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Verifier_Internal__c</fullName>
+    <formula>HR_Employee__r.HR_Pin_Hash__c</formula>
+    <label>Verificación interna de identidad</label>
+    <type>Text</type>
+</CustomField>

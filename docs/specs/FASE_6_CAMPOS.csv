@@ -1,0 +1,35 @@
+Object,Field,Label,Type,Definition,Admin,Nomina,Gerente,Empleado
+Branch,Code,Código de sucursal,ExternalText,40,w,r,r,r
+Branch,Address,Domicilio,LongTextArea,500,w,-,r,r
+Branch,City,Ciudad,Text,80,w,r,r,r
+Branch,State,Estado,Text,80,w,r,r,r
+Branch,Phone,Teléfono,Phone,,w,-,r,r
+Branch,Manager,Responsable,Lookup,Employee:ManagedBranches,w,-,r,r
+Branch,Geo_Location,Ubicación de la sucursal,Location,6,w,-,r,r
+Branch,Geofence_Radius_Meters,Radio de geocerca en metros,Number,6:0:150,w,-,r,r
+Branch,Timezone,Zona horaria,Text,60,w,-,r,r
+Branch,Is_Active,Activa,Checkbox,true,w,r,r,r
+Department,Branch,Sucursal,Lookup,Branch:LocalDepartments,w,r,r,r
+Employee,Branch,Sucursal,Lookup,Branch:BranchEmployees,w,r,r,r
+Job_Requisition,Branch,Sucursal,Lookup,Branch:BranchOpenings,w,-,-,-
+Employee,Pin_Hash,Verificador interno,Text,128,-,-,-,-
+Employee,Photo_File_Id,Versión de fotografía,Text,18,r,r,r,r
+Leave_Request,Requested_By,Solicitada por,Lookup,User:RequestedLeaves,w,-,w,w
+Leave_Request,Verified_By_PIN,Identidad verificada,Checkbox,false,w,-,w,w
+Leave_Request,PIN_Verified_At,Fecha de verificación,DateTime,,w,-,w,w
+Leave_Request,Notification_Sent,Notificación enviada,Checkbox,false,w,-,r,r
+Leave_Request,Manager_Decided_By,Decisión de responsable,Lookup,User:LeadLeaveDecisions,w,-,w,r
+Leave_Request,HR_Decided_By,Decisión final de RH,Lookup,User:FinalLeaveDecisions,w,-,r,r
+Pin_Control,Employee,Empleado,MasterDetail,Employee:PinControls,w,-,r,r
+Pin_Control,Key,Clave única,ExternalText,18,w,-,r,r
+Pin_Control,Failures,Intentos internos,Number,3:0:0,-,-,-,-
+Pin_Control,Locked_Until,Espera interna,DateTime,,-,-,-,-
+Pin_Control,Route,Referencia de enrutamiento,ExternalText,64,r,-,-,-
+Attendance_Log,Lunch_Out,Salida a comer,DateTime,,w,r,r,w
+Attendance_Log,Lunch_In,Regreso de comer,DateTime,,w,r,r,w
+Dossier_Item,Employee,Empleado titular,Lookup,Employee:PrivateDossierItems,w,-,-,-
+Dossier_Item,Contract,Contrato vinculado,Lookup,Contract:PrivateContractItems,w,r,-,-
+Dossier_Item,Category,Categoría documental,Picklist,INE|NSS|CURP|Comprobante_Domicilio|Acta_Nacimiento|Contrato|Constancia|Otro,w,r,-,-
+Dossier_Item,Title,Nombre del documento,Text,180,w,r,-,-
+Dossier_Item,Version_Id,Versión del archivo,Text,18,w,r,-,-
+ContentVersion,Dossier_Category,Categoría de expediente,Text,40,w,r,-,-

@@ -9,6 +9,7 @@ export default class HrEnterpriseDialog extends LightningModal {
     @api heading; @api objectName; @api recordId; @api fields; @api readonly = false;
     @api command; @api prompt; @api promptType; @api initialPrompt; @api tableRows; @api tableColumns; @api dateRange;
     @api requiredFields = []; @api disabledFields = []; @api errorLabel;
+    @api selection; @api options; @api selectionLabel;
     cancelLabel = cancelLabel; saveLabel = saveLabel; daysLabel = daysLabel;
     busy = false; error = ''; days; answer;
     dates = {};
@@ -16,6 +17,8 @@ export default class HrEnterpriseDialog extends LightningModal {
     get formFields() { return (this.fields || []).map(name => ({ name, required: this.requiredFields.includes(name), disabled: this.disabledFields.includes(name) })); }
     get hasTable() { return Array.isArray(this.tableRows); }
     get numberPrompt() { return this.promptType === 'number'; }
+    get secretPrompt() { return this.promptType === 'password'; }
+    selectOption(event) { this.selection=event.detail.value; }
     get hasDays() { return this.days !== undefined; }
     get fullForm() { return Boolean(this.objectName && !this.fields); }
     get standardMode() { return this.readonly ? 'readonly' : 'edit'; }
@@ -30,8 +33,8 @@ export default class HrEnterpriseDialog extends LightningModal {
     async invoke(values) {
         if (this.busy) return;
         this.busy = true; this.error = '';
-        try { const result = await this.command(values, this.answer); this.close({ saved: true, id: result }); }
-        catch (failure) { this.error = failure?.body?.message || this.errorLabel || failLabel; }
+        try { const answer=this.answer;if(this.secretPrompt)this.answer='';const result = await this.command(values, answer,this.selection); this.close({ saved: true, id: result }); }
+        catch (failure) { this.error = failure?.body?.message || failure?.message || this.errorLabel || failLabel; }
         finally { this.busy = false; }
     }
     submit(event) {

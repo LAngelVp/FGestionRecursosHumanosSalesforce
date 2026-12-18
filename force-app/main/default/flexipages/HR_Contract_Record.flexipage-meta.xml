@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
-    <flexiPageRegions><itemInstances><componentInstance><componentName>force:highlightsPanel</componentName><identifier>hrContractHighlights</identifier></componentInstance></itemInstances><name>header</name><type>Region</type></flexiPageRegions>
-    <flexiPageRegions><itemInstances><componentInstance><componentName>c:hrEmployeeDocuments</componentName><identifier>hrContractFiles</identifier></componentInstance></itemInstances><name>main</name><type>Region</type></flexiPageRegions>
-    <flexiPageRegions><name>sidebar</name><type>Region</type></flexiPageRegions>
+    <flexiPageRegions><itemInstances><componentInstance><componentName>force:highlightsPanel</componentName><identifier>hrContractHighlights</identifier></componentInstance></itemInstances><itemInstances><componentInstance><componentInstanceProperties><name>section</name><value>path</value></componentInstanceProperties><componentName>c:hrEmployeeDocuments</componentName><identifier>hrContractPath</identifier></componentInstance></itemInstances><name>header</name><type>Region</type></flexiPageRegions>
+    <flexiPageRegions><itemInstances><componentInstance><componentInstanceProperties><name>section</name><value>detail</value></componentInstanceProperties><componentName>c:hrEmployeeDocuments</componentName><identifier>hrContractDetail</identifier></componentInstance></itemInstances><name>main</name><type>Region</type></flexiPageRegions>
+    <flexiPageRegions><itemInstances><componentInstance><componentInstanceProperties><name>section</name><value>files</value></componentInstanceProperties><componentName>c:hrEmployeeDocuments</componentName><identifier>hrContractFiles</identifier></componentInstance></itemInstances><name>sidebar</name><type>Region</type></flexiPageRegions>
     <masterLabel>Contrato y expediente</masterLabel><sobjectType>HR_Contract__c</sobjectType><template><name>flexipage:recordHomeTemplateDesktop</name></template><type>RecordPage</type>
 </FlexiPage>

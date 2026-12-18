@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>LeavePdfPath</label>
+    <protected>false</protected>
+    <values>
+        <field>Config_Key__c</field>
+        <value xsi:type="xsd:string">LeavePdfPath</value>
+    </values>
+    <values>
+        <field>Config_Value__c</field>
+        <value xsi:type="xsd:string">/apex/HR_LeaveRequestPDF?id=</value>
+    </values>
+    <values>
+        <field>Is_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Module__c</field>
+        <value xsi:type="xsd:string">Core</value>
+    </values>
+</CustomMetadata>

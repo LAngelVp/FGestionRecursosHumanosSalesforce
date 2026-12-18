@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <enableReports>false</enableReports>
+    <label>Control de identidad</label>
+    <nameField>
+        <displayFormat>PIN-{00000}</displayFormat>
+        <label>Control de identidad</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Controles de identidad</pluralLabel>
+    <sharingModel>ControlledByParent</sharingModel>
+</CustomObject>

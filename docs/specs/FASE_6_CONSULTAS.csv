@@ -1,0 +1,21 @@
+Name,Object,Fields,Where,Order,Limit
+BranchById,HR_Branch__c,"Id,Name,HR_Is_Active__c,HR_Geo_Location__Latitude__s,HR_Geo_Location__Longitude__s,HR_Geofence_Radius_Meters__c,HR_Timezone__c",Id = :branchId,,1
+KioskEmployee,HR_Employee__c,"Id,HR_First_Name__c,HR_Last_Name__c,HR_Shift__c,HR_Branch__c",Id = :employee AND HR_Status__c = :active,,1
+KioskBranches,HR_Branch__c,"Id,Name,HR_Geo_Location__Latitude__s",HR_Is_Active__c = :active,Id ASC,100
+PinRoutes,HR_Pin_Control__c,"Id,HR_Employee__c",HR_Route__c IN :routes,,201
+KioskGate,HR_Kiosk_Attempt__c,Id,HR_Gate__c = :gate,,1
+KioskDenials,HR_Kiosk_Attempt__c,"Id,HR_Blocked__c",CreatedById = :actor AND CreatedDate > :since AND HR_Gate__c = :empty,,201
+KioskDay,HR_Attendance_Log__c,"Id,HR_Check_In__c,HR_Lunch_Out__c,HR_Lunch_In__c,HR_Check_Out__c",HR_Key__c = :key,,1
+OperationEmployee,HR_Employee__c,"Id,Name,HR_User__c,HR_Manager__c,HR_Status__c,HR_Department__c,HR_Branch__c,HR_Shift__c,HR_First_Name__c,HR_Last_Name__c,HR_Employee_Code__c,HR_Photo_File_Id__c",Id = :employeeId,,1
+PinControl,HR_Pin_Control__c,Id,HR_Key__c = :key,,1
+TeamChildren,HR_Employee__c,"Id,Name,HR_First_Name__c,HR_Last_Name__c,HR_Manager__c,HR_User__c",HR_Manager__c IN :parents,"HR_Last_Name__c,Id",201
+BranchNames,HR_Branch__c,"Id,Name",Id IN :ids,,201
+LeavePrint,HR_Leave_Request__c,"Id,Name,HR_Employee__c,HR_Requested_By__c,HR_Verified_By_PIN__c,HR_PIN_Verified_At__c,HR_Status__c,HR_Approver__c,HR_Manager_Decided_By__c,HR_HR_Decided_By__c,HR_Leave_Type__c,HR_Start_Date__c,HR_End_Date__c,HR_Total_Days__c",Id = :requestId,,1
+LeaveSubmitted,HR_Leave_Request__c,"Id,Name,HR_Start_Date__c,HR_End_Date__c,HR_Total_Days__c,HR_Status__c,HR_Employee__c",HR_Requested_By__c = :actor,CreatedDate DESC,200
+LeaveUserNames,User,"Id,Name",Id IN :ids,,4
+LeaveNotification,CustomNotificationType,Id,DeveloperName = :key,,1
+EmployeeDocuments,HR_Dossier_Item__c,"Id,HR_Title__c,HR_Category__c,HR_Version_Id__c",HR_Employee__c = :parentId,CreatedDate DESC,100
+ContractDocuments,HR_Dossier_Item__c,"Id,HR_Title__c,HR_Category__c,HR_Version_Id__c",HR_Contract__c = :parentId,CreatedDate DESC,100
+ContractOwner,HR_Contract__c,"Id,HR_Employee__c",Id = :recordId,,1
+OpenVacancies,HR_Job_Requisition__c,"Id,Name,HR_Position__c,HR_Department__c,HR_Branch__c",HR_Status__c = :stage,Name,200
+QuickVacancy,HR_Job_Requisition__c,"Id,HR_Status__c,HR_Openings__c",Id = :recordId,,1

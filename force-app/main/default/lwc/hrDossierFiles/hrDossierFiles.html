@@ -1,0 +1,6 @@
+<template><lightning-card title={labels.HR_EMP_HDR_DOSSIER} icon-name="standard:file"><div class="slds-p-around_medium">
+    <div lwc:if={manage} class="slds-box slds-m-bottom_medium"><lightning-combobox name="upload" label={labels.HR_EMP_LBL_CATEGORY} value={category} options={choices} onchange={select} required></lightning-combobox>
+    <lightning-input type="file" label={labels.HR_EMP_LBL_UPLOAD} accept=".pdf,.jpg,.jpeg,.png" onchange={attach} disabled={disabled}></lightning-input></div>
+    <lightning-combobox name="filter" label={labels.HR_EMP_LBL_CATEGORY} value={filter} options={filters} onchange={select}></lightning-combobox>
+    <lightning-datatable lwc:if={files.data} key-field="Id" data={files.data} columns={columns} onrowaction={preview} hide-checkbox-column></lightning-datatable>
+    <p lwc:if={files.error} role="alert">{labels.HR_EMP_ERR_FILE}</p><p aria-live="polite">{message}</p></div></lightning-card></template>

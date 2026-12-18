@@ -7,14 +7,14 @@ import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
 import canManage from '@salesforce/customPermission/HR_Manage_Enterprise';
 import position from '@salesforce/schema/HR_Position__c';
 import statusField from '@salesforce/schema/HR_Employee__c.HR_Status__c';
-import { labels, col, fullNameColumn, rowActions, action, openDialog, fieldNames, choice } from 'c/hrEnterpriseUi';
+import { labels, col, fullNameColumn, photoColumn,rowActions, action, openDialog, fieldNames, choice } from 'c/hrEnterpriseUi';
 import department from '@salesforce/schema/HR_Department__c';
 import employee from '@salesforce/schema/HR_Employee__c';
 
 export default class HrEmployeeDirectory extends NavigationMixin(LightningElement) {
     labels = labels; canManage = Boolean(canManage); positionObject = position.objectApiName;
     departmentObject = department.objectApiName;
-    columns = [col(labels.HR_EMP_LBL_CODE,'code'), fullNameColumn, col(labels.HR_EMP_LBL_DEPARTMENT,'department'),
+    columns = [photoColumn,col(labels.HR_EMP_LBL_CODE,'code'), fullNameColumn, col(labels.HR_EMP_LBL_DEPARTMENT,'department'),
         col(labels.HR_EMP_LBL_POSITION,'position'), col(labels.HR_EMP_LBL_MANAGER,'manager'), col(labels.HR_EMP_LBL_MODE,'modality'),
         col(labels.HR_EMP_LBL_HIRE,'hired','date-local'), col(labels.HR_VAC_LBL_STATUS,'status'), rowActions([action(labels.HR_EMP_BTN_RECORD,'detail'),
             ...(canManage ? [action(labels.HR_GEN_BTN_EDIT,'edit'),action(labels.HR_EMP_BTN_STATUS,'status')] : [])])];

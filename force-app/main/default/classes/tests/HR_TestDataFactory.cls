@@ -64,6 +64,7 @@ public with sharing class HR_TestDataFactory implements HR_ITriggerHandler {
     public static HR_Department__c department(String name) {
         return new HR_Department__c(Name = name);
     }
+    public static HR_Branch__c branch(String code){HR_Branch__c site=new HR_Branch__c(Name=code,HR_Code__c=code,HR_Geo_Location__Latitude__s=19.43,HR_Geo_Location__Longitude__s=-99.13,HR_Geofence_Radius_Meters__c=200,HR_Timezone__c='America/Mexico_City');persist(new List<SObject>{site});return site;}
 
     public static HR_Contract__c contract(Id employee) {
         return new HR_Contract__c(HR_Employee__c=employee,HR_Start_Date__c=Date.today().addMonths(-1),HR_End_Date__c=Date.today());

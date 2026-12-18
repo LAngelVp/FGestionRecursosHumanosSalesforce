@@ -50,6 +50,10 @@ erDiagram
 
 ## Seguridad objetivo
 
+**Fase 6, identidad del kiosko.** La pestaña Lightning monta solo `hrAttendanceKiosk`. Cada página de sucursales activas usa cursor por Id, límite CMDT, sharing y FLS. El usuario elige sucursal; el servidor resuelve un PIN con HMAC-SHA-256 y una referencia única en `HR_Pin_Control__c`, vuelve a verificar la prueba individual con sal y exige empleado activo y sucursal asignada. La clave aleatoria de 256 bits se inicializa al primer reset autorizado, en el valor de organización del custom setting protegido, nunca desde el repositorio. La referencia opaca se puede filtrar bajo `USER_MODE` pero no escribir por FLS ni obtener del LWC. La clave no debe sustituirse sin un procedimiento de reindexación; en una aplicación sin paquete administrado, el administrador de la org sigue siendo una frontera de confianza. Los PIN ya asignados se reservan incluso para expedientes inactivos hasta restablecimiento: evita reutilización accidental.
+
+Los controles del operador son privados y de solo creación y lectura. Un registro único por usuario serializa intentos; los rechazos dentro de la ventana CMDT pueden bloquear el kiosko temporalmente, incluso ante un PIN correcto. No se registra el valor intentado. Con control y jornada bloqueados, `HR_AttendanceService` calcula la fecha laboral del turno, verifica geocerca en cada transición y cierra liberando la clave de marcaje abierto. El error de un PIN desconocido se devuelve sin excepción para no deshacer el contador. No hay acceso anónimo ni garantía de presencia física contra GPS manipulado.
+
 | Dominio | OWD | HR_Admin_PS | HR_Nomina_PS | HR_Gerente_PS | HR_Empleado_PS |
 |---|---|---|---|---|---|
 | Expediente y estructura | Private | Mantener | Leer datos necesarios para pago | Lectura de equipo sin banca, SSN ni salario | Lectura propia limitada |

@@ -4,9 +4,12 @@ public with sharing class HR_EmployeeHandler implements HR_ITriggerHandler {
     }
 
     public void handle(System.TriggerOperation operation, List<SObject> newRows, List<SObject> oldRows) {
+        if(operation==System.TriggerOperation.BEFORE_INSERT){for(SObject row:newRows){HR_PinService.protectEmployee((HR_Employee__c)row,null);HR_EmployeeFiles.protectPhoto((HR_Employee__c)row,null);}return;}
         if (operation==System.TriggerOperation.BEFORE_UPDATE) {
             Map<Id,SObject> previousRows=new Map<Id,SObject>(oldRows);
             for (SObject entry : newRows) { HR_Employee__c employee=(HR_Employee__c)entry;Id previousUser=((HR_Employee__c)previousRows.get(employee.Id)).HR_User__c;
+                HR_PinService.protectEmployee(employee,(HR_Employee__c)previousRows.get(employee.Id));
+                HR_EmployeeFiles.protectPhoto(employee,(HR_Employee__c)previousRows.get(employee.Id));
                 if(previousUser!=null && previousUser!=employee.HR_User__c){employee.addError(System.Label.HR_EMP_ERR_IDENTITY_CHANGE);}
             }
             return;

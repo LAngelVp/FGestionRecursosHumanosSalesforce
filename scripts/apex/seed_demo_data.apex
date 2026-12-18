@@ -1,60 +1,97 @@
-if (!FeatureManagement.checkPermission('HR_Manage_Enterprise')) { throw HR_Exception.invalidConfig(); }
-String prefix=HR_ConfigService.getText('SeedPrefix');
-List<String> departmentNames=(List<String>)JSON.deserialize(HR_ConfigService.getText('SeedDepartments'),List<String>.class);
-List<String> positionNames=(List<String>)JSON.deserialize(HR_ConfigService.getText('SeedPositions'),List<String>.class);
-List<String> firstNames=(List<String>)JSON.deserialize(HR_ConfigService.getText('SeedFirstNames'),List<String>.class);
-List<String> lastNames=(List<String>)JSON.deserialize(HR_ConfigService.getText('SeedLastNames'),List<String>.class);
-List<Decimal> salaries=(List<Decimal>)JSON.deserialize(HR_ConfigService.getText('SeedSalaries'),List<Decimal>.class);
-List<Integer> units=(List<Integer>)JSON.deserialize(HR_ConfigService.getText('SeedPositionDepartments'),List<Integer>.class);
-List<Integer> managers=(List<Integer>)JSON.deserialize(HR_ConfigService.getText('SeedManagers'),List<Integer>.class);
-List<String> shiftNames=(List<String>)JSON.deserialize(HR_ConfigService.getText('SeedShiftNames'),List<String>.class);
-List<Integer> hours=(List<Integer>)JSON.deserialize(HR_ConfigService.getText('SeedShiftHours'),List<Integer>.class);
-List<String> courseNames=(List<String>)JSON.deserialize(HR_ConfigService.getText('SeedCourses'),List<String>.class);
-List<String> candidateNames=(List<String>)JSON.deserialize(HR_ConfigService.getText('SeedCandidates'),List<String>.class);
-Map<String,Object> options=(Map<String,Object>)JSON.deserializeUntyped(HR_ConfigService.getText('SeedOptions'));
-Set<String> departmentKeys=new Set<String>(),positionKeys=new Set<String>(),employeeKeys=new Set<String>(),emails=new Set<String>();
-for(Integer index=0;index<departmentNames.size();index++){departmentKeys.add(prefix+'-D'+index);}
-for(Integer index=0;index<positionNames.size();index++){positionKeys.add(prefix+'-P'+index);}
-for(Integer index=0;index<firstNames.size();index++){employeeKeys.add(prefix+'-E'+index);}
-for(Integer index=0;index<candidateNames.size();index++){emails.add(prefix+'-C'+index+'@'+options.get('domain'));}
-List<SObject> departments=HR_DynamicSelector.executeQuery('SeedDepartmentsByCode',new Map<String,Object>{'keys'=>departmentKeys});
-List<SObject> positions=HR_DynamicSelector.executeQuery('SeedPositionsByCode',new Map<String,Object>{'keys'=>positionKeys});
-List<SObject> staff=HR_DynamicSelector.executeQuery('SeedStaffByCode',new Map<String,Object>{'keys'=>employeeKeys});
-List<SObject> shifts=HR_DynamicSelector.executeQuery('SeedShiftsByName',new Map<String,Object>{'keys'=>shiftNames});
-List<SObject> courses=HR_DynamicSelector.executeQuery('SeedCoursesByName',new Map<String,Object>{'keys'=>courseNames});
-List<SObject> periods=HR_DynamicSelector.executeQuery('SeedPeriodByName',new Map<String,Object>{'key'=>options.get('period')});
-List<SObject> vacancies=HR_DynamicSelector.executeQuery('SeedVacancyByName',new Map<String,Object>{'key'=>options.get('vacancy')});
-List<SObject> candidates=HR_DynamicSelector.executeQuery('SeedCandidatesByEmail',new Map<String,Object>{'keys'=>emails});
-List<SObject> linked=HR_DynamicSelector.executeQuery('MyEmployee',new Map<String,Object>{'actor'=>UserInfo.getUserId()});
-if (!departments.isEmpty()) {
-    Set<Id> ids=new Map<Id,SObject>(staff).keySet(); Boolean ownsDemo=false;
-    for(SObject item:staff){HR_Employee__c emp=(HR_Employee__c)item;if(emp.HR_Employee_Code__c==prefix+'-E0' && emp.HR_User__c==UserInfo.getUserId()){ownsDemo=true;}}
-    if (!ownsDemo || linked.size()!=1 || departments.size()!=departmentNames.size() || positions.size()!=positionNames.size() || staff.size()!=firstNames.size() || shifts.size()!=shiftNames.size() || courses.size()!=courseNames.size() || candidates.size()!=candidateNames.size() || periods.size()!=1 || vacancies.size()!=1) {throw HR_Exception.invalidConfig();}
-    if (HR_DynamicSelector.executeQuery('SeedContractsByStaff',new Map<String,Object>{'ids'=>ids}).size()!=ids.size() || HR_DynamicSelector.executeQuery('SeedBalancesByStaff',new Map<String,Object>{'ids'=>ids}).size()!=ids.size() || HR_DynamicSelector.executeQuery('SeedReview',new Map<String,Object>{'cycle'=>options.get('cycle'),'ids'=>ids}).size()!=1 || HR_DynamicSelector.executeQuery('SeedApplications',new Map<String,Object>{'opening'=>vacancies[0].Id}).size()!=candidateNames.size()) {throw HR_Exception.invalidConfig();}
-} else {
-    if (!linked.isEmpty() || !positions.isEmpty() || !staff.isEmpty() || !shifts.isEmpty() || !courses.isEmpty() || !periods.isEmpty() || !vacancies.isEmpty() || !candidates.isEmpty()) {throw HR_Exception.invalidConfig();}
-    Savepoint checkpoint=Database.setSavepoint();
-    try {
-        Date today=Date.today();String active=HR_ConfigService.getText('ActiveEmployee'),published=HR_ConfigService.getText('CoursePublished'),draft=HR_ConfigService.getText('ContractDraft');
-        for(Integer index=0;index<departmentNames.size();index++){departments.add(new HR_Department__c(Name=departmentNames[index],HR_Code__c=prefix+'-D'+index));}
-        HR_PayrollData.write(departments,true);
-        for(Integer index=0;index<positionNames.size();index++){positions.add(new HR_Position__c(Name=positionNames[index],HR_Code__c=prefix+'-P'+index,HR_Department__c=departments[units[index]].Id));}
-        HR_PayrollData.write(positions,true);
-        for(Integer index=0;index<shiftNames.size();index++){shifts.add(new HR_Shift__c(Name=shiftNames[index],HR_Start_Time__c=Time.newInstance(hours[index*2],0,0,0),HR_End_Time__c=Time.newInstance(hours[index*2+1],0,0,0),HR_Work_Days__c=(String)options.get('workdays'),HR_Tolerance_Minutes__c=0));}
-        HR_PayrollData.write(shifts,true);
-        for(Integer index=0;index<firstNames.size();index++){staff.add(new HR_Employee__c(HR_Employee_Code__c=prefix+'-E'+index,HR_First_Name__c=firstNames[index],HR_Last_Name__c=lastNames[index],HR_Email__c=prefix+'-E'+index+'@'+options.get('domain'),HR_Department__c=departments[units[index]].Id,HR_Position__c=positions[index].Id,HR_Shift__c=shifts[Math.mod(index,shifts.size())].Id,HR_User__c=index==0?UserInfo.getUserId():null,HR_Hire_Date__c=today.addYears(-1),HR_Current_Salary__c=salaries[index],HR_Status__c=active));}
-        HR_PayrollData.write(staff,true);List<SObject> hierarchy=new List<SObject>(),contracts=new List<SObject>(),balances=new List<SObject>();
-        for(Integer index=0;index<staff.size();index++){
-            Id employee=staff[index].Id;if(managers[index]>=0){hierarchy.add(new HR_Employee__c(Id=employee,HR_Manager__c=staff[managers[index]].Id));}
-            contracts.add(new HR_Contract__c(HR_Employee__c=employee,HR_Start_Date__c=today,HR_Contract_Type__c=(String)options.get('contract'),HR_Base_Salary__c=salaries[index],HR_Status__c=draft));
-            balances.add(new HR_Vacation_Balance__c(HR_Employee__c=employee,HR_Key__c=HR_Operations.key(employee,today.year()),HR_Period_Year__c=today.year(),HR_Entitled_Days__c=Decimal.valueOf(String.valueOf(options.get('days'))),HR_Taken_Days__c=0,HR_Expiration_Date__c=Date.newInstance(today.year()+1,1,1).addDays(-1)));
-        }
-        HR_PayrollData.write(hierarchy,false);HR_PayrollData.write(contracts,true);HR_PayrollData.write(balances,true);
-        periods.add(new HR_Payroll_Period__c(Name=(String)options.get('period'),HR_Frequency__c=(String)options.get('frequency'),HR_Country_Code__c=HR_ConfigService.getText('AnnualCountry'),HR_Start_Date__c=today.toStartOfMonth(),HR_End_Date__c=today,HR_Payment_Date__c=today,HR_Status__c=HR_ConfigService.getText('PayOpen')));HR_PayrollData.write(periods,true);
-        for(String name:courseNames){courses.add(new HR_Training_Course__c(Name=name,HR_Status__c=published,HR_Start_Date__c=today,HR_Max_Capacity__c=Decimal.valueOf(String.valueOf(options.get('capacity')))));}HR_PayrollData.write(courses,true);
-        vacancies.add(new HR_Job_Requisition__c(Name=(String)options.get('vacancy'),HR_Position__c=positions[positions.size()-1].Id,HR_Department__c=departments[units[units.size()-1]].Id,HR_Hiring_Manager__c=UserInfo.getUserId(),HR_Openings__c=1));HR_PayrollData.write(vacancies,true);
-        for(Integer index=0;index<candidateNames.size();index++){candidates.add(new HR_Candidate__c(HR_Full_Name__c=candidateNames[index],HR_Email__c=prefix+'-C'+index+'@'+options.get('domain')));}HR_PayrollData.write(candidates,true);
-        List<SObject> applications=new List<SObject>();for(SObject candidate:candidates){applications.add(new HR_Application__c(HR_Candidate__c=candidate.Id,HR_Job_Requisition__c=vacancies[0].Id));}HR_PayrollData.write(applications,true);
-        HR_TalentService.saveReview(new HR_Performance_Review__c(HR_Employee__c=staff[staff.size()-1].Id,HR_Cycle_Name__c=(String)options.get('cycle'),HR_Review_Type__c=(String)options.get('type'),HR_Period_Start__c=today.toStartOfMonth(),HR_Period_End__c=today),new List<String>{(String)options.get('goal')},false);
-    }catch(Exception failure){Database.rollback(checkpoint);throw failure;}finally{Database.releaseSavepoint(checkpoint);}
+class ExecutiveFixture {
+    String cfg(String key){return HR_ConfigService.getText(key);}
+    List<String> texts(String key){return (List<String>)JSON.deserialize(cfg(key),List<String>.class);}
+    List<Integer> numbers(String key){return (List<Integer>)JSON.deserialize(cfg(key),List<Integer>.class);}
+    List<Decimal> decimals(String key){return (List<Decimal>)JSON.deserialize(cfg(key),List<Decimal>.class);}
+    void require(Boolean ok){if(ok!=true){throw HR_Exception.invalidConfig();}}
+    void stop(String reason){System.debug(LoggingLevel.INFO,'RH6_BLOCK_'+reason);throw HR_Exception.invalidConfig();}
+    List<SObject> find(String plan,String arg,Object value){return HR_DynamicSelector.executeQuery(plan,new Map<String,Object>{arg=>value});}
+    Set<Id> ids(List<SObject> rows){return new Map<Id,SObject>(rows).keySet();}
+    String prefix=HR_ConfigService.getText('DemoPrefix'),staffPrefix=HR_ConfigService.getText('DemoEmployeePrefix');
+    Date today=Date.today();Id actor=UserInfo.getUserId();
+    List<String> siteCodes=texts('DemoBranchCodes'),siteNames=texts('DemoBranches'),unitNames=texts('DemoUnits'),jobNames=texts('DemoJobs'),first=texts('DemoFirst'),last=texts('DemoLast');
+    List<String> shiftNames=texts('DemoShiftNames'),courseNames=texts('DemoCourses'),openingNames=texts('DemoOpenings'),candidateNames=texts('DemoCandidates'),stages=texts('DemoStages'),cycles=texts('DemoCycles');
+    List<Integer> bosses=numbers('DemoManagers'),unitSites=numbers('DemoUnitSites'),jobUnits=numbers('DemoJobUnits'),hours=numbers('DemoHours'),scores=numbers('DemoScores');
+    List<String> demoPins=texts('DemoPins');
+    List<Decimal> lats=decimals('DemoLats'),lons=decimals('DemoLons'),salaries=decimals('DemoSalaries');
+    List<String> unitKeys=new List<String>(),jobKeys=new List<String>(),employeeKeys=new List<String>(),emails=new List<String>();String approvedKey=prefix+'-AP',pendingKey=prefix+'-PE';
+    String periodName=cfg('DemoPeriod'),active=cfg('ActiveEmployee'),published=cfg('CoursePublished'),sample=cfg('DemoKind');
+    List<SObject> sites,units,jobs,people,shifts,courses,vacancies,candidates,periods,linked;
+    void readHeads(){
+        sites=find('DemoBranchesByCode','keys',siteCodes);units=find('DemoUnitsByCode','keys',unitKeys);jobs=find('DemoJobsByCode','keys',jobKeys);people=find('DemoPeopleByCode','keys',employeeKeys);
+        shifts=find('SeedShiftsByName','keys',shiftNames);courses=find('DemoClasses','keys',courseNames);vacancies=find('DemoOffers','keys',openingNames);candidates=find('SeedCandidatesByEmail','keys',emails);
+        periods=find('DemoPeriod','key',periodName);linked=find('MyEmployee','actor',actor);
+    }
+    void run(){
+        require(demoPins.size()==first.size() && new Set<String>(demoPins).size()==demoPins.size());
+        require(FeatureManagement.checkPermission('HR_Manage_Enterprise') && FeatureManagement.checkPermission('HR_Approve_Leave'));
+        require(siteCodes.size()==2 && siteNames.size()==2 && unitNames.size()==4 && jobNames.size()==6 && first.size()==6 && last.size()==6 && bosses.size()==6 && jobUnits.size()==6 && salaries.size()==6 && courseNames.size()==3 && openingNames.size()==2 && candidateNames.size()==3 && stages.size()==3 && cycles.size()==2);
+        for(Integer index=0;index<unitNames.size();index++){unitKeys.add(prefix+'-D'+index);}for(Integer index=0;index<jobNames.size();index++){jobKeys.add(prefix+'-P'+index);employeeKeys.add(staffPrefix+String.valueOf(index+1).leftPad(2,'0'));}
+        String domain=cfg('DemoDomain');for(Integer index=0;index<candidateNames.size();index++){emails.add((prefix+'-ats'+index+'@'+domain).toLowerCase());}
+        System.debug(LoggingLevel.INFO,'RH6_STAGE_PREFLIGHT');readHeads();Boolean exists=!sites.isEmpty();Integer before=Limits.getDmlStatements();
+        if(!exists){
+            if(!linked.isEmpty()){
+                List<SObject> legacy=find('SeedStaffByCode','keys',new Set<String>{cfg('SeedPrefix')+'-E0'});
+                Boolean oldDemo=linked.size()==1 && legacy.size()==1 && !legacy.isEmpty() && legacy[0].Id==linked[0].Id;
+                stop(oldDemo?'LEGACY_DEMO_IDENTITY':'OCCUPIED_IDENTITY');
+            }
+            if(!units.isEmpty()){stop('UNITS');}if(!jobs.isEmpty()){stop('JOBS');}if(!people.isEmpty()){stop('STAFF');}if(!shifts.isEmpty()){stop('SHIFTS');}
+            if(!courses.isEmpty()){stop('COURSES');}if(!vacancies.isEmpty()){stop('VACANCIES');}if(!candidates.isEmpty()){stop('CANDIDATES');}if(!periods.isEmpty()){stop('PERIOD');}
+            Savepoint checkpoint=Database.setSavepoint();try{createRows();readHeads();verifyRows();}catch(Exception failure){Database.rollback(checkpoint);throw failure;}finally{Database.releaseSavepoint(checkpoint);}
+            System.debug(LoggingLevel.INFO,'RH6_ACCEPTED_CREATED');
+        }else{verifyRows();require(Limits.getDmlStatements()==before);System.debug(LoggingLevel.INFO,'RH6_ACCEPTED_UNCHANGED');}
+    }
+    void createRows(){
+        System.debug(LoggingLevel.INFO,'RH6_STAGE_STRUCTURE');String zoneName=cfg('DemoTZ'),domain=cfg('DemoDomain');Integer radius=HR_PayrollData.amount('DemoRadius');
+        for(Integer index=0;index<siteNames.size();index++){sites.add(new HR_Branch__c(Name=siteNames[index],HR_Code__c=siteCodes[index],HR_City__c='Ciudad de México',HR_State__c='Ciudad de México',HR_Address__c='Centro de prácticas '+siteNames[index],HR_Timezone__c=zoneName,HR_Is_Active__c=true,HR_Geo_Location__Latitude__s=lats[index],HR_Geo_Location__Longitude__s=lons[index],HR_Geofence_Radius_Meters__c=radius));}HR_PayrollData.write(sites,true);
+        for(Integer index=0;index<unitNames.size();index++){units.add(new HR_Department__c(Name=unitNames[index],HR_Code__c=unitKeys[index],HR_Branch__c=sites[unitSites[index]].Id,HR_Location__c=siteNames[unitSites[index]]));}HR_PayrollData.write(units,true);
+        Integer margin=HR_PayrollData.amount('DemoBandMargin');for(Integer index=0;index<jobNames.size();index++){jobs.add(new HR_Position__c(Name=jobNames[index],HR_Code__c=jobKeys[index],HR_Department__c=units[jobUnits[index]].Id,HR_Min_Salary__c=salaries[index]-margin,HR_Max_Salary__c=salaries[index]+margin,HR_Is_Active__c=true));}HR_PayrollData.write(jobs,true);
+        String workdays=cfg('DemoWorkdays');for(Integer index=0;index<shiftNames.size();index++){shifts.add(new HR_Shift__c(Name=shiftNames[index],HR_Start_Time__c=Time.newInstance(hours[index*2],0,0,0),HR_End_Time__c=Time.newInstance(hours[index*2+1],0,0,0),HR_Work_Days__c=workdays,HR_Tolerance_Minutes__c=0));}HR_PayrollData.write(shifts,true);
+        System.debug(LoggingLevel.INFO,'RH6_STAGE_EMPLOYEES');String frequency=cfg('DemoFrequency');
+        for(Integer index=0;index<first.size();index++){Integer unit=jobUnits[index];people.add(new HR_Employee__c(HR_Employee_Code__c=employeeKeys[index],HR_First_Name__c=first[index],HR_Last_Name__c=last[index],HR_Email__c=employeeKeys[index]+'@'+domain,HR_Branch__c=sites[unitSites[unit]].Id,HR_Department__c=units[unit].Id,HR_Position__c=jobs[index].Id,HR_Shift__c=shifts[Math.mod(index,2)].Id,HR_User__c=index==0?actor:null,HR_Hire_Date__c=today.addYears(-2),HR_Current_Salary__c=salaries[index],HR_Payment_Frequency__c=frequency,HR_Status__c=active));}HR_PayrollData.write(people,true);
+        List<SObject> structure=new List<SObject>();for(Integer index=1;index<people.size();index++){structure.add(new HR_Employee__c(Id=people[index].Id,HR_Manager__c=people[bosses[index]].Id));}HR_PayrollData.write(structure,false);
+        HR_PayrollData.write(new List<SObject>{new HR_Branch__c(Id=sites[0].Id,HR_Manager__c=people[0].Id),new HR_Branch__c(Id=sites[1].Id,HR_Manager__c=people[2].Id)},false);
+        Map<Id,String> assignments=new Map<Id,String>();for(Integer index=0;index<people.size();index++){assignments.put(people[index].Id,demoPins[index]);}HR_PinService.resetDemoPins(assignments);
+        System.debug(LoggingLevel.INFO,'RH6_STAGE_CONTRACTS');List<SObject> contracts=new List<SObject>(),balances=new List<SObject>(),marks=new List<SObject>();String contractKind=cfg('DemoContractKind');Integer credit=HR_PayrollData.amount('DemoCredit');Date workDay=today.addDays(-1);
+        TimeZone zone=TimeZone.getTimeZone(zoneName);String onTime=cfg('AttendanceOnTime'),late=cfg('AttendanceLate'),origin=cfg('AttendanceSource');
+        for(Integer index=0;index<people.size();index++){Id employee=people[index].Id;contracts.add(new HR_Contract__c(HR_Employee__c=employee,HR_Contract_Type__c=contractKind,HR_Start_Date__c=today.addYears(-1),HR_Base_Salary__c=salaries[index],HR_Notes__c=sample));
+            balances.add(new HR_Vacation_Balance__c(HR_Employee__c=employee,HR_Key__c=HR_Operations.key(employee,today.year()),HR_Period_Year__c=today.year(),HR_Entitled_Days__c=credit,HR_Taken_Days__c=index==3?1:0,HR_Expiration_Date__c=Date.newInstance(today.year()+1,1,1).addDays(-1)));
+            Integer slot=Math.mod(index,2)*2;Datetime wall=Datetime.newInstanceGMT(workDay,Time.newInstance(hours[slot],0,0,0));Datetime utc=wall.addSeconds(-zone.getOffset(wall)/1000);
+            marks.add(new HR_Attendance_Log__c(HR_Employee__c=employee,HR_Key__c=HR_Operations.key(employee,workDay),HR_Date__c=workDay,HR_Check_In__c=index==4?utc.addMinutes(10):utc,HR_Check_Out__c=utc.addHours(hours[slot+1]-hours[slot]),HR_Status__c=index==4?late:onTime,HR_Source__c=origin));}
+        HR_PayrollData.write(contracts,true);List<SObject> activations=new List<SObject>(),signatures=new List<SObject>();String contractActive=cfg('ContractActive'),signed=cfg('ContractSigned');
+        for(Integer index=0;index<contracts.size();index++){if(index<4){activations.add(new HR_Contract__c(Id=contracts[index].Id,HR_Status__c=contractActive));}if(index<2){signatures.add(new HR_Contract__c(Id=contracts[index].Id,HR_Status__c=signed));}}
+        HR_PayrollData.write(activations,false);HR_PayrollData.write(signatures,false);HR_PayrollData.write(balances,true);HR_Operations.saveAll(marks,System.Label.HR_ASI_ERR_MARK);
+        System.debug(LoggingLevel.INFO,'RH6_STAGE_LEAVES');String vacation=cfg('VacationKind');require(HR_PinService.verify(people[3].Id,demoPins[3]));
+        HR_Leave_Request__c record=new HR_Leave_Request__c(HR_Demo_Key__c=approvedKey,HR_Employee__c=people[3].Id,HR_Leave_Type__c=vacation,HR_Start_Date__c=today,HR_End_Date__c=today,HR_Total_Days__c=1,HR_Status__c=cfg('ApprovedStage'),HR_Requested_By__c=actor,HR_Verified_By_PIN__c=true,HR_PIN_Verified_At__c=System.now(),HR_Notification_Sent__c=false,HR_Comments__c=sample);
+        HR_Operations.save(record,System.Label.HR_VAC_ERR_BALANCE);HR_PayrollData.evidence(record,'AuditCreate');
+        Id pending=HR_VacationService.requestVerified(people[4].Id,demoPins[4],today,today,vacation,sample);require(pending!=null);HR_Operations.save(new HR_Leave_Request__c(Id=pending,HR_Demo_Key__c=pendingKey),System.Label.HR_VAC_ERR_BALANCE);
+        periods.add(new HR_Payroll_Period__c(Name=periodName,HR_Frequency__c=frequency,HR_Country_Code__c=cfg('AnnualCountry'),HR_Start_Date__c=workDay,HR_End_Date__c=today,HR_Payment_Date__c=today,HR_Status__c=cfg('PayOpen')));HR_PayrollData.write(periods,true);
+        System.debug(LoggingLevel.INFO,'RH6_STAGE_RECRUITMENT');String open=cfg('VacancyOpen');for(Integer index=0;index<openingNames.size();index++){Integer job=index==0?3:4;vacancies.add(new HR_Job_Requisition__c(Name=openingNames[index],HR_Position__c=jobs[job].Id,HR_Department__c=units[jobUnits[job]].Id,HR_Branch__c=sites[index].Id,HR_Hiring_Manager__c=actor,HR_Status__c=open,HR_Openings__c=1,HR_Salary_Min__c=salaries[job]-margin,HR_Salary_Max__c=salaries[job]+margin));}HR_PayrollData.write(vacancies,true);
+        for(Integer index=0;index<candidateNames.size();index++){candidates.add(new HR_Candidate__c(HR_Full_Name__c=candidateNames[index],HR_Email__c=emails[index],HR_Source__c=sample));}HR_PayrollData.write(candidates,true);
+        List<SObject> applications=new List<SObject>();for(Integer index=0;index<candidates.size();index++){applications.add(new HR_Application__c(HR_Job_Requisition__c=vacancies[Math.mod(index,2)].Id,HR_Candidate__c=candidates[index].Id,HR_Stage__c=stages[index]));}HR_PayrollData.write(applications,true);
+        System.debug(LoggingLevel.INFO,'RH6_STAGE_TALENT');Integer capacity=HR_PayrollData.amount('DemoCourseCapacity');for(String name:courseNames){courses.add(new HR_Training_Course__c(Name=name,HR_Status__c=published,HR_Start_Date__c=today,HR_Max_Capacity__c=capacity,HR_Provider__c=unitNames[1],HR_Instructor__c=first[1]+' '+last[1]));}HR_PayrollData.write(courses,true);
+        List<SObject> enrollments=new List<SObject>();String enrolled=cfg('TrainingEnrolled'),learning=cfg('EnrollmentRunning');for(Integer index=0;index<courses.size();index++){Id employee=people[index==0?0:index+2].Id;enrollments.add(new HR_Course_Enrollment__c(HR_Employee__c=employee,HR_Training_Course__c=courses[index].Id,HR_Key__c=HR_Operations.key(employee,courses[index].Id),HR_Status__c=index==0?learning:enrolled));}HR_Operations.saveAll(enrollments,System.Label.HR_CAP_ERR_ENROLL);
+        String perspective=cfg('DemoPerspective'),goal=cfg('DemoGoal');HR_TalentService.saveReview(new HR_Performance_Review__c(HR_Employee__c=people[1].Id,HR_Cycle_Name__c=cycles[0],HR_Review_Type__c=perspective,HR_Overall_Score__c=scores[0],HR_Period_Start__c=today.addMonths(-1),HR_Period_End__c=today),new List<String>{goal},true);
+        HR_TalentService.saveReview(new HR_Performance_Review__c(HR_Employee__c=people[4].Id,HR_Cycle_Name__c=cycles[1],HR_Review_Type__c=perspective,HR_Overall_Score__c=scores[1],HR_Period_Start__c=today.addMonths(-1),HR_Period_End__c=today),new List<String>{goal},false);
+        System.debug(LoggingLevel.INFO,'RH6_STAGE_MEDIA');List<SObject> media=find('DemoMedia','keys',new Set<String>{'HR_DemoPortrait','HR_DemoCV'});Map<String,Blob> bytes=new Map<String,Blob>();for(SObject row:media){StaticResource asset=(StaticResource)row;bytes.put(asset.Name,asset.Body);}require(bytes.size()==2);
+        HR_EmployeeFiles.uploadPhoto(people[0].Id,'EV.png',EncodingUtil.base64Encode(bytes.get('HR_DemoPortrait')));HR_EmployeeFiles.upload(contracts[0].Id,'Constancia','Muestra.pdf',EncodingUtil.base64Encode(bytes.get('HR_DemoCV')));
+        HR_PayrollData.write(new List<SObject>{new ContentVersion(Title='CV de muestra',PathOnClient='CV.pdf',FirstPublishLocationId=candidates[0].Id,VersionData=bytes.get('HR_DemoCV'),SharingPrivacy='P')},true);
+    }
+    void verifyRows(){
+        System.debug(LoggingLevel.INFO,'RH6_STAGE_VERIFY');require(sites.size()==2 && units.size()==4 && jobs.size()==6 && shifts.size()==2 && people.size()==6 && periods.size()==1 && vacancies.size()==2 && candidates.size()==3 && courses.size()==3 && linked.size()==1);
+        Map<String,HR_Employee__c> staff=new Map<String,HR_Employee__c>();for(SObject row:people){HR_Employee__c emp=(HR_Employee__c)row;staff.put(emp.HR_Employee_Code__c,emp);}require(staff.keySet()==new Set<String>(employeeKeys));require(!linked.isEmpty() && linked[0].Id==staff.get(employeeKeys[0]).Id && staff.get(employeeKeys[0]).HR_Photo_File_Id__c!=null);
+        for(Integer index=0;index<employeeKeys.size();index++){HR_Employee__c emp=staff.get(employeeKeys[index]);Id manager=bosses[index]<0?null:staff.get(employeeKeys[bosses[index]]).Id;require(emp.HR_Manager__c==manager && emp.HR_User__c==(index==0?actor:null) && ids(sites).contains(emp.HR_Branch__c) && ids(units).contains(emp.HR_Department__c) && ids(jobs).contains(emp.HR_Position__c) && ids(shifts).contains(emp.HR_Shift__c));}
+        Map<Id,String> assignments=new Map<Id,String>();for(Integer index=0;index<employeeKeys.size();index++){assignments.put(staff.get(employeeKeys[index]).Id,demoPins[index]);}require(HR_PinService.demoRoutesMatch(assignments));
+        for(SObject row:sites){HR_Branch__c site=(HR_Branch__c)row;require(site.HR_Is_Active__c && site.HR_Geo_Location__Latitude__s!=null && site.HR_Geo_Location__Longitude__s!=null && site.HR_Geofence_Radius_Meters__c==HR_PayrollData.amount('DemoRadius'));}
+        for(SObject row:units){require(ids(sites).contains(((HR_Department__c)row).HR_Branch__c));}for(SObject row:jobs){HR_Position__c job=(HR_Position__c)row;require(job.HR_Min_Salary__c>0 && job.HR_Max_Salary__c>=job.HR_Min_Salary__c);}
+        Set<Id> staffIds=ids(people);List<SObject> contracts=find('DemoContracts','ids',staffIds);Set<String> contractStates=new Set<String>();for(SObject row:contracts){contractStates.add(((HR_Contract__c)row).HR_Status__c);}require(contracts.size()==6 && contractStates==new Set<String>{cfg('ContractDraft'),cfg('ContractActive'),cfg('ContractSigned')});
+        require(find('SeedBalancesByStaff','ids',staffIds).size()==6 && !periods.isEmpty());HR_Payroll_Period__c period=(HR_Payroll_Period__c)periods[0];require(period.HR_Status__c==cfg('PayOpen'));
+        Set<String> markKeys=new Set<String>();for(Id emp:staffIds){markKeys.add(HR_Operations.key(emp,period.HR_Start_Date__c));}List<SObject> marks=find('DemoMarks','keys',markKeys);require(marks.size()==6);for(SObject row:marks){HR_Attendance_Log__c mark=(HR_Attendance_Log__c)row;require(mark.HR_Check_In__c!=null && mark.HR_Check_Out__c>mark.HR_Check_In__c);}
+        List<SObject> leaves=find('DemoLeaves','keys',new Set<String>{approvedKey,pendingKey});require(leaves.size()==2);String approved=cfg('ApprovedStage'),lead=cfg('ManagerStage'),hr=cfg('HrStage');
+        for(SObject row:leaves){HR_Leave_Request__c leave=(HR_Leave_Request__c)row;require(leave.HR_Verified_By_PIN__c && leave.HR_PIN_Verified_At__c!=null && leave.HR_Requested_By__c==actor && (leave.HR_Demo_Key__c==approvedKey?leave.HR_Status__c==approved:new Set<String>{lead,hr}.contains(leave.HR_Status__c)));}
+        List<SObject> applications=find('DemoApplications','ids',ids(vacancies));Set<String> stagesFound=new Set<String>();for(SObject row:applications){stagesFound.add(((HR_Application__c)row).HR_Stage__c);}require(applications.size()==3 && stagesFound==new Set<String>(stages));
+        for(SObject row:vacancies){require(((HR_Job_Requisition__c)row).HR_Status__c==cfg('VacancyOpen'));}for(SObject row:courses){HR_Training_Course__c course=(HR_Training_Course__c)row;require(course.HR_Status__c==published && course.HR_Enrollment_Count__c>=1);}
+        require(find('DemoReviews','keys',cycles).size()==2 && find('DemoEnrollments','ids',staffIds).size()==3);
+    }
 }
+new ExecutiveFixture().run();

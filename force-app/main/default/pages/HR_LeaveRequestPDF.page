@@ -1,0 +1,11 @@
+<apex:page controller="HR_LeaveRequestPDFController" renderAs="pdf" showHeader="false" sidebar="false" cache="false">
+    <h1>{!$Label.HR_VAC_HDR_PDF}</h1><h2>{!leave.Name}</h2>
+    <apex:outputText rendered="{!NOT(ISBLANK(leave.HR_Demo_Key__c))}" value="{!$Label.HR_VAC_MSG_SAMPLE}"/>
+    <table cellpadding="6"><tr><th>{!$Label.HR_EMP_LBL_FULL_NAME}</th><td><apex:outputText value="{!employeeName}"/></td></tr>
+    <tr><th>{!$Label.HR_ASI_LBL_BRANCH}</th><td>{!branch}</td></tr><tr><th>{!$Label.HR_EMP_LBL_DEPARTMENT}</th><td>{!department}</td></tr>
+    <tr><th>{!$Label.HR_VAC_LBL_TYPE}</th><td><apex:outputField value="{!leave.HR_Leave_Type__c}"/></td></tr>
+    <tr><th>{!$Label.HR_VAC_LBL_START}</th><td><apex:outputField value="{!leave.HR_Start_Date__c}"/></td></tr><tr><th>{!$Label.HR_VAC_LBL_END}</th><td><apex:outputField value="{!leave.HR_End_Date__c}"/></td></tr>
+    <tr><th>{!$Label.HR_VAC_LBL_DAYS}</th><td>{!leave.HR_Total_Days__c}</td></tr><tr><th>{!$Label.HR_VAC_LBL_PIN_STAMP}</th><td>{!IF(leave.HR_Verified_By_PIN__c,$Label.HR_VAC_MSG_VERIFIED,$Label.HR_VAC_MSG_UNVERIFIED)} <apex:outputField value="{!leave.HR_PIN_Verified_At__c}"/></td></tr>
+    <tr><th>{!$Label.HR_VAC_LBL_REQUESTER}</th><td>{!requester}</td></tr><tr><th>{!$Label.HR_EMP_LBL_MANAGER}</th><td>{!manager}</td></tr><tr><th>{!$Label.HR_VAC_LBL_HR_APPROVER}</th><td>{!people}</td></tr></table>
+    <br/><br/><p>__________________________　 __________________________</p><p>{!$Label.HR_VAC_LBL_SIGNATURE}　 /　 {!$Label.HR_VAC_LBL_LEAD_SIGNATURE}</p>
+</apex:page>

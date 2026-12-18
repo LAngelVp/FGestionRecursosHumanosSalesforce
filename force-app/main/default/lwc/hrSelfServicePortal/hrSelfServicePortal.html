@@ -3,6 +3,7 @@
         <div class="slds-p-horizontal_medium">
             <lightning-tabset>
                 <lightning-tab label={labels.self}>
+                    <c-hr-employee-summary lwc:if={person.data} record-id={person.data.Id} readonly></c-hr-employee-summary>
                     <template lwc:if={person.data}><lightning-record-form record-id={person.data.Id} object-api-name={employeeObject} fields={employeeFields} mode="readonly"></lightning-record-form></template>
                     <template lwc:elseif={person.error}><p role="alert">{labels.noIdentity}</p></template>
                     <h2 class="slds-text-heading_small slds-m-vertical_small">{labels.HR_EMP_HDR_MY_PDF}</h2>
@@ -18,7 +19,7 @@
                         <div class="slds-col"><dl class="slds-box"><dt>{labels.balance}</dt><dd>{currentCredit.HR_Available_Days__c}</dd></dl></div>
                     </div><lightning-button label={labels.HR_VAC_BTN_NEW} variant="brand" onclick={submit} disabled={busy}></lightning-button>
                     <template lwc:if={requests.error}><p role="alert">{labels.denied}</p></template>
-                    <template lwc:elseif={hasMine}><lightning-datatable key-field="Id" columns={columns} data={requests.data} hide-checkbox-column></lightning-datatable></template>
+                    <template lwc:elseif={hasMine}><lightning-datatable key-field="Id" columns={mineColumns} data={leaveRows} hide-checkbox-column></lightning-datatable></template>
                     <template lwc:elseif={requests.data}><p>{labels.empty}</p></template>
                 </lightning-tab>
                 <lightning-tab label={labels.team}>

@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Category__c</fullName>
+    <label>Categoría documental</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>INE</fullName>
+                <default>false</default>
+                <label>INE</label>
+            </value>
+            <value>
+                <fullName>NSS</fullName>
+                <default>false</default>
+                <label>NSS</label>
+            </value>
+            <value>
+                <fullName>CURP</fullName>
+                <default>false</default>
+                <label>CURP</label>
+            </value>
+            <value>
+                <fullName>Comprobante_Domicilio</fullName>
+                <default>false</default>
+                <label>Comprobante de domicilio</label>
+            </value>
+            <value>
+                <fullName>Acta_Nacimiento</fullName>
+                <default>false</default>
+                <label>Acta de nacimiento</label>
+            </value>
+            <value>
+                <fullName>Contrato</fullName>
+                <default>false</default>
+                <label>Contrato</label>
+            </value>
+            <value>
+                <fullName>Constancia</fullName>
+                <default>false</default>
+                <label>Constancia</label>
+            </value>
+            <value>
+                <fullName>Otro</fullName>
+                <default>false</default>
+                <label>Otro</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

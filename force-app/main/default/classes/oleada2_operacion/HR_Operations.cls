@@ -26,10 +26,13 @@ public with sharing class HR_Operations {
     public static String key(Id employee, Object period) { return String.valueOf(employee) + ':' + String.valueOf(period); }
 
     public static void save(SObject record, String errorLabel) {
+        saveAll(new List<SObject>{record},errorLabel);
+    }
+    public static void saveAll(List<SObject> rows,String errorLabel){
+        if(rows.isEmpty()){return;}SObject record=rows[0];for(SObject item:rows){if(item.getSObjectType()!=record.getSObjectType() || (record.Id==null)!=(item.Id==null)){throw HR_Exception.invalidConfig();}}
         Schema.SObjectType previous = writeTarget;
         writeTarget = record.getSObjectType();
         try {
-            List<SObject> rows = new List<SObject>{record};
             List<Database.SaveResult> results = record.Id == null ? Database.insert(rows, false, AccessLevel.USER_MODE)
                 : Database.update(rows, false, AccessLevel.USER_MODE);
             for (Database.SaveResult result : results) {

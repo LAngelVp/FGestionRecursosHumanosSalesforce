@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Manager_Decided_By__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Decisión de responsable</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>HR_LeadLeaveDecisions</relationshipName>
+    <type>Lookup</type>
+</CustomField>

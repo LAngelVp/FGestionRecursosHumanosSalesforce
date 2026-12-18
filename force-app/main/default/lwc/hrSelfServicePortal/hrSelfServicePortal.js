@@ -6,7 +6,9 @@ import myPayslips from '@salesforce/apex/HR_Operations.myPayslips';
 import { labels,openDialog,fieldNames,col } from 'c/hrEnterpriseUi';
 import mine from '@salesforce/apex/HR_VacationService.mine';
 import inbox from '@salesforce/apex/HR_VacationService.inbox';
-import request from '@salesforce/apex/HR_VacationService.request';
+import request from '@salesforce/apex/HR_VacationService.requestVerified';
+import beneficiaries from '@salesforce/apex/HR_VacationService.beneficiaries';
+import printSettings from '@salesforce/apex/HR_LeaveRequestPDFController.printSettings';
 import decide from '@salesforce/apex/HR_VacationService.decideWithComment';
 import leaveObject from '@salesforce/schema/HR_Leave_Request__c';
 import kind from '@salesforce/schema/HR_Leave_Request__c.HR_Leave_Type__c';
@@ -40,6 +42,10 @@ export default class HrSelfServicePortal extends LightningElement {
     employeeObject = staff; employeeFields = fieldNames('First_Name Last_Name Employee_Code Department Position Manager Shift Work_Modality Hire_Date Tenure_Days'); leaveObject = leaveObject;
     fileColumns=[col(labels.HR_EMP_LBL_NUMBER,'title'),{label:labels.HR_GEN_BTN_PDF,type:'url',fieldName:'url',typeAttributes:{label:labels.HR_GEN_BTN_PDF,target:'_blank'}}];
     @wire(myPayslips) files;
+    @wire(beneficiaries) teamMembers;
+    @wire(printSettings) printConfig;
+    get leaveRows(){const config=this.printConfig.data;return (this.requests.data||[]).map(r=>({...r,printUrl:config && r.HR_Status__c===config.approved?config.path+r.Id:null,printLabel:config && r.HR_Status__c===config.approved?labels.HR_VAC_BTN_PRINT:''}));}
+    get mineColumns(){return [...this.columns,{label:labels.HR_VAC_HDR_PDF,type:'url',fieldName:'printUrl',typeAttributes:{label:{fieldName:'printLabel'},target:'_blank'}}];}
     columns = [{ label: startLabel, fieldName: start.fieldApiName, type: 'date-local' },
         { label: endLabel, fieldName: end.fieldApiName, type: 'date-local' }, { label: statusLabel, fieldName: stage.fieldApiName }];
     teamColumns = [...this.columns, { type: 'action', typeAttributes: { rowActions: [{ label: accept, name: 'accept' }, { label: reject, name: 'reject' }] } }];
@@ -62,8 +68,9 @@ export default class HrSelfServicePortal extends LightningElement {
     }
     submit() {
         return this.dialog(labels.HR_VAC_BTN_NEW,{objectName:leaveObject.objectApiName,fields:[kind,start,end,comments].map(f=>f.fieldApiName),
+            options:(this.teamMembers.data||[]).map(r=>({value:r.Id,label:[r.HR_First_Name__c,r.HR_Last_Name__c].filter(Boolean).join(' ')||r.Name})),selection:this.person.data?.Id,selectionLabel:labels.HR_VAC_LBL_BENEFICIARY,prompt:labels.HR_ASI_LBL_PIN,promptType:'password',
             requiredFields:[kind,start,end].map(f=>f.fieldApiName),dateRange:[start.fieldApiName,end.fieldApiName],errorLabel:invalid,
-            command:data=>request({startDate:data[start.fieldApiName],endDate:data[end.fieldApiName],leaveType:data[kind.fieldApiName],comments:data[comments.fieldApiName]||null})},invalid);
+            command:async(data,pin,employeeId)=>{const id=await request({employeeId,pin,startDate:data[start.fieldApiName],endDate:data[end.fieldApiName],leaveType:data[kind.fieldApiName],comments:data[comments.fieldApiName]||null});if(!id)throw new Error(labels.HR_ASI_ERR_PIN);return id;}},invalid);
     }
     resolve(event) {
         const { action, row } = event.detail;

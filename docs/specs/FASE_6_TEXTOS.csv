@@ -1,0 +1,49 @@
+Key,Value
+HR_ASI_HDR_KIOSK,Kiosko checador
+HR_ASI_LBL_BRANCH,Sucursal
+HR_ASI_LBL_PIN,PIN personal
+HR_ASI_ERR_PIN,PIN no válido. Revise los dígitos o consulte a RH.
+HR_ASI_ERR_LOCKED,Acceso bloqueado temporalmente. Espere antes de volver a intentar.
+HR_ASI_ERR_DUP_PIN,Ese PIN ya está asignado. Elija otro.
+HR_ASI_ERR_CLOSED,La jornada del día ya fue completada.
+HR_ASI_LBL_ENTRY,Entrada
+HR_ASI_LBL_LUNCH_OUT,Salida a comer
+HR_ASI_LBL_LUNCH_IN,Regreso de comer
+HR_ASI_LBL_EXIT,Salida
+HR_ASI_BTN_ACCEPT,Aceptar
+HR_ASI_BTN_CLEAR,Limpiar PIN
+HR_ASI_BTN_BACK,Borrar último dígito
+HR_ASI_MSG_EVENT,{0}: {1} a las {2}.
+HR_ASI_MSG_NO_BRANCH,No hay sucursales activas disponibles para este operador.
+HR_ASI_ERR_GEO,No se pudo validar la presencia dentro del radio de la sucursal. Compruebe la ubicación del dispositivo.
+HR_ASI_ERR_BRANCH,La sucursal no coincide con la asignación activa del empleado.
+HR_EMP_BTN_RESET_PIN,Asignar o restablecer PIN
+HR_EMP_MSG_PIN,PIN actualizado.
+HR_ASI_LBL_TIME,Hora de registro
+HR_VAC_LBL_BENEFICIARY,Empleado beneficiario
+HR_VAC_ERR_TEAM,El empleado no pertenece a su línea de mando autorizada.
+HR_VAC_HDR_PDF,Formato de vacaciones autorizado
+HR_VAC_BTN_PRINT,Imprimir formato (PDF)
+HR_VAC_LBL_PIN_STAMP,Verificación por PIN
+HR_VAC_LBL_REQUESTER,Solicitante
+HR_VAC_LBL_HR_APPROVER,Aprobación de RH
+HR_VAC_LBL_SIGNATURE,Firma del empleado
+HR_VAC_LBL_LEAD_SIGNATURE,Firma del responsable
+HR_VAC_MSG_APPROVED,Su solicitud de ausencia fue aprobada. El formato imprimible está disponible en Autoservicio.
+HR_VAC_MSG_VERIFIED,Verificado
+HR_VAC_MSG_UNVERIFIED,Sin verificación histórica
+HR_EMP_HDR_DOSSIER,Expediente documental
+HR_EMP_LBL_CATEGORY,Categoría del documento
+HR_EMP_LBL_PHOTO,Fotografía de perfil
+HR_EMP_BTN_PREVIEW,Vista previa
+HR_EMP_ERR_FILE,No se pudo guardar el archivo. Compruebe tipo y tamaño y el acceso al expediente.
+HR_ATS_HDR_QUICK,Alta rápida ATS
+HR_ATS_LBL_CV,Currículum en PDF
+HR_ATS_LBL_OPENING,Vacante abierta
+HR_ATS_LBL_NAME,Nombre completo del candidato
+HR_ATS_LBL_PHONE,Teléfono de contacto
+HR_ATS_LBL_LINK,Perfil de LinkedIn
+HR_ATS_MSG_MANUAL,No se detectaron datos suficientes. Complete o corrija los campos antes de guardar.
+HR_ATS_MSG_SAVED,Candidato y postulación guardados con su CV.
+HR_ATS_ERR_APPLY,No se completó el alta. Revise la vacante y el candidato y compruebe el PDF.
+HR_ATS_BTN_APPLY,Guardar postulación

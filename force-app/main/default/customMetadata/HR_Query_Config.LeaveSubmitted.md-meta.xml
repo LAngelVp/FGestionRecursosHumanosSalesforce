@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>LeaveSubmitted</label>
+    <protected>false</protected>
+    <values>
+        <field>Object_API_Name__c</field>
+        <value xsi:type="xsd:string">HR_Leave_Request__c</value>
+    </values>
+    <values>
+        <field>Fields_CSV__c</field>
+        <value xsi:type="xsd:string">Id,Name,HR_Start_Date__c,HR_End_Date__c,HR_Total_Days__c,HR_Status__c,HR_Employee__c</value>
+    </values>
+    <values>
+        <field>Where_Clause__c</field>
+        <value xsi:type="xsd:string">HR_Requested_By__c = :actor</value>
+    </values>
+    <values>
+        <field>Order_By__c</field>
+        <value xsi:type="xsd:string">CreatedDate DESC</value>
+    </values>
+    <values>
+        <field>Query_Limit__c</field>
+        <value xsi:type="xsd:double">200</value>
+    </values>
+    <values>
+        <field>Is_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+</CustomMetadata>

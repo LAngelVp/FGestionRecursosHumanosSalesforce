@@ -8,7 +8,7 @@
     </values>
     <values>
         <field>Fields_CSV__c</field>
-        <value xsi:type="xsd:string">Id,Name,HR_Employee_Code__c,HR_First_Name__c,HR_Last_Name__c,HR_Email__c,HR_Department__c,HR_Position__c,HR_Manager__c,HR_Work_Modality__c,HR_Hire_Date__c,HR_Status__c</value>
+        <value xsi:type="xsd:string">Id,Name,HR_Employee_Code__c,HR_First_Name__c,HR_Last_Name__c,HR_Email__c,HR_Department__c,HR_Position__c,HR_Manager__c,HR_Work_Modality__c,HR_Hire_Date__c,HR_Status__c,HR_Photo_File_Id__c</value>
     </values>
     <values>
         <field>Optional_Filters__c</field>

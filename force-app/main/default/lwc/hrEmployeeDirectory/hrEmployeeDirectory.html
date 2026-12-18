@@ -10,7 +10,7 @@
         </form>
         <div class="slds-p-around_medium slds-is-relative" aria-live="polite">
             <p>{message}</p><template lwc:if={result.error}><p class="slds-text-color_error" role="alert">{labels.HR_EMP_ERR_DIRECTORY}</p></template>
-            <template lwc:elseif={hasRows}><lightning-datatable key-field="Id" data={rows} columns={columns} onrowaction={openRecord} hide-checkbox-column></lightning-datatable></template>
+            <template lwc:elseif={hasRows}><lightning-datatable key-field="Id" data={rows} columns={columns} onrowaction={openRecord} hide-checkbox-column><c-hr-avatar-types slot="customdatatypes"></c-hr-avatar-types></lightning-datatable></template>
             <template lwc:elseif={result.data}><p>{labels.HR_EMP_MSG_EMPTY}</p></template>
             <template lwc:else><lightning-spinner alternative-text={labels.HR_EMP_MSG_LOADING} size="small"></lightning-spinner></template>
         </div>

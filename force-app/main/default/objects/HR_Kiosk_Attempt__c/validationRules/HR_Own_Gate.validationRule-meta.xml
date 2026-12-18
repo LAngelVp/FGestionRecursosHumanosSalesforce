@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>HR_Own_Gate</fullName><active>true</active><errorConditionFormula>OR(NOT(ISNEW()), OwnerId &lt;&gt; $User.Id, AND(NOT(ISBLANK(HR_Gate__c)), HR_Gate__c &lt;&gt; CASESAFEID($User.Id)))</errorConditionFormula><errorMessage>El control de intentos es personal e inmutable.</errorMessage></ValidationRule>
