@@ -1,5 +1,6 @@
 <apex:page controller="HR_ReceiptPDFController" renderAs="pdf" showHeader="false" sidebar="false" cache="false">
     <h1>{!$Label.HR_NOM_HDR_RECEIPT}</h1>
+    <h2><apex:outputText value="{!company.HR_Company_Legal_Name__c}"/></h2><p>{!$Label.HR_NOM_LBL_RFC}: <apex:outputText value="{!company.HR_Company_Tax_ID__c}"/> · {!$Label.HR_NOM_LBL_IMSS}: <apex:outputText value="{!company.HR_Employer_Registration__c}"/></p><p>{!$Label.HR_NOM_LBL_ADDRESS}: <apex:outputText value="{!company.HR_Company_Address__c}"/></p>
     <p><apex:outputText value="{!receipt.Name}"/></p>
     <apex:dataTable value="{!lines}" var="entry" width="100%">
         <apex:column headerValue="{!$Label.HR_NOM_LBL_CONCEPT}"><apex:outputText value="{!entry['HR_Concept_Name__c']}"/></apex:column>

@@ -34,6 +34,7 @@
     </classAccesses>
     <classAccesses><apexClass>HR_ContractApprovalService</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>HR_TeamOperations</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_OffboardingService</apexClass><enabled>true</enabled></classAccesses>
     <fieldPermissions>
         <editable>false</editable>
         <field>HR_Department__c.HR_Code__c</field>
@@ -624,6 +625,29 @@
     <fieldPermissions><editable>true</editable><field>HR_Receipt_Dispatch__c.HR_Open_Key__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>false</editable><field>HR_Receipt_Dispatch__c.HR_Processed__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>HR_Receipt_Dispatch__c.HR_Status__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Lifecycle_Task__c.HR_Area__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Lifecycle_Task__c.HR_Assigned_User__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Lifecycle_Task__c.HR_Due_Date__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Lifecycle_Task__c.HR_Key__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Lifecycle_Task__c.HR_Notes__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Lifecycle_Task__c.HR_Phase__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Lifecycle_Task__c.HR_Status__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Asset_Assignment__c.HR_Assigned_Date__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Asset_Assignment__c.HR_Category__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Asset_Assignment__c.HR_Return_Date__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Asset_Assignment__c.HR_Serial_Number__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Asset_Assignment__c.HR_Status__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Holiday__c.HR_Branch__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Holiday__c.HR_Country_Code__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Holiday__c.HR_Date__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Holiday__c.HR_Is_Active__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Attendance_Log__c.HR_Overtime_Hours__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Attendance_Log__c.HR_Overtime_Status__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Company_Address__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Company_Legal_Name__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Company_Tax_ID__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Employer_Registration__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Leave_Request__c.HR_Medical_Folio__c</field><readable>true</readable></fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Autoservicio de RH</label>
     <objectPermissions>
@@ -747,6 +771,9 @@
     <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Contract__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Contract_Approval__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Receipt_Dispatch__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Lifecycle_Task__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Asset_Assignment__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Holiday__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <pageAccesses>
         <apexPage>HR_LeaveRequestPDF</apexPage>
         <enabled>true</enabled>

@@ -6,7 +6,9 @@ import myPayslips from '@salesforce/apex/HR_Operations.myPayslips';
 import { labels,openDialog,fieldNames,col } from 'c/hrEnterpriseUi';
 import mine from '@salesforce/apex/HR_VacationService.mine';
 import inbox from '@salesforce/apex/HR_VacationService.inbox';
-import request from '@salesforce/apex/HR_VacationService.requestVerified';
+import request from '@salesforce/apex/HR_VacationService.requestWithProof';
+import fileSettings from '@salesforce/apex/HR_EmployeeFiles.settings';
+import folio from '@salesforce/schema/HR_Leave_Request__c.HR_Medical_Folio__c';
 import beneficiaries from '@salesforce/apex/HR_VacationService.beneficiaries';
 import printSettings from '@salesforce/apex/HR_LeaveRequestPDFController.printSettings';
 import decide from '@salesforce/apex/HR_VacationService.decideWithComment';
@@ -43,6 +45,7 @@ export default class HrSelfServicePortal extends LightningElement {
     fileColumns=[col(labels.HR_EMP_LBL_NUMBER,'title'),{label:labels.HR_GEN_BTN_PDF,type:'url',fieldName:'url',typeAttributes:{label:labels.HR_GEN_BTN_PDF,target:'_blank'}}];
     @wire(myPayslips) files;
     @wire(beneficiaries) teamMembers;
+    @wire(fileSettings) fileConfig;
     selectedEmployee;get options(){return (this.teamMembers.data||[]).map(row=>({value:row.Id,label:[row.HR_First_Name__c,row.HR_Last_Name__c].filter(Boolean).join(' ')||row.Name}));}selectEmployee(event){this.selectedEmployee=event.detail.value;}
     @wire(printSettings) printConfig;
     get leaveRows(){const config=this.printConfig.data;return (this.requests.data||[]).map(r=>({...r,printUrl:config && r.HR_Status__c===config.approved?config.path+r.Id:null,printLabel:config && r.HR_Status__c===config.approved?labels.HR_VAC_BTN_PRINT:''}));}
@@ -68,10 +71,10 @@ export default class HrSelfServicePortal extends LightningElement {
         } catch { this.message = fallback; } finally { this.busy = false; }
     }
     submit() {
-        return this.dialog(labels.HR_VAC_BTN_NEW,{objectName:leaveObject.objectApiName,fields:[kind,start,end,comments].map(f=>f.fieldApiName),
+        return this.dialog(labels.HR_VAC_BTN_NEW,{objectName:leaveObject.objectApiName,fields:[kind,start,end,comments,folio].map(f=>f.fieldApiName),attachmentMax:this.fileConfig.data?.max,
             options:this.options,selection:this.selectedEmployee||this.person.data?.Id,selectionLabel:labels.HR_VAC_LBL_BENEFICIARY,prompt:labels.HR_ASI_LBL_PIN,promptType:'password',
             requiredFields:[kind,start,end].map(f=>f.fieldApiName),dateRange:[start.fieldApiName,end.fieldApiName],errorLabel:invalid,
-            command:async(data,pin,employeeId)=>{const id=await request({employeeId,pin,startDate:data[start.fieldApiName],endDate:data[end.fieldApiName],leaveType:data[kind.fieldApiName],comments:data[comments.fieldApiName]||null});if(!id)throw new Error(labels.HR_ASI_ERR_PIN);return id;}},invalid);
+            command:async(data,pin,employeeId,file)=>{const id=await request({employeeId,pin,startDate:data[start.fieldApiName],endDate:data[end.fieldApiName],leaveType:data[kind.fieldApiName],comments:data[comments.fieldApiName]||null,folio:data[folio.fieldApiName]||null,fileName:file?.name||null,fileData:file?.data||null});if(!id)throw new Error(labels.HR_ASI_ERR_PIN);return id;}},invalid);
     }
     resolve(event) {
         const { action, row } = event.detail;

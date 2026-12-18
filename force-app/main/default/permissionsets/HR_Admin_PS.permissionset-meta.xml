@@ -73,6 +73,11 @@
     <classAccesses><apexClass>HR_AttendanceCloseBatch</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>HR_TeamOperations</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>HR_ReceiptDeliveryBatch</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_OffboardingService</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_CommercialAttendance</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_ContractExpiryBatch</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_KioskDevices</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_CommercialPayroll</apexClass><enabled>true</enabled></classAccesses>
     <customPermissions>
         <enabled>true</enabled>
         <name>HR_Approve_Leave</name>
@@ -1238,6 +1243,46 @@
     <fieldPermissions><editable>true</editable><field>HR_Receipt_Dispatch__c.HR_Open_Key__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>HR_Receipt_Dispatch__c.HR_Processed__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>HR_Receipt_Dispatch__c.HR_Status__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Lifecycle_Task__c.HR_Area__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Lifecycle_Task__c.HR_Assigned_User__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Lifecycle_Task__c.HR_Due_Date__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Lifecycle_Task__c.HR_Key__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Lifecycle_Task__c.HR_Notes__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Lifecycle_Task__c.HR_Phase__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Lifecycle_Task__c.HR_Status__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Asset_Assignment__c.HR_Assigned_Date__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Asset_Assignment__c.HR_Category__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Asset_Assignment__c.HR_Return_Date__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Asset_Assignment__c.HR_Serial_Number__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Asset_Assignment__c.HR_Status__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Holiday__c.HR_Branch__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Holiday__c.HR_Country_Code__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Holiday__c.HR_Date__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Holiday__c.HR_Is_Active__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Attendance_Log__c.HR_Justification_Notes__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Attendance_Log__c.HR_Overtime_Hours__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Attendance_Log__c.HR_Overtime_Status__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Paid_Work__c.HR_Key__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Company_Address__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Company_Legal_Name__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Company_Tax_ID__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Employer_Registration__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Expiry_Days__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Overtime_Factor__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Leave_Request__c.HR_Medical_Folio__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Recurring_Deduction__c.HR_Calc_Mode__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Recurring_Deduction__c.HR_End_Date__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Recurring_Deduction__c.HR_Is_Active__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Recurring_Deduction__c.HR_Remaining_Balance__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Recurring_Deduction__c.HR_Start_Date__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Recurring_Deduction__c.HR_Type__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Recurring_Deduction__c.HR_Value__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Contract_Alert__c.HR_Key__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Kiosk_Device__c.HR_Branch__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Kiosk_Device__c.HR_Is_Active__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Kiosk_Device__c.HR_Last_Seen__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Kiosk_Device__c.HR_Token_Hash__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Kiosk_Device__c.HR_Share_Level__c</field><readable>true</readable></fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Administración de RH</label>
     <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Kiosk_Attempt__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
@@ -1460,6 +1505,13 @@
     <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Policy_Config__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Contract_Approval__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Receipt_Dispatch__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Lifecycle_Task__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Asset_Assignment__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Holiday__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Paid_Work__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Recurring_Deduction__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Contract_Alert__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Kiosk_Device__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <pageAccesses>
         <apexPage>HR_PayrollReceiptPDF</apexPage>
         <enabled>true</enabled>
@@ -1545,4 +1597,5 @@
         <visibility>Visible</visibility>
     </tabSettings>
 <tabSettings><tab>HR_Settings</tab><visibility>Visible</visibility></tabSettings>
+    <tabSettings><tab>HR_Attendance_Matrix</tab><visibility>Visible</visibility></tabSettings>
     </PermissionSet>

@@ -9,9 +9,26 @@ import back from '@salesforce/label/c.HR_ASI_BTN_BACK';
 import eventMessage from '@salesforce/label/c.HR_ASI_MSG_EVENT';
 import noBranches from '@salesforce/label/c.HR_ASI_MSG_NO_BRANCH';
 import { labels } from 'c/hrEnterpriseUi';
+import guest from '@salesforce/user/isGuest';
+import internalKiosk from '@salesforce/customPermission/HR_Run_Kiosk';
+import pair from '@salesforce/apex/HR_PublicKioskService.pair';
+import punch from '@salesforce/apex/HR_PublicKioskService.punch';
+import pinLimit from '@salesforce/apex/HR_PublicKioskService.pinLimit';
+import tokenLabel from '@salesforce/label/c.HR_ASI_LBL_TOKEN';
+import pairLabel from '@salesforce/label/c.HR_ASI_BTN_PAIR';
+import forgetLabel from '@salesforce/label/c.HR_ASI_BTN_FORGET';
+import paired from '@salesforce/label/c.HR_ASI_MSG_PAIRED';
+import deviceError from '@salesforce/label/c.HR_ASI_ERR_DEVICE';
+const deviceKey='hr.tablet.v1';
 
 export default class HrAttendanceKiosk extends LightningElement {
-    labels = { ...labels, accept, clear, back };
+    labels = { ...labels, accept, clear, back,tokenLabel,pairLabel,forgetLabel,paired };
+    tablet=Boolean(guest||!internalKiosk);bound=false;candidate='';
+    get enteringToken(){return this.tablet&&!this.bound;}get pairDisabled(){return this.busy||!this.candidate;}
+    get showPad(){return !this.enteringToken;}
+    tokenInput(event){this.candidate=event.target.value.trim();}
+    async activate(){if(this.pairDisabled)return;this.busy=true;const deviceToken=this.candidate;this.candidate='';try{if(!await pair({deviceToken}))throw Error();localStorage.setItem(deviceKey,deviceToken);this.bound=true;this.notice=paired;}catch{this.notice=deviceError;}finally{this.busy=false;}}
+    forget(){try{localStorage.removeItem(deviceKey);}finally{this.bound=false;this.pin='';this.candidate='';this.notice='';}}
     digits = Array.from('123456789');
     sites = [];
     selected;
@@ -21,8 +38,8 @@ export default class HrAttendanceKiosk extends LightningElement {
     notice = '';
     generation = 0;
 
-    connectedCallback() { this.loadBranches(); }
-    disconnectedCallback() { this.generation++; this.pin = ''; this.selected = undefined; }
+    async connectedCallback() { if(this.tablet){try{this.maxLength=await pinLimit();this.bound=Boolean(localStorage.getItem(deviceKey));}catch{this.notice=deviceError;}}else this.loadBranches(); }
+    disconnectedCallback() { this.generation++; this.pin = ''; this.candidate='';this.selected = undefined; }
     async loadBranches() {
         const generation = ++this.generation;
         this.busy = true;
@@ -47,19 +64,19 @@ export default class HrAttendanceKiosk extends LightningElement {
                 (site.id === this.selected?.id ? 'slds-button_brand' : 'slds-button_neutral') }));
     }
     get mask() { return '•'.repeat(this.pin.length); }
-    get disabled() { return this.busy || !this.selected || !this.pin; }
+    get disabled() { return this.busy || (this.tablet?!this.bound:!this.selected) || !this.pin; }
     focusPad() { this.template.querySelector('[data-pad]')?.focus(); }
     choose(event) {
         if (this.busy) return;
         this.selected = this.sites.find(site => site.id === event.currentTarget.dataset.id);
         this.pin = ''; this.focusPad();
     }
-    append(digit) { if (!this.busy && this.pin.length < this.maxLength) this.pin += digit; }
+    append(digit) { if (!this.busy && !this.enteringToken && this.pin.length < this.maxLength) this.pin += digit; }
     press(event) { this.append(event.currentTarget.dataset.digit); this.focusPad(); }
     erase() { if (!this.busy) this.pin = ''; }
     pop() { if (!this.busy) this.pin = this.pin.slice(0, -1); }
     keydown(event) {
-        if (this.busy || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+        if (this.enteringToken || this.busy || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
         if (/^[0-9]$/.test(event.key)) { this.append(event.key); this.focusPad(); }
         else if (event.key === 'Backspace') this.pop();
         else if (event.key === 'Escape' || event.key === 'Delete') this.erase();
@@ -76,11 +93,12 @@ export default class HrAttendanceKiosk extends LightningElement {
         this.pin = ''; this.busy = true;
         try {
             let coords;
-            if (site.gps) {
+            if (this.tablet || site.gps) {
                 try { coords = (await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, maximumAge: 0 }))).coords; }
-                catch { this.toast(labels.HR_ASI_ERR_GEO, 'error'); return; }
+                catch { if(!this.tablet){this.toast(labels.HR_ASI_ERR_GEO, 'error'); return;} }
             }
             if (generation !== this.generation) return;
+            if(this.tablet){const result=await punch({deviceToken:localStorage.getItem(deviceKey),pin,lat:coords?.latitude??null,lon:coords?.longitude??null});if(generation!==this.generation)return;this.notice=result.ok?eventMessage.replace(/\{([012])\}/g,(_,index)=>[result.employeeName,result.eventLabel,result.timeLabel][index]):result.error||deviceError;this.toast(this.notice,result.ok?'success':'error');return;}
             const result = await kiosk({ pin, branchId: site.id, latitude: coords?.latitude ?? null, longitude: coords?.longitude ?? null });
             if (generation !== this.generation) return;
             if (result.error) { this.toast(result.error, 'error'); return; }

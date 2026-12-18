@@ -5,7 +5,7 @@
     <enableReports>true</enableReports>
     <label>Curso</label>
     <nameField>
-        <label>Curso</label>
+        <label>Título de la capacitación</label>
         <type>Text</type>
     </nameField>
     <pluralLabel>Cursos</pluralLabel>

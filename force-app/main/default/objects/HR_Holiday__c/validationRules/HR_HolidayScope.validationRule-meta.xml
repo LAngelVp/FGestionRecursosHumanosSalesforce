@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>HR_HolidayScope</fullName><active>true</active><errorConditionFormula>OR(ISBLANK(HR_Date__c), NOT(REGEX(HR_Country_Code__c,"[A-Z]{2,5}")), AND(NOT(ISBLANK(HR_Branch__c)),HR_Country_Code__c &lt;&gt; BLANKVALUE(HR_Branch__r.HR_Country__c,$CustomMetadata.HR_System_Config__mdt.AnnualCountry.Config_Value__c)))</errorConditionFormula><errorMessage>Seleccione fecha y país válidos; el país debe coincidir con la sucursal.</errorMessage>
+</ValidationRule>

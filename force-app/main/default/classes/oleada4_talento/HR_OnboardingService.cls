@@ -22,13 +22,7 @@ public with sharing class HR_OnboardingService {
         }
         if (pending.isEmpty()) { return; }
         Map<Id,SObject> candidates=selected('HiringCandidates',pending.keySet()), requisitions=selected('HiringOpenings',openings);
-        String tech=HR_ConfigService.getText('OnboardIT'), people=HR_ConfigService.getText('OnboardPeople');
-        List<SObject> groups=HR_DynamicSelector.executeQuery('HiringQueues',new Map<String,Object>{'names'=>new Set<String>{tech,people},'kind'=>'Queue'});
-        Map<String,Id> owners=new Map<String,Id>(); for (SObject item : groups) { Group owner=(Group)item; owners.put(owner.DeveloperName,owner.Id); }
-        if (owners.size()!=2 || !owners.containsKey(tech) || !owners.containsKey(people)) { throw invalid(); }
-        String language=UserInfo.getLanguage();
-        String itSubject=System.Label.get('',HR_ConfigService.getText('TaskIT'),language), hrSubject=System.Label.get('',HR_ConfigService.getText('TaskPeople'),language),
-            managerSubject=System.Label.get('',HR_ConfigService.getText('TaskManager'),language), active=HR_ConfigService.getText('ActiveEmployee');
+        String active=HR_ConfigService.getText('ActiveEmployee');
         List<HR_Employee__c> employees=new List<HR_Employee__c>(); Date today=Date.today();
         for (Id candidateId : pending.keySet()) {
             HR_Candidate__c candidate=(HR_Candidate__c)candidates.get(candidateId); HR_Job_Requisition__c opening=(HR_Job_Requisition__c)requisitions.get(pending.get(candidateId).HR_Job_Requisition__c);
@@ -39,12 +33,11 @@ public with sharing class HR_OnboardingService {
         }
         Savepoint checkpoint=Database.setSavepoint();
         try {
-            write(employees,true); List<Task> tasks=new List<Task>(); List<HR_Application__c> changes=new List<HR_Application__c>();
+            write(employees,true); List<SObject> tasks=new List<SObject>(); List<HR_Application__c> changes=new List<HR_Application__c>();
             for (HR_Employee__c employee : employees) {
                 HR_Application__c application=pending.get((Id)employee.HR_Source_Candidate__c);
                 HR_Job_Requisition__c opening=(HR_Job_Requisition__c)requisitions.get(application.HR_Job_Requisition__c);
-                tasks.add(new Task(WhatId=employee.Id,OwnerId=owners.get(tech),Subject=itSubject)); tasks.add(new Task(WhatId=employee.Id,OwnerId=owners.get(people),Subject=hrSubject));
-                tasks.add(new Task(WhatId=employee.Id,OwnerId=opening.HR_Hiring_Manager__c,Subject=managerSubject));
+                tasks.addAll(HR_OffboardingService.tasks(employee.Id,opening.HR_Hiring_Manager__c,false));
                 changes.add(new HR_Application__c(Id=application.Id,HR_Converted_Employee__c=employee.Id,HR_Hired_Date__c=today));
             }
             write(tasks,true); write(changes,false);

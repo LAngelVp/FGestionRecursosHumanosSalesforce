@@ -23,9 +23,9 @@
     <tabs>HR_Application__c</tabs>
     <tabs>HR_Performance</tabs>
     <tabs>HR_Training</tabs>
-    <tabs>HR_Training_Course__c</tabs>
     <tabs>standard-report</tabs>
     <tabs>standard-Dashboard</tabs>
     <tabs>HR_Settings</tabs>
+    <tabs>HR_Attendance_Matrix</tabs>
     <uiType>Lightning</uiType>
 </CustomApplication>

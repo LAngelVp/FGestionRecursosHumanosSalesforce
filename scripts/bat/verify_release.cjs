@@ -19,7 +19,7 @@ for (const [index, job] of jobs.entries()) {
     if(result.status!==0) {
         for(const safe of ['Destino o conexion no verificados.','Destino no autorizado: no se pudo acreditar una org de practicas.','ECONNRESET','ETIMEDOUT','ENOTFOUND','ECONNREFUSED','ENOBUFS','EACCES','ENOENT','INVALID_SESSION_ID','REQUEST_LIMIT_EXCEEDED','Failed to refresh auth token'])if(text.includes(safe)||result.error?.code===safe)console.error(safe);
         for(const match of text.matchAll(/\bError\s*\(([A-Za-z0-9_]{2,64})\)/g))console.error('CLI:',match[1]);
-        const diagnostics=text.split(/[\r\n]+/).filter(line=>/│\s*(?:ApexClass|CustomObject|CustomField|PermissionSet|LightningComponentBundle|ApexTrigger|CustomTab|CustomMetadata|FlexiPage|CustomApplication|Flow)\s*│|HR_\w+_Test\.\w+\s+Fail|Class\.HR_\w+.*line \d+|Seed no completado/i.test(line));
+        const diagnostics=text.split(/[\r\n]+/).filter(line=>/[│|]\s*(?:ApexClass|CustomObject|CustomField|PermissionSet|LightningComponentBundle|ApexTrigger|CustomTab|CustomMetadata|FlexiPage|CustomApplication|Flow|SharingCriteriaRule|SharingRules|Group|ValidationRule|NamedCredential|ExternalCredential)\s*[│|]|HR_\w+_Test\.\w+\s+Fail|Class\.HR_\w+.*line \d+|Seed no completado/i.test(line));
         for(const line of [...new Set(diagnostics)].slice(0,40))console.error(line.replace(/\b[\w.%+-]+@[\w.-]+\b|\b[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?\b/g,'[omitido]').trim().slice(0,460));
         process.exit(result.status||1);
     }

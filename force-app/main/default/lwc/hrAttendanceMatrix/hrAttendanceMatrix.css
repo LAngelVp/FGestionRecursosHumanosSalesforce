@@ -1,0 +1,5 @@
+.good { background:var(--slds-g-color-success-base-90,#cdefc4);color:#194e31; }
+.warn { background:#fff1a8;color:#574600; }
+.late { background:#ffdbc1;color:#752f00; }
+.bad { background:#fdd7da;color:#8e1926; }
+.info { background:#d7edff;color:#084b76; }

@@ -15,19 +15,6 @@ private with sharing class HR_OnboardingService_Test {
         return new Map<String,Object>{'keys' => keys};
     }
 
-    private static Map<Id,String> expectedTasks() {
-        String itQueue = HR_ConfigService.getText('OnboardIT');
-        String peopleQueue = HR_ConfigService.getText('OnboardPeople');
-        Map<String,String> templates = new Map<String,String>{itQueue => System.Label.HR_ONB_LBL_TASK_IT, peopleQueue => System.Label.HR_ONB_LBL_TASK_PEOPLE};
-        List<SObject> queues = HR_DynamicSelector.executeQuery('HiringQueues', new Map<String,Object>{'names' => templates.keySet(), 'kind' => 'Queue'});
-        Assert.areEqual(2, queues.size());
-        Map<Id,String> tasks = new Map<Id,String>{UserInfo.getUserId() => System.Label.HR_ONB_LBL_TASK_MANAGER};
-        for (SObject entry : queues) {
-            Group queue = (Group) entry;
-            tasks.put(queue.Id, templates.get(queue.DeveloperName));
-        }
-        return tasks;
-    }
 
     @isTest static void hiresTwoHundredThroughFlowAndReplayDoesNotWrite() {
         List<HR_Application__c> applications = HR_TestDataFactory.applications(HR_TestDataFactory.BULK_SIZE, UserInfo.getUserId());
@@ -62,18 +49,15 @@ private with sharing class HR_OnboardingService_Test {
         for (SObject row : durations) { Assert.areEqual(7, row.get(HR_Application__c.HR_Time_To_Hire__c)); }
 
         Set<Id> employeeIds = new Set<Id>(hiredByCandidate.values());
-        List<SObject> assignments = HR_DynamicSelector.executeQuery('HiringTasks', new Map<String,Object>{'ids' => employeeIds});
-        Map<Id,String> expected = expectedTasks();
+        List<SObject> assignments = HR_DynamicSelector.executeQuery('F8LifeTasks', new Map<String,Object>{'ids' => employeeIds,'phase'=>HR_OffboardingService.rule('in')});
+        Map<String,String> expected=new Map<String,String>{HR_OffboardingService.rule('it')=>System.Label.HR_ONB_LBL_TASK_IT,HR_OffboardingService.rule('hr')=>System.Label.HR_ONB_LBL_TASK_PEOPLE,HR_OffboardingService.rule('lead')=>System.Label.HR_ONB_LBL_TASK_MANAGER};
         Assert.areEqual(HR_TestDataFactory.BULK_SIZE * expected.size(), assignments.size());
-        Map<Id,Set<Id>> ownersByEmployee = new Map<Id,Set<Id>>();
+        Map<Id,Set<String>> areasByEmployee = new Map<Id,Set<String>>();
         for (SObject row : assignments) {
-            Task assignment = (Task) row;
-            Assert.areEqual(expected.get(assignment.OwnerId), assignment.Subject);
-            if (!ownersByEmployee.containsKey(assignment.WhatId)) { ownersByEmployee.put(assignment.WhatId, new Set<Id>()); }
-            Assert.isTrue(ownersByEmployee.get(assignment.WhatId).add(assignment.OwnerId));
+            HR_Lifecycle_Task__c item=(HR_Lifecycle_Task__c)row;Assert.areEqual(expected.get(item.HR_Area__c),item.Name);if(item.HR_Area__c==HR_OffboardingService.rule('lead')){Assert.areEqual(UserInfo.getUserId(),item.HR_Assigned_User__c);}
+            if(!areasByEmployee.containsKey(item.HR_Employee__c)){areasByEmployee.put(item.HR_Employee__c,new Set<String>());}Assert.isTrue(areasByEmployee.get(item.HR_Employee__c).add(item.HR_Area__c));
         }
-        Assert.areEqual(employeeIds, ownersByEmployee.keySet());
-        for (Set<Id> owners : ownersByEmployee.values()) { Assert.areEqual(expected.keySet(), owners); }
+        Assert.areEqual(employeeIds,areasByEmployee.keySet());for(Set<String> areas:areasByEmployee.values()){Assert.areEqual(expected.keySet(),areas);}
     }
 
     @isTest static void rejectsMissingManagerAndSkipsUnhiredApplications() {

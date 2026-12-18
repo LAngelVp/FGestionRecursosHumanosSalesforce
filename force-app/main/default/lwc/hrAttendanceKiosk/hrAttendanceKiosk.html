@@ -1,13 +1,14 @@
 <template>
     <section class="slds-theme_default slds-p-around_large slds-text-align_center" onkeydown={keydown} aria-label={labels.HR_ASI_HDR_KIOSK}>
         <h1 class="slds-text-heading_medium">{labels.HR_ASI_HDR_KIOSK}</h1>
-        <div class="slds-m-vertical_medium" role="group" aria-label={labels.HR_ASI_LBL_BRANCH}>
+        <template lwc:if={tablet}><template lwc:if={enteringToken}><lightning-input type="password" autocomplete="off" label={labels.tokenLabel} value={candidate} onchange={tokenInput} disabled={busy}></lightning-input><lightning-button variant="brand" label={labels.pairLabel} onclick={activate} disabled={pairDisabled}></lightning-button></template><template lwc:else><lightning-badge label={labels.paired}></lightning-badge><lightning-button-icon icon-name="utility:logout" alternative-text={labels.forgetLabel} title={labels.forgetLabel} onclick={forget} disabled={busy}></lightning-button-icon></template></template>
+        <div lwc:else class="slds-m-vertical_medium" role="group" aria-label={labels.HR_ASI_LBL_BRANCH}>
             <template for:each={branches} for:item="site">
                 <button key={site.id} type="button" class={site.style} aria-pressed={site.pressed} data-id={site.id} onclick={choose} disabled={busy}>{site.name}</button>
             </template>
         </div>
         <template lwc:if={notice}><p role="status">{notice}</p></template>
-        <div class="slds-grid slds-grid_align-center">
+        <div lwc:if={showPad} class="slds-grid slds-grid_align-center">
             <div class="slds-size_1-of-1 slds-medium-size_2-of-3 slds-large-size_1-of-3">
                 <div data-pad="pin" tabindex="0" class="slds-box slds-theme_shade slds-m-bottom_medium" role="group" aria-label={labels.HR_ASI_LBL_PIN}>
                     <span class="slds-form-element__label">{labels.HR_ASI_LBL_PIN}</span>

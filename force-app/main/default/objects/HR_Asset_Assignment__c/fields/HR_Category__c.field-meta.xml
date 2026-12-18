@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>HR_Category__c</fullName><label>Categoría</label><type>Picklist</type><valueSet><restricted>true</restricted><valueSetDefinition><sorted>false</sorted><value><fullName>Computo</fullName><default>true</default><label>Computo</label></value><value><fullName>Telefonia</fullName><default>false</default><label>Telefonia</label></value><value><fullName>Vehiculo</fullName><default>false</default><label>Vehiculo</label></value><value><fullName>Acceso</fullName><default>false</default><label>Acceso</label></value><value><fullName>Uniforme</fullName><default>false</default><label>Uniforme</label></value><value><fullName>Otro</fullName><default>false</default><label>Otro</label></value></valueSetDefinition></valueSet>
+</CustomField>

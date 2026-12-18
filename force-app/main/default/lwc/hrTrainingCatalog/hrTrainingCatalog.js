@@ -5,22 +5,35 @@ import tracking from '@salesforce/apex/HR_TalentService.myLearning';
 import workflow from '@salesforce/apex/HR_TalentService.workflow';
 import enroll from '@salesforce/apex/HR_TalentService.enroll';
 import advance from '@salesforce/apex/HR_TalentService.advance';
+import roster from '@salesforce/apex/HR_TalentService.roster';
+import grade from '@salesforce/apex/HR_TalentService.grade';
+import suite from '@salesforce/label/c.HR_CAP_HDR_SUITE';
+import publicCatalog from '@salesforce/label/c.HR_CAP_HDR_PUBLIC';
+import admin from '@salesforce/label/c.HR_CAP_HDR_ADMIN';
+import rosterTitle from '@salesforce/label/c.HR_CAP_HDR_ROSTER';
+import members from '@salesforce/label/c.HR_CAP_BTN_ROSTER';
+import gradeLabel from '@salesforce/label/c.HR_CAP_BTN_GRADE';
+import running from '@salesforce/label/c.HR_CAP_LBL_RUNNING';
+import capacity from '@salesforce/label/c.HR_CAP_LBL_CAPACITY';
 import manage from '@salesforce/customPermission/HR_Manage_Enterprise';
 import course from '@salesforce/schema/HR_Training_Course__c';
 import {labels,col,rowActions,action,openDialog,fieldNames,choice} from 'c/hrEnterpriseUi';
 
 export default class HrTrainingCatalog extends LightningElement {
-    labels=labels; canManage=Boolean(manage); text=''; busy=false; message='';
+    labels={...labels,suite,publicCatalog,admin,rosterTitle,members,gradeLabel,capacity}; canManage=Boolean(manage); text=''; busy=false; message='';courseId;@wire(roster,{courseId:'$courseId'}) attendees;
+    selectCourse(event){this.courseId=event.currentTarget.dataset.id;}
+    async score(event){const id=event.currentTarget.dataset.id;const result=await openDialog(gradeLabel,{prompt:labels.HR_CAP_LBL_SCORE,promptType:'number',errorLabel:labels.HR_CAP_ERR_PROGRESS,command:(_,value)=>grade({courseId:this.courseId,enrollmentId:id,score:value===''?null:Number(value)})});if(result?.saved)await refreshApex(this.attendees);}
+    get published(){const rules=this.config.data||{};return this.rows.filter(row=>[rules.CoursePublished,rules.CourseRunning].includes(row.HR_Status__c));}
     @wire(catalog,{text:'$text'}) courses;
     @wire(tracking) mine;
     @wire(workflow) config;
     columns=[col(labels.HR_CAP_LBL_COURSE,'courseName'),col(labels.HR_VAC_LBL_STATUS,'HR_Status__c'),col(labels.HR_CAP_LBL_SCORE,'HR_Score__c','number'),col(labels.HR_VAC_LBL_END,'HR_Completion_Date__c','date-local'),rowActions((row,done)=>{
         const options=[];if(row.HR_Status__c===this.config.data?.TrainingEnrolled)options.push(action(labels.HR_CAP_BTN_START,'start'));if(row.HR_Status__c===this.config.data?.EnrollmentRunning)options.push(action(labels.HR_CAP_BTN_FINISH,'finish'));done(options);})];
     get rows(){const ids=new Set((this.mine.data||[]).map(r=>r.HR_Training_Course__c));const states=this.config.data||{};return (this.courses.data||[]).map(row=>({...row,mode:row.HR_Modality__c?choice(row.HR_Modality__c):'',
-        seats:`${row.HR_Enrollment_Count__c??0} / ${row.HR_Max_Capacity__c??labels.HR_CAP_LBL_UNLIMITED}`,
+        publication:row.HR_Status__c===states.CourseRunning?running:row.HR_Status__c,available:row.HR_Max_Capacity__c==null?labels.HR_CAP_LBL_UNLIMITED:Math.max(0,row.HR_Max_Capacity__c-(row.HR_Enrollment_Count__c||0)),hasLimit:row.HR_Max_Capacity__c!=null,fill:row.HR_Max_Capacity__c?Math.min(100,100*(row.HR_Enrollment_Count__c||0)/row.HR_Max_Capacity__c):0,
         disabled:this.busy||!this.mine.data||ids.has(row.Id)||![states.CoursePublished,states.CourseRunning].includes(row.HR_Status__c)||(row.HR_Max_Capacity__c!=null && (row.HR_Enrollment_Count__c||0)>=row.HR_Max_Capacity__c)}));}
     get memberships(){return this.mine.data||[];}
-    get hasCourses(){return Boolean(this.rows.length);}
+    get hasCourses(){return Boolean(this.published.length);}
     search(event){this.text=event.target.value;}
     async reload(){await Promise.all([refreshApex(this.courses),refreshApex(this.mine)]);}
     async edit(event){const id=event.currentTarget.dataset.id;const result=await openDialog(id?labels.HR_GEN_BTN_EDIT:labels.HR_CAP_BTN_NEW,{objectName:course.objectApiName,recordId:id,fields:fieldNames('Name Category Description Objectives Modality Instructor Duration_Hours Start_Date End_Date Max_Capacity Status Is_Mandatory Provider')});if(result?.saved){this.message=labels.HR_GEN_MSG_SAVED;await this.reload();}}

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
+<customNotifTypeName>HR_Contract_Expiry</customNotifTypeName><desktop>true</desktop><masterLabel>Vencimiento de contrato RH</masterLabel><mobile>true</mobile>
+</CustomNotificationType>

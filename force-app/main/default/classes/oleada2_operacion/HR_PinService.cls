@@ -75,6 +75,11 @@ public with sharing class HR_PinService implements HR_ITriggerHandler {
         List<SObject> denials=HR_DynamicSelector.executeQuery('KioskDenials',new Map<String,Object>{'actor'=>UserInfo.getUserId(),'since'=>System.now().addMinutes(-HR_PayrollData.amount('PinWaitMinutes')),'empty'=>null});
         for(SObject denial:denials){if(((HR_Kiosk_Attempt__c)denial).HR_Blocked__c){kioskLocked=true;return null;}}
         if(denials.size()>=maximum){kioskLocked=true;return null;}
+        HR_Employee__c person=resolvePin(pin,maximum);if(person!=null){return person;}
+        Boolean throttle=denials.size()+1>=maximum;HR_Operations.save(new HR_Kiosk_Attempt__c(HR_Blocked__c=throttle),System.Label.HR_ASI_ERR_PIN);kioskLocked=throttle || employeeLocked;return null;
+    }
+    public static HR_Employee__c tabletIdentity(String pin,Integer maximum){if(!FeatureManagement.checkPermission('HR_Tablet_Execute')){throw HR_KioskDevices.denied();}return resolvePin(pin,maximum);}
+    private static HR_Employee__c resolvePin(String pin,Integer maximum){
         Blob secret=indexKey(false);
         if(secret!=null && String.isNotBlank(pin) && pin.length()<=HR_PayrollData.amount('PinMaxLength') && Pattern.matches('[0-9]+',pin)){
             List<SObject> hits=HR_DynamicSelector.lockRows('PinRoutes',new Map<String,Object>{'routes'=>new Set<String>{route(secret,pin)}});
@@ -83,7 +88,7 @@ public with sharing class HR_PinService implements HR_ITriggerHandler {
                 if(!staff.isEmpty()){return (HR_Employee__c)staff[0];}
             }
         }
-        Boolean throttle=denials.size()+1>=maximum;HR_Operations.save(new HR_Kiosk_Attempt__c(HR_Blocked__c=throttle),System.Label.HR_ASI_ERR_PIN);kioskLocked=throttle || employeeLocked;return null;
+        return null;
     }
     public static void protectEmployee(HR_Employee__c current,HR_Employee__c previous) {
         if (current.Id!=null && resetting.containsKey(current.Id)) {current.HR_Pin_Hash__c=resetting.get(current.Id);}

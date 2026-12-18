@@ -120,12 +120,14 @@ private with sharing class HR_TalentService_Test {
     }
 
     @isTest static void adminReviewsAndEnrollsWithinSharing() { asReviewer('HR_Admin_PS', '360'); }
+    @isTest static void administrationGradesTheSelectedCourseOnly(){Scenario scenario=prepare('HR_Admin_PS');System.runAs(scenario.actor){Id entry=HR_TalentService.enroll(scenario.course);List<Map<String,Object>> roster=HR_TalentService.roster(scenario.course);Assert.areEqual(1,roster.size());Assert.areEqual(entry,roster[0].get('id'));try{HR_TalentService.grade(scenario.hiddenCourse,entry,80);Assert.fail();}catch(AuraHandledException failure){Assert.areEqual(System.Label.HR_CAP_ERR_PROGRESS,failure.getMessage());}HR_TalentService.grade(scenario.course,entry,88);roster=HR_TalentService.roster(scenario.course);Assert.areEqual(88,roster[0].get('score'));Assert.areEqual(HR_ConfigService.getText('EnrollmentDone'),roster[0].get('status'));}}
     @isTest static void managerReviewsSharedStaffAndEnrollsForSelf() { asReviewer('HR_Gerente_PS', '180'); }
 
     @isTest static void employeeEnrollsButCannotReviewOrForgeAnEnrollment() {
         Scenario scenario = prepare('HR_Empleado_PS');
         System.runAs(scenario.actor) {
             Assert.isFalse(FeatureManagement.checkPermission('HR_Review_Performance'));
+            try{HR_TalentService.roster(scenario.course);Assert.fail();}catch(AuraHandledException failure){Assert.areEqual(System.Label.HR_ORG_ERR_POLICY,failure.getMessage());}
             cannotReview(scenario.selfId, HR_System_Config__mdt.getInstance('MinScore').Numeric_Value__c, new List<String>{'Objetivo'});
             List<Database.SaveResult> direct = Database.insert(new List<HR_Course_Enrollment__c>{
                 new HR_Course_Enrollment__c(HR_Employee__c = scenario.selfId, HR_Training_Course__c = scenario.course)}, false, AccessLevel.USER_MODE);

@@ -9,10 +9,11 @@
                 <lightning-messages></lightning-messages>
                 <div class="slds-grid slds-wrap slds-gutters_small">
                     <div for:each={formFields} for:item="field" key={field.name} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
-                        <lightning-input-field field-name={field.name} required={field.required} disabled={field.disabled} onchange={changed}></lightning-input-field>
+                        <lightning-input-field lwc:if={field.initial} field-name={field.name} value={field.value} required={field.required} disabled={field.disabled} onchange={changed}></lightning-input-field><lightning-input-field lwc:else field-name={field.name} required={field.required} disabled={field.disabled} onchange={changed}></lightning-input-field>
                     </div>
                 </div>
                 <lightning-combobox lwc:if={options} label={selectionLabel} value={selection} options={options} onchange={selectOption}></lightning-combobox>
+                <lightning-input lwc:if={attachmentMax} type="file" accept=".pdf,.png,.jpg,.jpeg" label={proofLabel} onchange={chooseFile} disabled={busy}></lightning-input>
                 <lightning-input lwc:if={secretPrompt} type="password" inputmode="numeric" autocomplete="off" label={prompt} value={answer} onchange={answerChange} required></lightning-input>
                 <lightning-textarea lwc:elseif={prompt} label={prompt} value={answer} onchange={answerChange}></lightning-textarea>
                 <p lwc:if={hasDays}>{daysLabel}: <lightning-formatted-number value={days}></lightning-formatted-number></p>

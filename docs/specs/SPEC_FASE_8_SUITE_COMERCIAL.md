@@ -1,0 +1,15 @@
+# Fase 8: suite comercial
+
+**Estado: CERRADA.** Base publicada: `3028d7899bfdcd6c216b3e2f1c21d4233d85bbfb`. Destino de pruebas: `ScrathPracticas`. El [flujo operativo](../FLUJO_OPERACION.md) y el [progreso](../PROGRESS.md) distinguen preparación de producto, activación por cliente y ejecución real.
+
+| Área | Contrato y prueba de aceptación |
+|---|---|
+| Formación | Una entrada en la app; catálogo, plazas, inscripción propia y administración diferenciados. Solo RH administra publicación y calificaciones ajenas. Conservar estados API existentes y separar etiquetas de publicación y de inscripción. |
+| Tablet | Token aleatorio de alta entropía, una sola entrega, hash único, sucursal fija, revocación y bloqueo por dispositivo. Nunca entregar el verificador, código interno ni datos de expediente a la tablet. Los cuatro estados, PIN y geocerca siguen bajo control del servidor. Sin CRUD/FLS de RH para Guest. `without sharing` no autoriza consultas `USER_MODE` como Guest: la fachada solo puede delegar mediante un canal autenticado de mínimo privilegio a un principal distinto. Fallar cerrado sin credencial. No habilitar un sitio público ni provisionar secretos automáticamente. No certificar licencia comercial ni disponibilidad para 50 tablets con un test Apex. |
+| Calendario y jornada | Descontar festivos activos únicos por país y sucursal en vacaciones; no generar falta por día festivo. Calcular horas extra sobre tiempo neto frente a duración de turno, incluso nocturno. Cierre repetible. Matriz de 7/15 días: el servidor verifica alcance, motivo, estado y ausencia de recibo ya calculado; aprobar/rechazar no liquida la nómina. |
+| Nómina y documentos | Razón social, RFC, registro patronal y domicilio según política. Deducción recurrente aplicable por vigencia; fijo o porcentaje sobre base del periodo, redondeo monetario y tope por saldo. Recibo, líneas y movimientos se confirman juntos. Solo horas extra aprobadas, factor y divisor de política explícitos. Folio opcional y justificante privado con validación en servidor. Avisos de vencimiento por umbrales configurables y una sola evidencia por contrato y fecha. |
+| Ciclo laboral | Altas y bajas generan tareas propias por lote, nunca `Task`. Los resguardos se concilian antes de la baja definitiva; proteger también actualizaciones por API y asignaciones concurrentes. No borrar ni migrar actividades históricas sin autorización. |
+
+**Gates:** BAT 01 → 02 → 03 → 05 → 05; 100 % pruebas aprobadas y >=85 % por clase HR. Repetición sin DML, evidencia exacta y `git status` limpio después del push a `origin/master`. No publicar parcialmente como suite terminada.
+
+**Resultado del 2026-12-18:** 1453/1453 componentes, BAT 02 código 0, 114/114 pruebas aprobadas, 49 clases con mínimo individual 90 %, 15 triggers al 100 % y org al 83 %. Ambos BAT 05 terminaron con código 0 y `Presentacion verificada sin escrituras.` El transporte a la propia org se entrega desactivado; la prueba con `HttpCalloutMock` no se presenta como un marcaje desde un sitio Experience publicado. No se certifican licencias, carga de flota ni cumplimiento fiscal de un país.

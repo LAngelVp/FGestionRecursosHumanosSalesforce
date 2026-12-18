@@ -51,6 +51,9 @@ public with sharing class HR_VacationService {
         return result;
     }
     @AuraEnabled public static Id requestVerified(Id employeeId,String pin,Date startDate,Date endDate,String leaveType,String comments){
+        return requestWithProof(employeeId,pin,startDate,endDate,leaveType,comments,null,null,null);
+    }
+    @AuraEnabled public static Id requestWithProof(Id employeeId,String pin,Date startDate,Date endDate,String leaveType,String comments,String folio,String fileName,String fileData){
         if (startDate == null || endDate == null || startDate < Date.today() || endDate < startDate || startDate.year() != endDate.year()
             || String.isBlank(leaveType)) { throw HR_Operations.problem(System.Label.HR_VAC_ERR_BALANCE); }
         HR_Employee__c self=HR_Operations.identity();HR_Employee__c employee=self;Boolean delegated=employeeId!=null && employeeId!=self.Id;
@@ -60,13 +63,15 @@ public with sharing class HR_VacationService {
             throw HR_Operations.problem(System.Label.HR_APR_ERR_DECISION);
         }
         Integer days = startDate.daysBetween(endDate) + 1;
-        if (leaveType == cfg('VacationKind')) { sufficient(employee.Id, endDate, days, false); }
+        if (leaveType == cfg('VacationKind')) {List<SObject> location=HR_DynamicSelector.executeQuery('ApprovalOrg',new Map<String,Object>{'ids'=>new Set<Id>{employee.Id}});if(location.isEmpty()){throw HR_Operations.problem(System.Label.HR_VAC_ERR_TEAM);}days=HR_CommercialAttendance.vacationDays(startDate,endDate,((HR_Employee__c)location[0]).HR_Branch__c);if(days<=0){throw HR_Operations.problem(System.Label.HR_VAC_ERR_BALANCE);}sufficient(employee.Id, endDate, days, false); }
         if(!HR_PinService.verify(employee.Id,pin)){return null;}
         Id approver=((User)actors[0]).ManagerId;
         HR_Leave_Request__c entry = new HR_Leave_Request__c(HR_Employee__c = employee.Id, HR_Start_Date__c = startDate,
             HR_End_Date__c = endDate, HR_Leave_Type__c = leaveType, HR_Total_Days__c = days, HR_Comments__c = comments,
             HR_Requested_By__c=UserInfo.getUserId(),HR_Verified_By_PIN__c=true,HR_PIN_Verified_At__c=System.now(),HR_Approver__c=approver,HR_Status__c=cfg(approver==null?'HrStage':'ManagerStage'));
-        HR_Operations.save(entry, System.Label.HR_VAC_ERR_BALANCE);HR_PayrollData.evidence(entry,'AuditCreate');return entry.Id;
+        if(String.isNotBlank(folio)){if(leaveType!=(String)HR_CommercialPayroll.defaults().get('medical') || folio.length()>HR_Leave_Request__c.HR_Medical_Folio__c.getDescribe().getLength()){throw HR_Operations.problem(System.Label.HR_VAC_ERR_BALANCE);}entry.HR_Medical_Folio__c=folio.trim();}
+        Blob attachment;if(fileName!=null || fileData!=null){attachment=HR_EmployeeFiles.validated(fileName,fileData,false,false);}
+        Savepoint checkpoint=Database.setSavepoint();try{HR_Operations.save(entry,System.Label.HR_VAC_ERR_BALANCE);if(attachment!=null){HR_PayrollData.write(new List<SObject>{new ContentVersion(Title=fileName,PathOnClient=fileName,VersionData=attachment,FirstPublishLocationId=entry.Id,SharingPrivacy='P')},true);}HR_PayrollData.evidence(entry,'AuditCreate');return entry.Id;}catch(Exception failure){Database.rollback(checkpoint);throw failure;}finally{Database.releaseSavepoint(checkpoint);}
     }
 
     @AuraEnabled

@@ -85,6 +85,25 @@ Resultado final del Bloque 5: **858/858 componentes, 78/78 pruebas y mínimo 94 
 - [x] BAT 03: **101/101** pruebas aprobadas. **41 clases HR ejecutables**, mínimo individual **94 %**; **12 triggers al 100 %**. Cobertura de la org completa **83 %**, distinta de la cobertura por clase del proyecto. Se probaron las dos fórmulas sobre líneas persistidas y el rechazo de correo tras un traslado de equipo.
 - [x] BAT 05: tras el bloqueo inicial `PIN_ROUTE_MISMATCH`, se autorizó conciliar exclusivamente `EMP-DEMO-01` a `EMP-DEMO-06` con `DemoPins`. Primera corrida, código 0: `Presentacion verificada; politica base creada.` Segunda corrida, con el seed normal y código 0: `Presentacion verificada sin escrituras.` No se sustituyó la clave de la org ni se dejó habilitado el restablecimiento automático de PIN.
 
+## Fase 8 | Suite comercial (CERRADA)
+
+Base publicada de Fase 7 en `master`: `3028d7899bfdcd6c216b3e2f1c21d4233d85bbfb`. La [especificación de Fase 8](specs/SPEC_FASE_8_SUITE_COMERCIAL.md) y el [flujo de operación](FLUJO_OPERACION.md) documentan el alcance y las condiciones de activación. Único destino: `ScrathPracticas`.
+
+| Gate del 2026-12-18 | Evidencia final |
+|---|---|
+| BAT 01 | Código 0, `Succeeded`, **1453/1453** componentes. |
+| BAT 02 | Código 0. No asigna automáticamente el principal técnico de tablets ni autoriza al Guest sobre objetos RH. |
+| BAT 03 | **114/114** pruebas, sin fallos; **49** clases ejecutables HR con mínimo individual **90 %**; **15** triggers al **100 %**. Org completa: **83 %**. |
+| BAT 05 (primera corrida) | Código 0: `Presentacion verificada sin escrituras.` |
+| BAT 05 (segunda corrida) | Código 0: `Presentacion verificada sin escrituras.` |
+
+- [x] Formación y Cursos unificados; catálogo publicado, inscripción y gestión administrativa de calificaciones. Alta masiva de 200 empleados con 600 tareas RH, sin escritura en `Task`.
+- [x] Dispositivo de sucursal fija, token único, revocación, bloqueo individual y cuatro marcajes. En Apex se probaron el endpoint con un principal mínimo y la fachada con un usuario sin CRUD de RH y transporte simulado. No se habilitó un sitio Guest, se aprovisionaron secretos ni se probó una flota física.
+- [x] Festivos globales/locales, solicitudes médicas con archivo privado, cierre nocturno, matriz y decisiones de horas extra; resguardos, tareas de salida y bloqueo de baja.
+- [x] Créditos a cuota y porcentaje, saldo limitado, extra aprobada e importes persistidos, branding fiscal en ambos controladores PDF y aviso de contrato sin duplicados al repetir el mismo día.
+
+Las pruebas acreditan el paquete en la Developer Edition de prácticas. No acreditan la disponibilidad de un sitio público de un cliente, condiciones de licenciamiento, homologación fiscal ni concurrencia de 50 dispositivos.
+
 ## Evidencia histórica de Fase 0
 
 **Fase 0 CERRADA.** El 2026-12-17 la consulta dirigida `SELECT OrganizationType, IsSandbox FROM Organization LIMIT 1` devolvió **Developer Edition**, `IsSandbox=false`, para `ScrathPracticas`. `sf org display` confirmó el alias exacto y `Connected`. Es la única org autorizada. La política anterior, exclusiva de scratch, explica el bloqueo histórico; no se ha cambiado el alias ni consultado otra org para esta verificación.

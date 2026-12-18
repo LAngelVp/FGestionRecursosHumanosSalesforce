@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>HR_Valid_Terms</fullName><active>true</active><errorConditionFormula>OR(ISBLANK(HR_Start_Date__c), ISBLANK(HR_Value__c), HR_Value__c &lt;= 0, HR_Remaining_Balance__c &lt; 0, AND(NOT(ISBLANK(HR_End_Date__c)),HR_End_Date__c &lt; HR_Start_Date__c), AND(ISPICKVAL(HR_Calc_Mode__c,"Porcentaje_Salario"), HR_Value__c &gt; 100))</errorConditionFormula><errorMessage>La cuota, el porcentaje, la vigencia o el saldo no son válidos.</errorMessage>
+</ValidationRule>

@@ -23,7 +23,7 @@ public with sharing class HR_PayrollCalculationBatch implements Database.Batchab
         if (staff.isEmpty()) { return; }
         Map<String,Object> bindings=new Map<String,Object>{'ids'=>staff.keySet(),'startDate'=>period.HR_Start_Date__c,'endDate'=>period.HR_End_Date__c,
             'stage'=>HR_PayrollData.text('ApprovedStage'),'kind'=>HR_PayrollData.text('VacationKind')};
-        List<SObject> marks=HR_PayrollData.window('PayrollMarks',bindings);
+        List<SObject> marks=HR_DynamicSelector.lockRows('F8PayrollMarks',bindings);if(marks.size()>=HR_Query_Config__mdt.getInstance('F8PayrollMarks').Query_Limit__c){throw HR_Exception.invalidConfig();}
         Map<Id,Set<Date>> absences=new Map<Id,Set<Date>>(),tardies=new Map<Id,Set<Date>>();for(Id person:staff.keySet()){absences.put(person,new Set<Date>());tardies.put(person,new Set<Date>());}
         for (SObject item : marks) {
             HR_Attendance_Log__c mark=(HR_Attendance_Log__c)item;
@@ -46,9 +46,10 @@ public with sharing class HR_PayrollCalculationBatch implements Database.Batchab
         }
         Map<Id,Decimal> penalties=new Map<Id,Decimal>();HR_Policy_Config__c policy=HR_PolicyService.policy('PolicyPay',period.HR_Country_Code__c);
         for(Id person:staff.keySet()){tardies.get(person).removeAll(absences.get(person));penalties.put(person,HR_PracticeCalculator.penalty(policy,staff.get(person).HR_Current_Salary__c/divisor,absences.get(person).size(),tardies.get(person).size()));}
-        Map<String,Object> run=new Map<String,Object>{'period'=>period,'bases'=>bases,'penalties'=>penalties}; HR_RuntimeDispatcher.dispatch('PAYROLL.CALCULATE',run);
+        HR_CommercialPayroll commercial=new HR_CommercialPayroll();commercial.calculate(period,staff,bases,marks,divisor);Map<String,Object> run=new Map<String,Object>{'period'=>period,'bases'=>bases,'penalties'=>penalties,'overtime'=>commercial.overtime}; HR_RuntimeDispatcher.dispatch('PAYROLL.CALCULATE',run);
         Map<Id,List<HR_Payroll_Line__c>> lines=(Map<Id,List<HR_Payroll_Line__c>>)run.get('lines');
         if (lines==null || lines.keySet()!=staff.keySet()) { throw HR_Exception.invalidConfig(); }
+        commercial.append(lines);
         List<HR_Payroll_Receipt__c> receipts=new List<HR_Payroll_Receipt__c>(); String status=HR_PayrollData.text('PayPending');
         String perception=HR_PayrollData.text('PayPerception'), deduction=HR_PayrollData.text('PayDeduction');
         for (Id employee : staff.keySet()) {
@@ -65,7 +66,7 @@ public with sharing class HR_PayrollCalculationBatch implements Database.Batchab
         for (HR_Payroll_Receipt__c receipt : receipts) {
             for (HR_Payroll_Line__c line : lines.get(receipt.HR_Employee__c)) { line.HR_Payroll_Receipt__c=receipt.Id; detail.add(line); }
         }
-        HR_PayrollData.write(detail,true);
+        HR_PayrollData.write(detail,true);commercial.persist();
     }
     public void finish(Database.BatchableContext context) {
         List<SObject> jobs=HR_DynamicSelector.executeQuery('PayrollJob',new Map<String,Object>{'jobId'=>context.getJobId()});
