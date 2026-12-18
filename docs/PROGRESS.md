@@ -2,7 +2,7 @@
 
 Destino exclusivo: `ScrathPracticas`. Un archivo presente no equivale a un componente desplegado. Una fase se cierra con auditoría de fuentes, despliegue y pruebas de org satisfactorios; no se inicia código de la siguiente antes del cierre.
 
-**Estado final (2026-12-17): Fases 0 a 4 CERRADAS.** Paquete acumulado `Succeeded` (550/550), cuatro permisos de negocio activos y `RunLocalTests` en verde (70/70). Cobertura de clases HR: **98,66 % ponderado**; org completa: **74 %**.
+**Estado final (2026-12-18): Fases 0 a 5 CERRADAS.** Paquete acumulado `Succeeded` (858/858), BAT de cuatro permisos de negocio con código 0 y `RunLocalTests` en verde (78/78). Las 31 clases HR ejecutables tienen entre **94 % y 100 %**; org completa: **78 %**. El resultado ponderado de Fase 4 se conserva como evidencia histórica, no como medición de Fase 5.
 
 ## Base documental
 
@@ -51,6 +51,20 @@ El archivo solicitado `docs/copilot-instructions.md` no estaba presente. La refe
 - [x] Tests de 200 conversiones, 600 tareas, idempotencia, rollback, cuatro personas y cinco indicadores.
 - [x] BAT de despliegue final 550/550, BAT de permisos con código 0 y BAT de pruebas 70/70. Cobertura de los dos servicios y dos triggers nuevos: 100 %.
 
+## Fase 5 | UX empresarial (CERRADA)
+
+- [x] Bloque 1: [spec previa](specs/SPEC_FASE_5_UX_EMPRESARIAL.md) y [flujo de operación](FLUJO_OPERACION.md).
+- [x] Bloque 2: 50 campos corporativos, cuatro auxiliares y FLS por persona. BAT 01 `Succeeded`; regresión 70/70.
+- [x] Bloque 3: 21 layouts, 27 listas relacionadas, 21 compactos primarios, 42 asignaciones y 12 reglas. BAT 01: 709/709; regresión 70/70. Pruebas específicas de reglas en el bloque 5.
+- [x] Bloque 4: directorio multifiltro, organigrama enriquecido y CRUD organizativo; contratos, firma auditada y Files.
+- [x] Bloque 4: ESS/MSS, asistencia, vacaciones, comentarios independientes y PDF privado por destinatario.
+- [x] Bloque 4: consola con periodo, KPI, monitorización de Batch, conceptos, PDF, cierre y exportación XLSX.
+- [x] Bloque 4: evaluación editable hasta completar, cursos, cupo, seguimiento propio y navegación final.
+- [x] Bloque 5: seed y BAT optativo. Compilación sin invocar el seed; controles de existencia y rollback en fuente.
+- [x] Bloque 5: reglas, permisos, transiciones y filtros; BAT 01/02/03, cobertura, inventario y cierre.
+
+Resultado final del Bloque 5: **858/858 componentes, 78/78 pruebas y mínimo 94 %** en clases HR. Se mantuvo la segregación de gerencia, empleado y nómina. La aceptación no incluye inspección visual autenticada ni ejecución del seed.
+
 ## Evidencia histórica de Fase 0
 
 **Fase 0 CERRADA.** El 2026-12-17 la consulta dirigida `SELECT OrganizationType, IsSandbox FROM Organization LIMIT 1` devolvió **Developer Edition**, `IsSandbox=false`, para `ScrathPracticas`. `sf org display` confirmó el alias exacto y `Connected`. Es la única org autorizada. La política anterior, exclusiva de scratch, explica el bloqueo histórico; no se ha cambiado el alias ni consultado otra org para esta verificación.
@@ -62,7 +76,7 @@ El archivo solicitado `docs/copilot-instructions.md` no estaba presente. La refe
 | BAT de seguridad | La regla inicial bloqueó correctamente el destino no scratch. La regla autorizada posterior acepta el alias conectado y Developer Edition, rechaza un argumento de alias distinto antes de invocar `sf` y pasó cinco escenarios sintéticos de tipo de org. |
 | Resultado remoto | Despliegue: código 0, componentes creados. `RunLocalTests`: `Passed`, 33 pruebas, 0 fallos. Cobertura de Fase 0: 146/152 líneas (96,05 %); todas las clases medibles >=90 %. El 53 % informado para la org completa no acredita un 85 % global. |
 
-## Inventario final
+## Inventario histórico de Fase 4
 
 | Área | Entrega acumulada |
 |---|---|
@@ -72,4 +86,13 @@ El archivo solicitado `docs/copilot-instructions.md` no estaba presente. La refe
 
 **Cierre:** se contrastaron los cinco informes y el dashboard recuperados del destino con el catálogo SDD, sin consultar filas de RH. Las 29 clases de negocio y Core cubren 661/670 líneas (98,66 %); todas superan el 85 %. Los seis triggers cubren 6/6 por separado. El 74 % de la org no se presenta como cobertura del proyecto. Véanse la [evidencia de Fase 4](specs/SPEC_FASE_4_TALENTO_ANALYTICS.md) y el [inventario técnico](ARQUITECTURA.md).
 
-**Siguiente archivo pendiente:** ninguno en las Fases 0–4. La selección Kanban personal y la visualización autenticada del tablero no forman parte de la evidencia automatizada. No se asignó `HR_Webhook_PS` ni se activaron conectores externos.
+## Inventario final de Fase 5
+
+| Área | Entrega acumulada verificada |
+|---|---|
+| Modelo | 21 objetos de negocio y seis tipos CMDT; 249 campos: 208 en negocio, 40 en CMDT y uno en `ContentVersion`. 188 registros CMDT y 196 Custom Labels. |
+| Formularios y UI | 21 page layouts, 21 compactos primarios, 42 asignaciones de layout, 27 listas relacionadas en layouts y 12 reglas. Diez bundles LWC: ocho vistas y dos utilitarios. Una app, 16 pestañas custom más Informes/Paneles estándar, una FlexiPage, una página VF y un recurso SheetJS. |
+| Apex y seguridad | 70 clases Apex: 31 ejecutables, cuatro interfaces, 34 suites y una fábrica. Ocho triggers, cuatro Flows, cinco permission sets, cinco custom permissions, dos colas y un grupo. Dos Named Credentials desactivadas y una External Credential. |
+| Analítica | Una vista de lista ATS, cuatro tipos de informe, cinco informes y un dashboard dinámico, con sus carpetas restringidas. |
+
+**Siguiente archivo pendiente:** ninguno en las Fases 0–5. El [seed opcional](../scripts/bat/05_seed_demo_data.bat) queda exclusivamente a decisión del operador. No se ejecutó, no se asignó `HR_Webhook_PS` y no se activaron conectores externos. La [spec cerrada](specs/SPEC_FASE_5_UX_EMPRESARIAL.md) conserva pruebas, alcance de verificación y límites operativos.

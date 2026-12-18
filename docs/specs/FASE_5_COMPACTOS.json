@@ -1,0 +1,23 @@
+{
+  "Department":"Name Code Department_Type Location Manager",
+  "Position":"Name Department Level Work_Modality Is_Active",
+  "Employee":"Name Department Position Status Manager",
+  "Contract":"Name Employee Contract_Type Status Start_Date",
+  "Training_Course":"Name Status Modality Instructor Start_Date",
+  "Payroll_Period":"Name Status Start_Date End_Date Payment_Date",
+  "Payroll_Receipt":"Name Employee Payroll_Period Stamp_Status Net_Pay",
+  "Job_Requisition":"Name Department Position Status Priority",
+  "Candidate":"Name Full_Name Current_Title Location",
+  "Application":"Name Candidate Job_Requisition Stage",
+  "Performance_Review":"Name Employee Cycle_Name Review_Type Status",
+  "Course_Enrollment":"Name Employee Training_Course Status",
+  "Shift":"Name Start_Time End_Time Tolerance_Minutes",
+  "Attendance_Log":"Name Employee Date Status",
+  "Vacation_Balance":"Name Employee Period_Year Available_Days",
+  "Leave_Request":"Name Employee Leave_Type Status Start_Date",
+  "Salary_History":"Name Employee Effective_Date Reason",
+  "Emergency_Contact":"Name Employee Contact_Name Relationship",
+  "Audit_Log":"Name Object_Name Action Timestamp",
+  "Integration_Log":"Name Provider_Key Direction Success",
+  "Payroll_Line":"Name Payroll_Receipt Concept_Name Line_Type"
+}

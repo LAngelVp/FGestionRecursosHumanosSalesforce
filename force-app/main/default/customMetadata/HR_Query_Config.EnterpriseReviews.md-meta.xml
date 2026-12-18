@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>EnterpriseReviews</label>
+    <protected>false</protected>
+    <values>
+        <field>Object_API_Name__c</field>
+        <value xsi:type="xsd:string">HR_Performance_Review__c</value>
+    </values>
+    <values>
+        <field>Fields_CSV__c</field>
+        <value xsi:type="xsd:string">Id,Name,HR_Employee__c,HR_Reviewer__c,HR_Cycle_Name__c,HR_Review_Type__c,HR_Overall_Score__c,HR_Status__c,HR_Period_Start__c,HR_Period_End__c</value>
+    </values>
+    <values>
+        <field>Optional_Filters__c</field>
+        <value xsi:type="xsd:string">HR_Cycle_Name__c LIKE :needle;HR_Status__c = :stage</value>
+    </values>
+    <values>
+        <field>Order_By__c</field>
+        <value xsi:type="xsd:string">CreatedDate DESC</value>
+    </values>
+    <values>
+        <field>Query_Limit__c</field>
+        <value xsi:type="xsd:double">200</value>
+    </values>
+    <values>
+        <field>Is_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+</CustomMetadata>

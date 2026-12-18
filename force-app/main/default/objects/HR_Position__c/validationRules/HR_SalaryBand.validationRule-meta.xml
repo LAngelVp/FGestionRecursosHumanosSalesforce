@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_SalaryBand</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(NOT(ISBLANK(HR_Min_Salary__c)),NOT(ISBLANK(HR_Max_Salary__c)),HR_Max_Salary__c &lt; HR_Min_Salary__c)</errorConditionFormula>
+    <errorDisplayField>HR_Max_Salary__c</errorDisplayField>
+    <errorMessage>El salario máximo no puede ser menor que el mínimo.</errorMessage>
+</ValidationRule>

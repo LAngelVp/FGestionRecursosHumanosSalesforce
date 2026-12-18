@@ -1,0 +1,69 @@
+Key,Value
+HR_GEN_BTN_NEW,Nuevo
+HR_GEN_BTN_EDIT,Editar
+HR_GEN_BTN_DETAIL,Ver detalle
+HR_GEN_BTN_CANCEL,Cancelar
+HR_GEN_BTN_SAVE,Guardar
+HR_GEN_BTN_CLOSE,Cerrar
+HR_GEN_LBL_ALL,Todos
+HR_GEN_LBL_SEARCH,Buscar
+HR_GEN_MSG_SAVED,Cambios guardados.
+HR_GEN_ERR_SAVE,No se pudo completar la operación. Revise los campos y sus permisos.
+HR_EMP_BTN_NEW,Nuevo empleado
+HR_EMP_BTN_RECORD,Ver expediente
+HR_EMP_BTN_STATUS,Cambiar estatus o registrar baja
+HR_EMP_LBL_CODE,Código
+HR_EMP_LBL_FULL_NAME,Nombre completo
+HR_EMP_LBL_POSITION,Puesto
+HR_EMP_LBL_MANAGER,Jefe directo
+HR_EMP_LBL_MODE,Modalidad
+HR_EMP_LBL_HIRE,Fecha de ingreso
+HR_EMP_LBL_EMAIL,Correo laboral
+HR_ORG_LBL_REPORTS,Reportes directos visibles
+HR_ORG_BTN_EXPAND,Expandir todo
+HR_ORG_BTN_COLLAPSE,Colapsar todo
+HR_ORG_BTN_DEPARTMENT,Nuevo departamento
+HR_ORG_BTN_POSITION,Nuevo puesto
+HR_EMP_HDR_CONTRACT,Vigencia del contrato
+HR_EMP_BTN_ACTIVATE,Activar
+HR_EMP_BTN_SIGN,Registrar firma
+HR_EMP_BTN_EXPIRE,Marcar vencido
+HR_EMP_BTN_TERMINATE,Terminar contrato
+HR_EMP_ERR_TRANSITION,La transición o la fecha de firma no es válida para este contrato.
+HR_EMP_HDR_MY_PDF,Mis recibos de nómina
+HR_GEN_BTN_PDF,Descargar PDF
+HR_ASI_HDR_HISTORY,Historial reciente
+HR_ASI_LBL_SHIFT,Turno asignado
+HR_ASI_LBL_IN,Entrada
+HR_ASI_LBL_OUT,Salida
+HR_ASI_LBL_HOURS,Horas trabajadas
+HR_VAC_LBL_ENTITLED,Días de derecho
+HR_VAC_LBL_TAKEN,Días tomados
+HR_VAC_LBL_DAYS,Días solicitados
+HR_VAC_BTN_NEW,Nueva solicitud
+HR_APR_LBL_COMMENT,Comentario de la decisión
+HR_NOM_BTN_NEW,Nuevo periodo de nómina
+HR_NOM_BTN_CLOSE,Cerrar periodo
+HR_NOM_BTN_LINES,Ver conceptos
+HR_NOM_LBL_RECEIPTS,Recibos generados
+HR_NOM_HDR_LINES,Conceptos del recibo
+HR_DES_BTN_NEW,Nueva evaluación
+HR_DES_BTN_COMPLETE,Marcar completada
+HR_DES_LBL_CYCLE,Ciclo
+HR_DES_LBL_SCORE,Calificación global
+HR_CAP_BTN_NEW,Nuevo curso
+HR_CAP_HDR_MINE,Mis inscripciones y seguimiento
+HR_CAP_LBL_SEATS,Inscritos / capacidad
+HR_CAP_LBL_UNLIMITED,Sin límite
+HR_CAP_LBL_REQUIRED,Obligatorio
+HR_CAP_BTN_START,Iniciar curso
+HR_CAP_BTN_FINISH,Completar curso
+HR_CAP_LBL_SCORE,Calificación
+HR_CAP_LBL_INSTRUCTOR,Instructor
+HR_CAP_ERR_FULL,El curso no admite inscripciones o ya no tiene cupo.
+HR_CAP_ERR_PROGRESS,El avance no es válido para esta inscripción.
+HR_GEN_LBL_DRAFT,Borrador
+HR_GEN_LBL_ACTIVE,Activo
+HR_GEN_LBL_SIGNED,Firmado
+HR_GEN_LBL_EXPIRED,Vencido
+HR_GEN_LBL_TERMINATED,Terminado

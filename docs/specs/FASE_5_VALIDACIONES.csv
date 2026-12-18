@@ -1,0 +1,13 @@
+Object,Name,Field,Label,Message,Formula
+Position,SalaryBand,Max_Salary,HR_ORG_ERR_BAND,El salario máximo no puede ser menor que el mínimo.,"AND(NOT(ISBLANK(HR_Min_Salary__c)),NOT(ISBLANK(HR_Max_Salary__c)),HR_Max_Salary__c < HR_Min_Salary__c)"
+Employee,TerminationRequired,Termination_Date,HR_EMP_ERR_END_REQUIRED,Indique la fecha de baja del empleado.,"AND(TEXT(HR_Status__c) = $CustomMetadata.HR_System_Config__mdt.EmployeeOff.Config_Value__c,ISBLANK(HR_Termination_Date__c))"
+Employee,TerminationOrder,Termination_Date,HR_EMP_ERR_END_ORDER,La baja no puede ser anterior a la fecha de alta.,"AND(NOT(ISBLANK(HR_Hire_Date__c)),NOT(ISBLANK(HR_Termination_Date__c)),HR_Termination_Date__c < HR_Hire_Date__c)"
+Contract,ContractDates,End_Date,HR_EMP_ERR_CONTRACT_DATES,El fin del contrato no puede ser anterior al inicio.,"AND(NOT(ISBLANK(HR_End_Date__c)),NOT(ISBLANK(HR_Start_Date__c)),HR_End_Date__c < HR_Start_Date__c)"
+Leave_Request,LeaveDates,End_Date,HR_VAC_ERR_DATES,El fin de la ausencia no puede ser anterior al inicio.,"AND(NOT(ISBLANK(HR_End_Date__c)),NOT(ISBLANK(HR_Start_Date__c)),HR_End_Date__c < HR_Start_Date__c)"
+Payroll_Period,PeriodDates,End_Date,HR_NOM_ERR_DATES,El fin del periodo no puede ser anterior al inicio.,"AND(NOT(ISBLANK(HR_End_Date__c)),NOT(ISBLANK(HR_Start_Date__c)),HR_End_Date__c < HR_Start_Date__c)"
+Payroll_Period,PaymentDate,Payment_Date,HR_NOM_ERR_PAYMENT_DATE,El pago no puede preceder al fin del periodo.,"AND(NOT(ISBLANK(HR_End_Date__c)),NOT(ISBLANK(HR_Payment_Date__c)),HR_Payment_Date__c < HR_End_Date__c)"
+Training_Course,CourseDates,End_Date,HR_CAP_ERR_DATES,El fin del curso no puede ser anterior al inicio.,"AND(NOT(ISBLANK(HR_End_Date__c)),NOT(ISBLANK(HR_Start_Date__c)),HR_End_Date__c < HR_Start_Date__c)"
+Training_Course,PositiveCapacity,Max_Capacity,HR_CAP_ERR_CAPACITY,El cupo debe ser positivo y no inferior a las inscripciones existentes.,"AND(NOT(ISBLANK(HR_Max_Capacity__c)),OR(HR_Max_Capacity__c <= 0,HR_Max_Capacity__c < BLANKVALUE(HR_Enrollment_Count__c,0)))"
+Job_Requisition,OfferBand,Salary_Max,HR_ATS_ERR_BAND,El salario máximo de la oferta no puede ser menor que el mínimo.,"AND(NOT(ISBLANK(HR_Salary_Min__c)),NOT(ISBLANK(HR_Salary_Max__c)),HR_Salary_Max__c < HR_Salary_Min__c)"
+Job_Requisition,PositiveOpenings,Openings,HR_ATS_ERR_OPENINGS,La vacante debe tener al menos una plaza.,"OR(ISBLANK(HR_Openings__c),HR_Openings__c <= 0)"
+Performance_Review,ReviewDates,Period_End,HR_DES_ERR_DATES,El fin de la evaluación no puede preceder a su inicio.,"AND(NOT(ISBLANK(HR_Period_Start__c)),NOT(ISBLANK(HR_Period_End__c)),HR_Period_End__c < HR_Period_Start__c)"

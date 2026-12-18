@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Marital_Status__c</fullName>
+    <label>Estado civil</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Soltero</fullName>
+                <default>false</default>
+                <label>Soltero</label>
+            </value>
+            <value>
+                <fullName>Casado</fullName>
+                <default>false</default>
+                <label>Casado</label>
+            </value>
+            <value>
+                <fullName>Union_Libre</fullName>
+                <default>false</default>
+                <label>Unión libre</label>
+            </value>
+            <value>
+                <fullName>Divorciado</fullName>
+                <default>false</default>
+                <label>Divorciado</label>
+            </value>
+            <value>
+                <fullName>Viudo</fullName>
+                <default>false</default>
+                <label>Viudo</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

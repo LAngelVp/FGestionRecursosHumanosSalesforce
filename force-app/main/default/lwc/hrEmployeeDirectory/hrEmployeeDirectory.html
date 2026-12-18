@@ -1,15 +1,18 @@
 <template>
-    <lightning-card title={labels.title} icon-name="standard:employee">
+    <lightning-card title={labels.HR_EMP_HDR_DIRECTORY} icon-name="standard:employee">
+        <lightning-button lwc:if={canManage} slot="actions" label={labels.HR_EMP_BTN_NEW} icon-name="utility:add" onclick={create}></lightning-button>
         <form class="slds-grid slds-wrap slds-gutters_small slds-p-horizontal_medium slds-grid_vertical-align-end" onsubmit={submitSearch}>
-            <div class="slds-col slds-size_1-of-1 slds-medium-size_5-of-12"><lightning-input type="search" label={labels.last} value={draft} onchange={changeSurname}></lightning-input></div>
-            <div class="slds-col slds-size_1-of-1 slds-medium-size_5-of-12"><lightning-record-picker label={labels.unit} object-api-name={departmentObject} onchange={changeDepartment}></lightning-record-picker></div>
-            <div class="slds-col slds-p-top_small"><lightning-button variant="brand" label={labels.submit} type="submit"></lightning-button></div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3"><lightning-input type="search" label={labels.HR_GEN_LBL_SEARCH} value={draft} onchange={changeSurname}></lightning-input></div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3"><lightning-record-picker lwc:if={useUnitPicker} label={labels.HR_EMP_LBL_DEPARTMENT} object-api-name={departmentObject} onchange={changeDepartment}></lightning-record-picker><lightning-combobox lwc:else label={labels.HR_EMP_LBL_DEPARTMENT} value={departmentId} options={units} onchange={changeDepartment}></lightning-combobox></div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3"><lightning-record-picker lwc:if={useJobPicker} label={labels.HR_EMP_LBL_POSITION} object-api-name={positionObject} value={positionId} onchange={changePosition}></lightning-record-picker><lightning-combobox lwc:else label={labels.HR_EMP_LBL_POSITION} value={positionId} options={jobs} onchange={changePosition}></lightning-combobox></div>
+            <div class="slds-col"><lightning-combobox label={labels.HR_VAC_LBL_STATUS} value={status} options={options} onchange={changeStatus}></lightning-combobox></div>
+            <div class="slds-col slds-p-top_small"><lightning-button variant="brand" label={labels.HR_EMP_BTN_SEARCH} type="submit"></lightning-button></div>
         </form>
         <div class="slds-p-around_medium slds-is-relative" aria-live="polite">
-            <template lwc:if={result.error}><p class="slds-text-color_error" role="alert">{labels.error}</p></template>
-            <template lwc:elseif={hasRows}><lightning-datatable key-field="Id" data={result.data} columns={columns} onrowaction={openRecord} hide-checkbox-column></lightning-datatable></template>
-            <template lwc:elseif={result.data}><p>{labels.empty}</p></template>
-            <template lwc:else><lightning-spinner alternative-text={labels.loading} size="small"></lightning-spinner></template>
+            <p>{message}</p><template lwc:if={result.error}><p class="slds-text-color_error" role="alert">{labels.HR_EMP_ERR_DIRECTORY}</p></template>
+            <template lwc:elseif={hasRows}><lightning-datatable key-field="Id" data={rows} columns={columns} onrowaction={openRecord} hide-checkbox-column></lightning-datatable></template>
+            <template lwc:elseif={result.data}><p>{labels.HR_EMP_MSG_EMPTY}</p></template>
+            <template lwc:else><lightning-spinner alternative-text={labels.HR_EMP_MSG_LOADING} size="small"></lightning-spinner></template>
         </div>
     </lightning-card>
 </template>

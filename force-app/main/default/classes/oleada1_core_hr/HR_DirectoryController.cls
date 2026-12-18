@@ -12,6 +12,55 @@ public with sharing class HR_DirectoryController {
         return read('OrgChart', null);
     }
 
+    @AuraEnabled(cacheable=true)
+    public static List<Map<String,Object>> directory(String text, Id departmentId, Id positionId, String status, Boolean hierarchy) {
+        String needle = String.isBlank(text) ? null : '%' + text.trim().replace('\\','\\\\').replace('%','\\%').replace('_','\\_') + '%';
+        List<SObject> employees = read('EnterpriseDirectory',new Map<String,Object>{'needle'=>needle,'dept'=>departmentId,'position'=>positionId,'stage'=>String.isBlank(status)?null:status});
+        Set<Id> departments=new Set<Id>(), positions=new Set<Id>(), managers=new Set<Id>(), employeesIds=new Set<Id>();
+        for (SObject entry : employees) {
+            HR_Employee__c employee=(HR_Employee__c)entry;
+            departments.add(employee.HR_Department__c); positions.add(employee.HR_Position__c); managers.add(employee.HR_Manager__c); employeesIds.add(employee.Id);
+        }
+        Map<Id,String> units=names('EnterpriseDepartments',departments), jobs=names('EnterprisePositions',positions), leaders=names('EnterpriseManagers',managers);
+        Map<Id,Integer> counts=new Map<Id,Integer>();
+        if (hierarchy==true && !employeesIds.isEmpty()) {
+            List<SObject> reports=HR_PayrollData.window('EnterpriseReports',new Map<String,Object>{'ids'=>employeesIds});
+            for (SObject entry : reports) { Id parent=((HR_Employee__c)entry).HR_Manager__c; counts.put(parent,(counts.containsKey(parent)?counts.get(parent):0)+1); }
+        }
+        List<Map<String,Object>> result=new List<Map<String,Object>>();
+        for (SObject entry : employees) {
+            HR_Employee__c employee=(HR_Employee__c)entry;
+            result.add(new Map<String,Object>{'Id'=>employee.Id,'fullName'=>displayName(employee),'code'=>employee.HR_Employee_Code__c,
+                'department'=>units.get(employee.HR_Department__c),'position'=>jobs.get(employee.HR_Position__c),'manager'=>leaders.get(employee.HR_Manager__c),
+                'managerId'=>employee.HR_Manager__c,'email'=>employee.HR_Email__c,'modality'=>employee.HR_Work_Modality__c,'hired'=>employee.HR_Hire_Date__c,
+                'status'=>employee.HR_Status__c,'reports'=>counts.containsKey(employee.Id)?counts.get(employee.Id):0});
+        }
+        return result;
+    }
+
+    private static String displayName(HR_Employee__c employee) {
+        List<String> parts=new List<String>();
+        if (String.isNotBlank(employee.HR_First_Name__c)) { parts.add(employee.HR_First_Name__c); }
+        if (String.isNotBlank(employee.HR_Last_Name__c)) { parts.add(employee.HR_Last_Name__c); }
+        return parts.isEmpty()?employee.Name:String.join(parts,' ');
+    }
+
+    @AuraEnabled(cacheable=true) public static Map<String,Object> filters() {
+        List<SObject> units=read('EnterpriseUnitOptions',null),jobs=read('EnterpriseJobOptions',null);
+        return new Map<String,Object>{'units'=>units,'jobs'=>jobs,
+            'moreUnits'=>units.size()>=HR_Query_Config__mdt.getInstance('EnterpriseUnitOptions').Query_Limit__c,
+            'moreJobs'=>jobs.size()>=HR_Query_Config__mdt.getInstance('EnterpriseJobOptions').Query_Limit__c};
+    }
+
+    private static Map<Id,String> names(String plan,Set<Id> ids) {
+        ids.remove(null); Map<Id,String> result=new Map<Id,String>();
+        if (!ids.isEmpty()) {
+            List<SObject> found=read(plan,new Map<String,Object>{'ids'=>ids});
+            for (SObject entry : found) { result.put(entry.Id,entry instanceof HR_Employee__c?displayName((HR_Employee__c)entry):(String)entry.get('Name')); }
+        }
+        return result;
+    }
+
     private static List<SObject> read(String plan, Map<String,Object> bindings) {
         try {
             return HR_DynamicSelector.executeQuery(plan, bindings);

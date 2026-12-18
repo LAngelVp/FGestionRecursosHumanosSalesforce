@@ -1,10 +1,16 @@
-<template><lightning-card title={labels.title} icon-name="standard:knowledge">
-    <div class="slds-p-around_medium slds-is-relative">
-        <p lwc:if={memberships.error} class="slds-text-color_error" role="alert">{labels.error}</p>
-        <template lwc:if={catalog.error}><p role="alert">{labels.error}</p></template>
-        <template lwc:elseif={hasRows}><lightning-datatable key-field="Id" data={rows} columns={columns} onrowaction={register} hide-checkbox-column></lightning-datatable></template>
-        <template lwc:elseif={catalog.data}><p>{labels.empty}</p></template>
-        <template lwc:else><lightning-spinner alternative-text={labels.loading} size="small"></lightning-spinner></template>
-        <p aria-live="polite">{message}</p>
-    </div>
+<template><lightning-card title={labels.HR_CAP_HDR_CATALOG} icon-name="standard:knowledge">
+    <lightning-button lwc:if={canManage} slot="actions" label={labels.HR_CAP_BTN_NEW} icon-name="utility:add" onclick={edit}></lightning-button>
+    <div class="slds-p-horizontal_medium"><lightning-tabset><lightning-tab label={labels.HR_CAP_HDR_CATALOG}>
+        <lightning-input type="search" label={labels.HR_GEN_LBL_SEARCH} value={text} onchange={search}></lightning-input>
+        <p lwc:if={courses.error} role="alert">{labels.HR_CAP_ERR_ENROLL}</p>
+        <div lwc:elseif={hasCourses} class="slds-grid slds-wrap slds-gutters_small">
+            <article for:each={rows} for:item="row" key={row.Id} class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-p-vertical_small"><div class="slds-box">
+                <h3 class="slds-text-heading_small">{row.Name}</h3><p>{row.HR_Category__c} · {row.mode}</p>
+                <lightning-badge lwc:if={row.HR_Is_Mandatory__c} label={labels.HR_CAP_LBL_REQUIRED}></lightning-badge><lightning-badge label={row.HR_Status__c}></lightning-badge>
+                <p>{labels.HR_CAP_LBL_INSTRUCTOR}: {row.HR_Instructor__c}</p><p>{labels.HR_CAP_LBL_HOURS}: {row.HR_Duration_Hours__c}</p>
+                <p>{labels.HR_VAC_LBL_START}: <lightning-formatted-date-time value={row.HR_Start_Date__c} time-zone="UTC"></lightning-formatted-date-time> · {labels.HR_VAC_LBL_END}: <lightning-formatted-date-time value={row.HR_End_Date__c} time-zone="UTC"></lightning-formatted-date-time></p>
+                <p>{labels.HR_CAP_LBL_SEATS}: {row.seats}</p><lightning-button-group class="slds-m-top_small"><lightning-button label={labels.HR_CAP_BTN_ENROLL} data-id={row.Id} disabled={row.disabled} onclick={join}></lightning-button><lightning-button lwc:if={canManage} label={labels.HR_GEN_BTN_EDIT} data-id={row.Id} onclick={edit}></lightning-button></lightning-button-group>
+            </div></article></div><p lwc:elseif={courses.data}>{labels.HR_CAP_MSG_EMPTY}</p>
+        </lightning-tab><lightning-tab label={labels.HR_CAP_HDR_MINE}><p lwc:if={mine.error} role="alert">{labels.HR_CAP_ERR_ENROLL}</p><lightning-datatable lwc:else key-field="Id" columns={columns} data={memberships} onrowaction={progress} hide-checkbox-column></lightning-datatable></lightning-tab></lightning-tabset>
+        <p aria-live="polite">{message}</p></div>
 </lightning-card></template>

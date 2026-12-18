@@ -1,15 +1,22 @@
 <template>
     <lightning-card title={labels.title} icon-name="standard:calculated_insights">
+        <lightning-button slot="actions" label={labels.HR_NOM_BTN_NEW} icon-name="utility:add" onclick={create}></lightning-button>
         <div class="slds-p-around_medium">
-            <lightning-record-picker label={labels.periodLabel} object-api-name={objectName} disabled={busy} onchange={select}></lightning-record-picker>
+            <lightning-record-picker label={labels.periodLabel} object-api-name={objectName} value={periodId} disabled={busy} onchange={select}></lightning-record-picker>
             <lightning-button-group class="slds-m-top_small">
                 <lightning-button name="calculate" label={labels.startLabel} variant="brand" onclick={command} disabled={disabled}></lightning-button>
                 <lightning-button-icon name="refresh" icon-name="utility:refresh" title={labels.refresh} alternative-text={labels.refresh} onclick={command} disabled={disabled}></lightning-button-icon>
                 <lightning-button name="export" icon-name="utility:download" label={labels.exportLabel} onclick={command} disabled={disabled}></lightning-button>
+                <lightning-button lwc:if={canClose} name="close" label={labels.HR_NOM_BTN_CLOSE} onclick={command} disabled={busy}></lightning-button>
             </lightning-button-group>
-            <p lwc:if={state.data} class="slds-p-vertical_small" aria-live="polite">{state.data.stage} {state.data.job} <lightning-formatted-number value={state.data.done}></lightning-formatted-number> / <lightning-formatted-number value={state.data.total}></lightning-formatted-number></p>
+            <div lwc:if={state.data} class="slds-p-vertical_medium" aria-live="polite"><lightning-badge label={state.data.stage}></lightning-badge>
+                <dl class="slds-grid slds-wrap slds-gutters slds-m-vertical_small"><div class="slds-col"><dt>{labels.HR_NOM_LBL_GROSS}</dt><dd><lightning-formatted-number value={state.data.gross}></lightning-formatted-number></dd></div>
+                    <div class="slds-col"><dt>{labels.HR_NOM_LBL_DEDUCTIONS}</dt><dd><lightning-formatted-number value={state.data.deductions}></lightning-formatted-number></dd></div>
+                    <div class="slds-col"><dt>{labels.HR_NOM_LBL_NET}</dt><dd><lightning-formatted-number value={state.data.net}></lightning-formatted-number></dd></div>
+                    <div class="slds-col"><dt>{labels.HR_NOM_LBL_RECEIPTS}</dt><dd>{state.data.count}</dd></div></dl>
+                <template lwc:if={state.data.job}><p>{state.data.job}: {state.data.done} / {state.data.total}</p><lightning-progress-bar value={progress}></lightning-progress-bar></template></div>
             <p lwc:if={state.error} role="alert">{labels.error}</p><p aria-live="polite">{message}</p>
-            <lightning-datatable lwc:if={hasRows} key-field="Id" data={rows} columns={columns} hide-checkbox-column></lightning-datatable>
+            <lightning-datatable lwc:if={hasRows} key-field="Id" data={rows} columns={columns} onrowaction={detail} hide-checkbox-column></lightning-datatable>
         </div>
     </lightning-card>
 </template>

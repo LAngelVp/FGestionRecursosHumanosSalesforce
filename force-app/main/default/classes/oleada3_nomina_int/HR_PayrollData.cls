@@ -1,4 +1,5 @@
 public with sharing class HR_PayrollData {
+    public static Boolean finalized(String stage) { return stage==text('PayCalculated') || stage==text('PayClosed'); }
     public static String text(String key) { return HR_ConfigService.getText(key); }
     public static Integer amount(String key) {
         HR_System_Config__mdt item = HR_System_Config__mdt.getInstance(key);

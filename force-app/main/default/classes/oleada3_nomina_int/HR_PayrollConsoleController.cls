@@ -1,4 +1,5 @@
 public with sharing class HR_PayrollConsoleController {
+    public static Boolean closing {get; private set;}
     @AuraEnabled
     public static Id start(Id periodId) {
         HR_PayrollData.authorize(); HR_Payroll_Period__c period=HR_PayrollData.period(periodId,true);
@@ -23,7 +24,34 @@ public with sharing class HR_PayrollConsoleController {
     @AuraEnabled(cacheable=true)
     public static List<SObject> receipts(Id periodId) {
         HR_PayrollData.authorize(); HR_Payroll_Period__c period=HR_PayrollData.period(periodId,false);
-        if (period.HR_Status__c!=HR_PayrollData.text('PayCalculated')) { throw HR_Operations.problem(System.Label.HR_NOM_ERR_RUN); }
+        if (!HR_PayrollData.finalized(period.HR_Status__c)) { throw HR_Operations.problem(System.Label.HR_NOM_ERR_RUN); }
         return HR_PayrollData.window('PayrollReceipts',new Map<String,Object>{'periodId'=>periodId});
+    }
+
+    @AuraEnabled(cacheable=true) public static Map<String,Object> summary(Id periodId) {
+        Map<String,Object> data=status(periodId); List<SObject> periods=HR_DynamicSelector.executeQuery('EnterprisePayPeriod',new Map<String,Object>{'recordId'=>periodId});
+        if (periods.isEmpty()) { throw HR_Exception.invalidConfig(); }
+        HR_Payroll_Period__c period=(HR_Payroll_Period__c)periods[0]; List<SObject> items=HR_PayrollData.finalized(period.HR_Status__c)?receipts(periodId):new List<SObject>();
+        data.put('gross',period.HR_Total_Gross__c); data.put('deductions',period.HR_Total_Deductions__c); data.put('net',period.HR_Total_Net__c);
+        data.put('count',items.size()); data.put('receipts',items); data.put('downloadPath',HR_ConfigService.getText('PdfDownloadPath'));
+        data.put('monitorMs',period.HR_Status__c==HR_PayrollData.text('PayRunning')?HR_PayrollData.amount('PayMonitorMs'):null);
+        data.put('canClose',period.HR_Status__c==HR_PayrollData.text('PayCalculated'));return data;
+    }
+    @AuraEnabled(cacheable=true) public static List<SObject> concepts(Id receiptId) {
+        HR_PayrollData.authorize(); HR_Payroll_Receipt__c receipt=HR_PayrollData.receipt(receiptId,false);
+        if (!HR_PayrollData.finalized(HR_PayrollData.period(receipt.HR_Payroll_Period__c,false).HR_Status__c)) { throw HR_Operations.problem(System.Label.HR_NOM_ERR_RUN); }
+        return HR_PayrollData.window('ReceiptLines',new Map<String,Object>{'receiptId'=>receiptId});
+    }
+    @AuraEnabled public static void closePeriod(Id periodId) {
+        HR_PayrollData.authorize(); HR_Payroll_Period__c period=HR_PayrollData.period(periodId,true);
+        if (period.HR_Status__c!=HR_PayrollData.text('PayCalculated')) { throw HR_Operations.problem(System.Label.HR_NOM_ERR_RUN); }
+        List<SObject> items=receipts(periodId); if (items.isEmpty()) { throw HR_Operations.problem(System.Label.HR_NOM_ERR_RUN); }
+        for (SObject item : items) { if (String.isBlank(((HR_Payroll_Receipt__c)item).HR_File_Id__c)) { throw HR_Operations.problem(System.Label.HR_NOM_ERR_RUN); } }
+        Savepoint checkpoint=Database.setSavepoint();closing=true;
+        try {
+            HR_PayrollData.write(new List<SObject>{new HR_Payroll_Period__c(Id=periodId,HR_Status__c=HR_PayrollData.text('PayClosed'))},false);
+            HR_PayrollData.evidence(period,'PayRunAction');
+        } catch(Exception failure) { Database.rollback(checkpoint);throw failure; }
+        finally {closing=false;Database.releaseSavepoint(checkpoint);}
     }
 }

@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_PositiveOpenings</fullName>
+    <active>true</active>
+    <errorConditionFormula>OR(ISBLANK(HR_Openings__c),HR_Openings__c &lt;= 0)</errorConditionFormula>
+    <errorDisplayField>HR_Openings__c</errorDisplayField>
+    <errorMessage>La vacante debe tener al menos una plaza.</errorMessage>
+</ValidationRule>

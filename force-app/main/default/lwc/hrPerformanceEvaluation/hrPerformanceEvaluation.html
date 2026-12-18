@@ -1,10 +1,8 @@
-<template><lightning-card title={labels.title} icon-name="standard:goals">
-    <div class="slds-p-around_medium"><lightning-record-edit-form object-api-name={objectName} onsubmit={submit}>
-        <lightning-input-field field-name={fields.employee} required></lightning-input-field>
-        <lightning-input-field field-name={fields.cycle} required></lightning-input-field>
-        <lightning-input-field field-name={fields.type} required></lightning-input-field>
-        <lightning-input-field field-name={fields.score} required></lightning-input-field>
-        <lightning-textarea label={labels.goalLabel} value={goals} onchange={changeGoals} required></lightning-textarea>
-        <lightning-button class="slds-m-top_small" type="submit" variant="brand" label={labels.save} disabled={busy}></lightning-button>
-    </lightning-record-edit-form><p aria-live="polite">{message}</p></div>
+<template><lightning-card title={labels.HR_DES_HDR_REVIEW} icon-name="standard:goals">
+    <lightning-button lwc:if={canReview} slot="actions" label={labels.HR_DES_BTN_NEW} icon-name="utility:add" onclick={create}></lightning-button>
+    <div class="slds-p-around_medium"><lightning-layout multiple-rows>
+        <lightning-layout-item padding="around-small" flexibility="grow"><lightning-input type="search" label={labels.HR_DES_LBL_CYCLE} value={cycle} onchange={filterCycle}></lightning-input></lightning-layout-item>
+        <lightning-layout-item padding="around-small" flexibility="grow"><lightning-combobox label={labels.HR_VAC_LBL_STATUS} value={status} options={options} onchange={filterStatus}></lightning-combobox></lightning-layout-item></lightning-layout>
+        <p lwc:if={list.error} role="alert">{labels.HR_DES_ERR_REVIEW}</p><lightning-datatable lwc:elseif={list.data} key-field="Id" data={list.data} columns={columns} onrowaction={rowAction} hide-checkbox-column></lightning-datatable>
+        <p aria-live="polite">{message}</p></div>
 </lightning-card></template>

@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_ReviewDates</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(NOT(ISBLANK(HR_Period_Start__c)),NOT(ISBLANK(HR_Period_End__c)),HR_Period_End__c &lt; HR_Period_Start__c)</errorConditionFormula>
+    <errorDisplayField>HR_Period_End__c</errorDisplayField>
+    <errorMessage>El fin de la evaluación no puede preceder a su inicio.</errorMessage>
+</ValidationRule>

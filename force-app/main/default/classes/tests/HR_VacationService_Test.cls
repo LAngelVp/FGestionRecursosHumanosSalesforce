@@ -26,13 +26,15 @@ private with sharing class HR_VacationService_Test {
         }
         System.runAs(manager) {
             Assert.areEqual(3,HR_VacationService.inbox().size());
-            HR_VacationService.decide(favorable,true); HR_VacationService.decide(rejected,false); HR_VacationService.decide(waiting,true);
+            HR_VacationService.decideWithComment(favorable,true,'Conforme del jefe'); HR_VacationService.decide(rejected,false); HR_VacationService.decide(waiting,true);
             denyDecision(favorable);
         }
         System.runAs(installer) {
             Assert.isTrue(FeatureManagement.checkPermission('HR_Approve_Leave'));
             Assert.areEqual(2,HR_VacationService.inbox().size());
-            HR_VacationService.decide(favorable,true); denyDecision(favorable);
+            HR_VacationService.decideWithComment(favorable,true,'Revisada por RH'); denyDecision(favorable);
+            List<SObject> notes=HR_TestDataFactory.byIds(HR_Leave_Request__c.SObjectType,new Set<Id>{favorable},new List<Schema.SObjectField>{HR_Leave_Request__c.HR_Manager_Comment__c,HR_Leave_Request__c.HR_HR_Comment__c,HR_Leave_Request__c.HR_Comments__c});
+            Assert.isFalse(notes.isEmpty());Assert.areEqual('Conforme del jefe',notes[0].get(HR_Leave_Request__c.HR_Manager_Comment__c));Assert.areEqual('Revisada por RH',notes[0].get(HR_Leave_Request__c.HR_HR_Comment__c));Assert.isNull(notes[0].get(HR_Leave_Request__c.HR_Comments__c));
             Map<String,Object> filters = new Map<String,Object>{'keys' => new Set<String>{String.valueOf(favorable)},'action' => HR_ConfigService.getText('DecisionAction')};
             List<SObject> evidence = HR_DynamicSelector.executeQuery('AuditByAction',filters);
             Assert.areEqual(1,evidence.size()); Assert.isFalse(evidence.isEmpty());
@@ -40,7 +42,7 @@ private with sharing class HR_VacationService_Test {
             filters.put('keys',new Set<String>{String.valueOf(rejected)}); filters.put('action',HR_ConfigService.getText('AuditUpdate'));
             Assert.areEqual(1,HR_DynamicSelector.executeQuery('AuditByAction',filters).size());
         }
-        System.runAs(applicant) { Assert.areEqual(initial-1,HR_VacationService.available()); }
+        System.runAs(applicant) { Assert.areEqual(initial-1,HR_VacationService.available());List<SObject> kpi=HR_VacationService.balanceSummary();Assert.isFalse(kpi.isEmpty());Assert.areEqual(initial,kpi[0].get(HR_Vacation_Balance__c.HR_Entitled_Days__c));Assert.areEqual(1,kpi[0].get(HR_Vacation_Balance__c.HR_Taken_Days__c)); }
         System.runAs(installer) {
             List<SObject> accounts = HR_DynamicSelector.executeQuery('BalanceByKey',new Map<String,Object>{'key' => HR_Operations.key(employee.Id,day.year())});
             Assert.isFalse(accounts.isEmpty()); HR_Operations.save(new HR_Vacation_Balance__c(Id=accounts[0].Id,HR_Taken_Days__c=initial),System.Label.HR_VAC_ERR_BALANCE);

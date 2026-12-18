@@ -1,0 +1,14 @@
+Key,Value
+ContractDraft,Borrador
+ContractActive,Activo
+ContractSigned,Firmado
+ContractExpired,Vencido
+ContractEnded,Terminado
+EmployeeOff,Baja
+CoursePublished,Publicado
+CourseRunning,En_Curso
+EnrollmentRunning,En_Progreso
+EnrollmentDone,Completado
+ReviewDraft,Borrador
+PayClosed,Cerrado
+PdfDownloadPath,/sfc/servlet.shepherd/version/download/

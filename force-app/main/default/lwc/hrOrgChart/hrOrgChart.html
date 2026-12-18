@@ -1,9 +1,12 @@
 <template>
     <lightning-card title={labels.title} icon-name="standard:hierarchy">
+        <lightning-button-group slot="actions" lwc:if={canManage}><lightning-button name="department" label={labels.HR_ORG_BTN_DEPARTMENT} onclick={create}></lightning-button><lightning-button name="position" label={labels.HR_ORG_BTN_POSITION} onclick={create}></lightning-button></lightning-button-group>
         <div class="slds-p-horizontal_medium slds-is-relative" aria-live="polite">
             <p class="slds-text-body_small slds-m-bottom_small">{labels.windowLabel}</p>
+            <lightning-record-picker label={labels.HR_EMP_LBL_DEPARTMENT} object-api-name={departmentObject} onchange={filter}></lightning-record-picker>
+            <lightning-button-group class="slds-m-vertical_small"><lightning-button-icon name="expand" icon-name="utility:expand_all" title={labels.HR_ORG_BTN_EXPAND} alternative-text={labels.HR_ORG_BTN_EXPAND} onclick={toggle}></lightning-button-icon><lightning-button-icon name="collapse" icon-name="utility:collapse_all" title={labels.HR_ORG_BTN_COLLAPSE} alternative-text={labels.HR_ORG_BTN_COLLAPSE} onclick={toggle}></lightning-button-icon></lightning-button-group>
             <template lwc:if={result.error}><p class="slds-text-color_error" role="alert">{labels.error}</p></template>
-            <template lwc:elseif={hasRows}><lightning-tree header={labels.title} items={items} onselect={openEmployee}></lightning-tree></template>
+            <template lwc:elseif={hasRows}><lightning-tree-grid key-field="Id" columns={columns} data={items} onrowaction={openEmployee} hide-checkbox-column></lightning-tree-grid></template>
             <template lwc:elseif={result.data}><p>{labels.empty}</p></template>
             <template lwc:else><lightning-spinner alternative-text={labels.loading} size="small"></lightning-spinner></template>
         </div>

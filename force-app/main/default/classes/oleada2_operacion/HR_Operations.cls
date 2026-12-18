@@ -1,4 +1,11 @@
 public with sharing class HR_Operations {
+    @AuraEnabled(cacheable=true) public static List<Map<String,Object>> myPayslips() {
+        Id employee=identity().Id; List<Map<String,Object>> result=new List<Map<String,Object>>();
+        List<SObject> files=HR_DynamicSelector.executeQuery('EnterprisePayslips',new Map<String,Object>{'employeeKey'=>String.valueOf(employee),'latest'=>true});
+        String path=HR_ConfigService.getText('PdfDownloadPath');
+        for (SObject item : files) { ContentVersion version=(ContentVersion)item; result.add(new Map<String,Object>{'Id'=>version.Id,'title'=>version.Title,'date'=>version.CreatedDate,'url'=>path+version.Id}); }
+        return result;
+    }
     private static Schema.SObjectType writeTarget;
 
     public static Boolean isWriting(Schema.SObjectType target) { return writeTarget == target; }
@@ -26,7 +33,10 @@ public with sharing class HR_Operations {
             List<Database.SaveResult> results = record.Id == null ? Database.insert(rows, false, AccessLevel.USER_MODE)
                 : Database.update(rows, false, AccessLevel.USER_MODE);
             for (Database.SaveResult result : results) {
-                if (!result.isSuccess()) { throw problem(errorLabel); }
+                if (!result.isSuccess()) {
+                    for(Database.Error issue : result.getErrors()) { if(issue.getStatusCode()==StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION) { throw problem(issue.getMessage()); } }
+                    throw problem(errorLabel);
+                }
             }
         } finally { writeTarget = previous; }
     }

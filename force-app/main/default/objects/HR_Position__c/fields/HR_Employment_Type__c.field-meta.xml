@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Employment_Type__c</fullName>
+    <label>Tipo de empleo</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Tiempo_Completo</fullName>
+                <default>false</default>
+                <label>Tiempo completo</label>
+            </value>
+            <value>
+                <fullName>Medio_Tiempo</fullName>
+                <default>false</default>
+                <label>Medio tiempo</label>
+            </value>
+            <value>
+                <fullName>Practicante</fullName>
+                <default>false</default>
+                <label>Practicante</label>
+            </value>
+            <value>
+                <fullName>Temporal</fullName>
+                <default>false</default>
+                <label>Temporal</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_PositiveCapacity</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(NOT(ISBLANK(HR_Max_Capacity__c)),OR(HR_Max_Capacity__c &lt;= 0,HR_Max_Capacity__c &lt; BLANKVALUE(HR_Enrollment_Count__c,0)))</errorConditionFormula>
+    <errorDisplayField>HR_Max_Capacity__c</errorDisplayField>
+    <errorMessage>El cupo debe ser positivo y no inferior a las inscripciones existentes.</errorMessage>
+</ValidationRule>

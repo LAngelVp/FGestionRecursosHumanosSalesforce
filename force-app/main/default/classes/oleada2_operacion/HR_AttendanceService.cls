@@ -1,4 +1,7 @@
 public with sharing class HR_AttendanceService {
+    @AuraEnabled(cacheable=true) public static List<SObject> history() {
+        return HR_DynamicSelector.executeQuery('EnterpriseAttendance',new Map<String,Object>{'employeeId'=>HR_Operations.identity().Id});
+    }
     @TestVisible private static Datetime testClock;
     private static Datetime nowValue() { return testClock == null ? System.now() : testClock; }
 

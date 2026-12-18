@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Personal_Email__c</fullName>
+    <label>Correo personal</label>
+    <type>Email</type>
+</CustomField>

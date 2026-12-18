@@ -8,7 +8,7 @@
     </values>
     <values>
         <field>Fields_CSV__c</field>
-        <value xsi:type="xsd:string">Id,Name,HR_File_Id__c</value>
+        <value xsi:type="xsd:string">Id,Name,HR_File_Id__c,HR_Employee__c</value>
     </values>
     <values>
         <field>Where_Clause__c</field>

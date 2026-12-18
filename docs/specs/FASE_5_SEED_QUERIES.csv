@@ -1,0 +1,13 @@
+Name,Object,Fields,Where,Limit
+SeedDepartmentsByCode,HR_Department__c,"Id,HR_Code__c",HR_Code__c IN :keys,4
+SeedPositionsByCode,HR_Position__c,"Id,HR_Code__c",HR_Code__c IN :keys,7
+SeedStaffByCode,HR_Employee__c,"Id,HR_Employee_Code__c,HR_User__c",HR_Employee_Code__c IN :keys,6
+SeedShiftsByName,HR_Shift__c,Id,Name IN :keys,3
+SeedCoursesByName,HR_Training_Course__c,Id,Name IN :keys,3
+SeedPeriodByName,HR_Payroll_Period__c,Id,Name = :key,2
+SeedVacancyByName,HR_Job_Requisition__c,Id,Name = :key,2
+SeedCandidatesByEmail,HR_Candidate__c,Id,HR_Email__c IN :keys,3
+SeedContractsByStaff,HR_Contract__c,Id,HR_Employee__c IN :ids,6
+SeedBalancesByStaff,HR_Vacation_Balance__c,Id,HR_Employee__c IN :ids,6
+SeedApplications,HR_Application__c,Id,HR_Job_Requisition__c = :opening,3
+SeedReview,HR_Performance_Review__c,Id,HR_Cycle_Name__c = :cycle AND HR_Employee__c IN :ids,2

@@ -51,8 +51,8 @@ public with sharing class HR_DynamicSelector {
         }
         String statement = 'SELECT ' + String.join(projection, ',') + ' FROM ' + objectInfo.getName();
         Map<String,Object> bindings = bindParams == null ? new Map<String,Object>() : bindParams;
+        List<String> terms = new List<String>();
         if (String.isNotBlank(cfg.Where_Clause__c)) {
-            List<String> terms = new List<String>();
             for (String part : cfg.Where_Clause__c.trim().split('(?i)\\s+AND\\s+')) {
                 Matcher term = PREDICATE.matcher(part.trim());
                 if (!term.matches() || !bindings.containsKey(term.group(3))) {
@@ -64,8 +64,24 @@ public with sharing class HR_DynamicSelector {
                 }
                 terms.add(filtered.getName() + ' ' + term.group(2).toUpperCase() + ' :' + term.group(3));
             }
-            statement += ' WHERE ' + String.join(terms, ' AND ');
         }
+        if (String.isNotBlank(cfg.Optional_Filters__c)) {
+            for (String groupSpec : cfg.Optional_Filters__c.split(';')) {
+                List<String> alternatives = new List<String>();
+                String parameter;
+                for (String expression : groupSpec.split('\\|')) {
+                    Matcher term = PREDICATE.matcher(expression.trim());
+                    if (!term.matches() || !bindings.containsKey(term.group(3)) || (parameter != null && parameter != term.group(3))) { throw invalidQuery(); }
+                    parameter = term.group(3);
+                    Schema.DescribeFieldResult filtered = field(fields, term.group(1));
+                    if (!filtered.isFilterable()) { throw invalidQuery(); }
+                    alternatives.add(filtered.getName() + ' ' + term.group(2).toUpperCase() + ' :' + parameter);
+                }
+                if (parameter == null) { throw invalidQuery(); }
+                if (bindings.get(parameter) != null) { terms.add('(' + String.join(alternatives, ' OR ') + ')'); }
+            }
+        }
+        if (!terms.isEmpty()) { statement += ' WHERE ' + String.join(terms, ' AND '); }
         if (String.isNotBlank(cfg.Order_By__c)) {
             if (locking) { throw invalidQuery(); }
             List<String> ordering = new List<String>();

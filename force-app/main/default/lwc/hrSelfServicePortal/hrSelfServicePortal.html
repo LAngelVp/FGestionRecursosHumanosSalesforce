@@ -5,18 +5,18 @@
                 <lightning-tab label={labels.self}>
                     <template lwc:if={person.data}><lightning-record-form record-id={person.data.Id} object-api-name={employeeObject} fields={employeeFields} mode="readonly"></lightning-record-form></template>
                     <template lwc:elseif={person.error}><p role="alert">{labels.noIdentity}</p></template>
+                    <h2 class="slds-text-heading_small slds-m-vertical_small">{labels.HR_EMP_HDR_MY_PDF}</h2>
+                    <p lwc:if={files.error} role="alert">{labels.denied}</p><lightning-datatable lwc:elseif={hasFiles} key-field="Id" data={files.data} columns={fileColumns} hide-checkbox-column></lightning-datatable>
+                    <p lwc:elseif={files.data} class="slds-text-body_small">{labels.HR_NOM_LBL_RECEIPTS}: 0</p>
                 </lightning-tab>
                 <lightning-tab label={labels.attendance}><c-hr-attendance-clock></c-hr-attendance-clock></lightning-tab>
                 <lightning-tab label={labels.vacation}>
                     <template lwc:if={credit.error}><p role="alert">{labels.noIdentity}</p></template>
-                    <template lwc:elseif={hasCredit}><p class="slds-text-heading_small">{labels.balance}: <lightning-formatted-number value={credit.data}></lightning-formatted-number></p></template>
-                    <lightning-record-edit-form object-api-name={leaveObject} onsubmit={submit}>
-                        <lightning-input-field field-name={fields.kind} required></lightning-input-field>
-                        <lightning-input-field field-name={fields.start} required></lightning-input-field>
-                        <lightning-input-field field-name={fields.end} required></lightning-input-field>
-                        <lightning-input-field field-name={fields.comments}></lightning-input-field>
-                        <lightning-button type="submit" label={labels.submit} variant="brand" disabled={busy}></lightning-button>
-                    </lightning-record-edit-form>
+                    <div lwc:elseif={credit.data} class="slds-grid slds-wrap slds-gutters_small slds-m-vertical_small">
+                        <div class="slds-col"><dl class="slds-box"><dt>{labels.HR_VAC_LBL_ENTITLED}</dt><dd>{currentCredit.HR_Entitled_Days__c}</dd></dl></div>
+                        <div class="slds-col"><dl class="slds-box"><dt>{labels.HR_VAC_LBL_TAKEN}</dt><dd>{currentCredit.HR_Taken_Days__c}</dd></dl></div>
+                        <div class="slds-col"><dl class="slds-box"><dt>{labels.balance}</dt><dd>{currentCredit.HR_Available_Days__c}</dd></dl></div>
+                    </div><lightning-button label={labels.HR_VAC_BTN_NEW} variant="brand" onclick={submit} disabled={busy}></lightning-button>
                     <template lwc:if={requests.error}><p role="alert">{labels.denied}</p></template>
                     <template lwc:elseif={hasMine}><lightning-datatable key-field="Id" columns={columns} data={requests.data} hide-checkbox-column></lightning-datatable></template>
                     <template lwc:elseif={requests.data}><p>{labels.empty}</p></template>

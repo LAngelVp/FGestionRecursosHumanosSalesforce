@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Primary</fullName>
+    <fields>Name</fields>
+    <fields>HR_Employee__c</fields>
+    <fields>HR_Effective_Date__c</fields>
+    <fields>HR_Reason__c</fields>
+    <label>Resumen de cambio salarial</label>
+</CompactLayout>

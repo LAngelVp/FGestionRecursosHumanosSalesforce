@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Employee_Code__c</fullName>
+    <externalId>true</externalId>
+    <label>Código de empleado</label>
+    <length>40</length>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>

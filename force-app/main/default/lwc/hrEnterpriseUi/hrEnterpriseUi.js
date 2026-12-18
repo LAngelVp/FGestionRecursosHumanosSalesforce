@@ -1,0 +1,12 @@
+import Dialog from 'c/hrEnterpriseDialog';
+import { labels } from './labels';
+export { labels };
+export const openDialog = (heading, properties) => Dialog.open({ size: 'medium', label: heading, heading, ...properties });
+export const fieldNames = list => list.split(' ').map(key => key === 'Name' ? key : `HR_${key}__c`);
+export const col = (label, fieldName, type = 'text') => ({ label, fieldName, type });
+export const action = (label, name) => ({ label, name });
+export const rowActions = actions => ({ type: 'action', typeAttributes: { rowActions: actions } });
+export const fullNameColumn = { label: labels.HR_EMP_LBL_FULL_NAME, type: 'button', typeAttributes: { name: 'detail', label: { fieldName: 'fullName' }, variant: 'base' } };
+export const orgColumns = [col(labels.HR_EMP_LBL_POSITION, 'position'), col(labels.HR_EMP_LBL_DEPARTMENT, 'department'), col(labels.HR_VAC_LBL_STATUS, 'status'), col(labels.HR_EMP_LBL_EMAIL, 'email', 'email'), col(labels.HR_EMP_LBL_MODE, 'modality')];
+export const receiptColumns = [col(labels.HR_EMP_LBL_NUMBER, 'Name'), col(labels.HR_NOM_LBL_GROSS, 'HR_Total_Perceptions__c', 'currency'), col(labels.HR_NOM_LBL_DEDUCTIONS, 'HR_Total_Deductions__c', 'currency'), col(labels.HR_NOM_LBL_NET, 'HR_Net_Pay__c', 'currency')];
+export const choice = value => labels[`HR_GEN_LBL_OPT_${String(value).toUpperCase()}`] || value;

@@ -1,0 +1,22 @@
+Name,Object,Fields,Where,Optional,Order,Limit
+EnterpriseDirectory,HR_Employee__c,"Id,Name,HR_Employee_Code__c,HR_First_Name__c,HR_Last_Name__c,HR_Email__c,HR_Department__c,HR_Position__c,HR_Manager__c,HR_Work_Modality__c,HR_Hire_Date__c,HR_Status__c",,HR_First_Name__c LIKE :needle|HR_Last_Name__c LIKE :needle|HR_Email__c LIKE :needle|HR_Employee_Code__c LIKE :needle;HR_Department__c = :dept;HR_Position__c = :position;HR_Status__c = :stage,"HR_Last_Name__c,Id",200
+EnterpriseDepartments,HR_Department__c,"Id,Name",Id IN :ids,,,201
+EnterpriseUnitOptions,HR_Department__c,"Id,Name",,,"Name,Id",201
+EnterpriseJobOptions,HR_Position__c,"Id,Name,HR_Department__c",,,"Name,Id",201
+EnterprisePositions,HR_Position__c,"Id,Name",Id IN :ids,,,201
+EnterpriseManagers,HR_Employee__c,"Id,Name,HR_First_Name__c,HR_Last_Name__c",Id IN :ids,,,201
+EnterpriseReports,HR_Employee__c,"Id,HR_Manager__c",HR_Manager__c IN :ids,,,2001
+EnterpriseContract,HR_Contract__c,"Id,HR_Status__c,HR_Signed_Date__c",Id = :recordId,,,1
+EnterpriseBalance,HR_Vacation_Balance__c,"Id,HR_Entitled_Days__c,HR_Taken_Days__c,HR_Available_Days__c",HR_Key__c = :key,,,1
+EnterpriseAttendance,HR_Attendance_Log__c,"Id,HR_Date__c,HR_Check_In__c,HR_Check_Out__c,HR_Status__c,HR_Worked_Hours__c",HR_Employee__c = :employeeId,,HR_Check_In__c DESC,30
+EnterprisePayslips,ContentVersion,"Id,Title,CreatedDate",HR_Payslip_Employee__c = :employeeKey AND IsLatest = :latest,,CreatedDate DESC,50
+EnterpriseFiles,ContentVersion,"Id,ContentDocumentId",Id IN :ids,,,201
+EnterprisePayees,HR_Employee__c,"Id,HR_User__c",Id IN :ids,,,201
+EnterprisePayPeriod,HR_Payroll_Period__c,"Id,HR_Status__c,HR_Total_Gross__c,HR_Total_Deductions__c,HR_Total_Net__c",Id = :recordId,,,1
+EnterpriseCourses,HR_Training_Course__c,"Id,Name,HR_Category__c,HR_Modality__c,HR_Instructor__c,HR_Duration_Hours__c,HR_Start_Date__c,HR_End_Date__c,HR_Max_Capacity__c,HR_Enrollment_Count__c,HR_Is_Mandatory__c,HR_Status__c",,Name LIKE :needle,"Name,Id",200
+EnterpriseSeat,HR_Training_Course__c,"Id,HR_Status__c,HR_Max_Capacity__c,HR_Enrollment_Count__c",Id = :courseId,,,1
+EnterpriseMyTraining,HR_Course_Enrollment__c,"Id,Name,HR_Employee__c,HR_Training_Course__c,HR_Status__c,HR_Completion_Date__c,HR_Score__c",HR_Employee__c = :employeeId,,CreatedDate DESC,200
+EnterpriseTrainingNames,HR_Training_Course__c,"Id,Name",Id IN :ids,,,201
+EnterpriseMyEnrollment,HR_Course_Enrollment__c,"Id,HR_Employee__c,HR_Status__c",Id = :recordId AND HR_Employee__c = :employeeId,,,1
+EnterpriseReviews,HR_Performance_Review__c,"Id,Name,HR_Employee__c,HR_Reviewer__c,HR_Cycle_Name__c,HR_Review_Type__c,HR_Overall_Score__c,HR_Status__c,HR_Period_Start__c,HR_Period_End__c",,HR_Cycle_Name__c LIKE :needle;HR_Status__c = :stage,CreatedDate DESC,200
+EnterpriseReview,HR_Performance_Review__c,"Id,HR_Employee__c,HR_Reviewer__c,HR_Status__c,HR_Goals_JSON__c",Id = :recordId,,,1

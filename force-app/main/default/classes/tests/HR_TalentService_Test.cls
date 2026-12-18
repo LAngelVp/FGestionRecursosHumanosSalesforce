@@ -1,5 +1,49 @@
 @isTest
 private with sharing class HR_TalentService_Test {
+    @isTest static void managerEditsDraftAndCompletionFreezesIt() {
+        Scenario scenario=prepare('HR_Gerente_PS');
+        System.runAs(scenario.actor){
+            Map<String,String> states=HR_TalentService.workflow();
+            HR_Performance_Review__c input=new HR_Performance_Review__c(HR_Employee__c=scenario.reportId,HR_Cycle_Name__c='Ciclo UX',HR_Review_Type__c='180',
+                HR_Period_Start__c=Date.today().addMonths(-1),HR_Period_End__c=Date.today(),HR_Strengths__c='Organización',HR_Action_Plan__c='Práctica guiada');
+            input.Id=HR_TalentService.saveReview(input,new List<String>{'Primero'},false);
+            List<SObject> drafts=HR_TalentService.reviews('UX',states.get('ReviewDraft'));Assert.areEqual(1,drafts.size());Assert.isFalse(drafts.isEmpty());Assert.areEqual(input.Id,drafts[0].Id);
+            Assert.isTrue(HR_TalentService.reviews('otro ciclo',null).isEmpty());
+            input.HR_Self_Score__c=80;input.HR_Manager_Score__c=90;input.HR_Overall_Score__c=85;input.HR_Areas_Improvement__c='Seguimiento';
+            HR_TalentService.saveReview(input,new List<String>{'Segundo'},false);
+            Assert.areEqual(new List<String>{'Segundo'},HR_TalentService.reviewGoals(input.Id));
+            HR_TalentService.saveReview(input,new List<String>{'Segundo'},true);
+            Assert.isTrue(HR_TalentService.reviews('UX',states.get('ReviewDraft')).isEmpty());
+            try{HR_TalentService.saveReview(input,new List<String>{'Otro'},false);Assert.fail();}catch(AuraHandledException failure){Assert.areEqual(System.Label.HR_DES_ERR_REVIEW,failure.getMessage());}
+            Assert.areEqual(2,HR_DynamicSelector.executeQuery('AuditByAction',new Map<String,Object>{'keys'=>new Set<String>{String.valueOf(input.Id)},'action'=>HR_ConfigService.getText('AuditUpdate')}).size());
+        }
+    }
+
+    @isTest static void lastSeatIsSharedAcrossPrivateEmployeeRecords() {
+        User first=HR_TestDataFactory.minimumUser(),second=HR_TestDataFactory.minimumUser();
+        HR_TestDataFactory.grantPersona(first,'HR_Empleado_PS');HR_TestDataFactory.grantPersona(second,'HR_Empleado_PS');
+        HR_Training_Course__c course;Id draft;Id enrollment;
+        System.runAs(new User(Id=UserInfo.getUserId())){
+            List<HR_Employee__c> staff=HR_TestDataFactory.employees(2);staff[0].OwnerId=first.Id;staff[0].HR_User__c=first.Id;staff[1].OwnerId=second.Id;staff[1].HR_User__c=second.Id;HR_TestDataFactory.persist(staff);
+            course=HR_TestDataFactory.course(first.Id,'UX compartido');HR_PayrollData.write(new List<SObject>{new HR_Training_Course__c(Id=course.Id,HR_Max_Capacity__c=1)},false);
+            HR_TestDataFactory.persist(new List<SObject>{new HR_Training_Course__Share(ParentId=course.Id,UserOrGroupId=second.Id,AccessLevel='Read',RowCause=Schema.HR_Training_Course__Share.RowCause.Manual)});
+            HR_Training_Course__c unpublished=new HR_Training_Course__c(Name='UX borrador',OwnerId=first.Id);HR_TestDataFactory.persist(new List<SObject>{unpublished});draft=unpublished.Id;
+        }
+        System.runAs(first){
+            try{HR_TalentService.enroll(draft);Assert.fail();}catch(AuraHandledException failure){Assert.areEqual(System.Label.HR_CAP_ERR_FULL,failure.getMessage());}
+            enrollment=HR_TalentService.enroll(course.Id);List<SObject> catalog=HR_TalentService.catalog('compartido');Assert.areEqual(1,catalog.size());Assert.isFalse(catalog.isEmpty());
+            Assert.areEqual(1,catalog[0].get(HR_Training_Course__c.HR_Enrollment_Count__c));
+            try{HR_TalentService.advance(enrollment,true,90);Assert.fail();}catch(AuraHandledException failure){Assert.areEqual(System.Label.HR_CAP_ERR_PROGRESS,failure.getMessage());}
+            HR_TalentService.advance(enrollment,false,null);HR_TalentService.advance(enrollment,true,90);
+            List<SObject> mine=HR_TalentService.tracking();Assert.isFalse(mine.isEmpty());Assert.areEqual(HR_ConfigService.getText('EnrollmentDone'),mine[0].get(HR_Course_Enrollment__c.HR_Status__c));
+            Assert.areEqual(Date.today(),mine[0].get(HR_Course_Enrollment__c.HR_Completion_Date__c));Assert.areEqual(90,mine[0].get(HR_Course_Enrollment__c.HR_Score__c));
+            List<Map<String,Object>> learning=HR_TalentService.myLearning();Assert.isFalse(learning.isEmpty());Assert.areEqual(course.Name,learning[0].get('courseName'));
+        }
+        System.runAs(second){Assert.isTrue(HR_TalentService.tracking().isEmpty());Assert.isTrue(HR_TalentService.myLearning().isEmpty());
+            try{HR_TalentService.enroll(course.Id);Assert.fail();}catch(AuraHandledException failure){Assert.areEqual(System.Label.HR_CAP_ERR_FULL,failure.getMessage());}
+            try{HR_TalentService.advance(enrollment,false,null);Assert.fail();}catch(AuraHandledException failure){Assert.areEqual(System.Label.HR_CAP_ERR_PROGRESS,failure.getMessage());}
+        }
+    }
     private class Scenario {
         User actor;
         Id selfId;

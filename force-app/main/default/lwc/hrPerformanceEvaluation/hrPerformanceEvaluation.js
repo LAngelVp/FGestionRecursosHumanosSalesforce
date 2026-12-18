@@ -1,31 +1,40 @@
-import { LightningElement } from 'lwc';
-import review from '@salesforce/apex/HR_TalentService.review';
-import objectName from '@salesforce/schema/HR_Performance_Review__c';
-import employee from '@salesforce/schema/HR_Performance_Review__c.HR_Employee__c';
-import cycle from '@salesforce/schema/HR_Performance_Review__c.HR_Cycle_Name__c';
-import type from '@salesforce/schema/HR_Performance_Review__c.HR_Review_Type__c';
-import score from '@salesforce/schema/HR_Performance_Review__c.HR_Overall_Score__c';
-import title from '@salesforce/label/c.HR_DES_HDR_REVIEW';
-import save from '@salesforce/label/c.HR_DES_BTN_SAVE';
-import goalLabel from '@salesforce/label/c.HR_DES_LBL_GOALS';
-import saved from '@salesforce/label/c.HR_DES_MSG_SAVED';
-import error from '@salesforce/label/c.HR_DES_ERR_REVIEW';
+import { LightningElement,wire } from 'lwc';
+import { refreshApex } from '@salesforce/apex';
+import { getObjectInfo,getPicklistValues } from 'lightning/uiObjectInfoApi';
+import reviews from '@salesforce/apex/HR_TalentService.reviews';
+import goals from '@salesforce/apex/HR_TalentService.reviewGoals';
+import saveReview from '@salesforce/apex/HR_TalentService.saveReview';
+import workflow from '@salesforce/apex/HR_TalentService.workflow';
+import reviewObject from '@salesforce/schema/HR_Performance_Review__c';
+import statusField from '@salesforce/schema/HR_Performance_Review__c.HR_Status__c';
+import canReview from '@salesforce/customPermission/HR_Review_Performance';
+import admin from '@salesforce/customPermission/HR_Manage_Enterprise';
+import actor from '@salesforce/user/Id';
+import {labels,col,action,rowActions,openDialog,fieldNames} from 'c/hrEnterpriseUi';
 
 export default class HrPerformanceEvaluation extends LightningElement {
-    labels = { title, save, goalLabel }; fields = { employee, cycle, type, score }; objectName = objectName;
-    goals = ''; message = ''; busy = false;
-    changeGoals(event) { this.goals = event.target.value; }
-    async submit(event) {
-        event.preventDefault(); if (this.busy) return;
-        const values = event.detail.fields;
-        const goals = this.goals.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-        if (!goals.length) { this.message = error; return; }
-        this.busy = true;
-        try {
-            await review({ employeeId: values[employee.fieldApiName], cycle: values[cycle.fieldApiName],
-                reviewType: values[type.fieldApiName], score: values[score.fieldApiName], goals });
-            this.message = saved; this.goals = '';
-            this.template.querySelectorAll('lightning-input-field').forEach(input => input.reset());
-        } catch { this.message = error; } finally { this.busy = false; }
+    labels=labels; canReview=Boolean(canReview); cycle=''; status=''; message='';
+    @wire(getObjectInfo,{objectApiName:reviewObject}) info;
+    @wire(getPicklistValues,{recordTypeId:'$info.data.defaultRecordTypeId',fieldApiName:statusField}) stages;
+    @wire(reviews,{cycle:'$cycle',status:'$status'}) list;
+    @wire(workflow) config;
+    get options(){return [{label:labels.HR_GEN_LBL_ALL,value:''},...(this.stages.data?.values||[])];}
+    columns=[col(labels.HR_EMP_LBL_NUMBER,'Name'),col(labels.HR_DES_LBL_CYCLE,'HR_Cycle_Name__c'),col(labels.HR_DES_LBL_SCORE,'HR_Overall_Score__c','number'),col(labels.HR_VAC_LBL_STATUS,'HR_Status__c'),rowActions((row,done)=>{
+        const items=[action(labels.HR_GEN_BTN_DETAIL,'view')];if(this.canReview && row.HR_Status__c===this.config.data?.ReviewDraft && (admin||actor===row.HR_Reviewer__c))items.push(action(labels.HR_GEN_BTN_EDIT,'edit'),action(labels.HR_DES_BTN_COMPLETE,'complete'));done(items);})];
+    filterCycle(event){this.cycle=event.target.value;}
+    filterStatus(event){this.status=event.detail.value;}
+    create(){return this.form('new');}
+    rowAction(event){return this.form(event.detail.action.name,event.detail.row.Id);}
+    async form(mode,id){
+        try{
+            if(mode==='view'){await openDialog(labels.HR_GEN_BTN_DETAIL,{objectName:reviewObject.objectApiName,recordId:id,readonly:true});return;}
+            const heading=mode==='new'?labels.HR_DES_BTN_NEW:mode==='complete'?labels.HR_DES_BTN_COMPLETE:labels.HR_GEN_BTN_EDIT;
+            const initial=id?(await goals({recordId:id})).join('\n'):'';
+            const result=await openDialog(heading,{objectName:reviewObject.objectApiName,recordId:id,
+                fields:fieldNames('Employee Cycle_Name Review_Type Period_Start Period_End Self_Score Manager_Score Overall_Score Strengths Areas_Improvement Action_Plan'),
+                requiredFields:fieldNames('Employee Cycle_Name Review_Type'),disabledFields:id?fieldNames('Employee'):[],prompt:labels.HR_DES_LBL_GOALS,initialPrompt:initial,errorLabel:labels.HR_DES_ERR_REVIEW,
+                command:(values,answer)=>saveReview({input:{...values,sobjectType:reviewObject.objectApiName,Id:id||null},goals:String(answer||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),complete:mode==='complete'})});
+            if(result?.saved){this.message=labels.HR_DES_MSG_SAVED;await refreshApex(this.list);}
+        }catch{this.message=labels.HR_DES_ERR_REVIEW;}
     }
 }

@@ -53,6 +53,16 @@ public with sharing class HR_VacationService {
 
     @AuraEnabled
     public static void decide(Id requestId, Boolean approve) {
+        decideWithComment(requestId,approve,null);
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static List<SObject> balanceSummary() {
+        return HR_DynamicSelector.executeQuery('EnterpriseBalance',new Map<String,Object>{'key'=>HR_Operations.key(HR_Operations.identity().Id,Date.today().year())});
+    }
+
+    @AuraEnabled
+    public static void decideWithComment(Id requestId,Boolean approve,String comment) {
         List<SObject> rows = HR_DynamicSelector.lockRows('LeaveById', new Map<String,Object>{'requestId' => requestId});
         if (rows.isEmpty() || approve == null) { throw HR_Operations.problem(System.Label.HR_APR_ERR_DECISION); }
         HR_Leave_Request__c entry = (HR_Leave_Request__c) rows[0]; Id actor = UserInfo.getUserId();
@@ -66,7 +76,11 @@ public with sharing class HR_VacationService {
                 HR_Vacation_Balance__c account = sufficient(entry.HR_Employee__c, entry.HR_End_Date__c, entry.HR_Total_Days__c, true);
                 HR_Operations.save(new HR_Vacation_Balance__c(Id = account.Id, HR_Taken_Days__c = account.HR_Taken_Days__c + entry.HR_Total_Days__c), System.Label.HR_VAC_ERR_BALANCE);
             }
-            HR_Operations.save(new HR_Leave_Request__c(Id = entry.Id, HR_Status__c = nextStage), System.Label.HR_APR_ERR_DECISION);
+            HR_Leave_Request__c change=new HR_Leave_Request__c(Id=entry.Id,HR_Status__c=nextStage);
+            if (String.isNotBlank(comment)) {
+                if (manager) { change.HR_Manager_Comment__c=comment.trim(); } else { change.HR_HR_Comment__c=comment.trim(); }
+            }
+            HR_Operations.save(change,System.Label.HR_APR_ERR_DECISION);
         } catch (Exception failure) {
             Database.rollback(checkpoint); throw failure;
         } finally { Database.releaseSavepoint(checkpoint); }

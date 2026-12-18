@@ -1,5 +1,19 @@
 @isTest
 private with sharing class HR_DirectoryController_Test {
+    @isTest static void combinesFourSearchFieldsWithDepartmentPositionAndStage() {
+        HR_Department__c unit=HR_TestDataFactory.department('Centro de prueba');HR_TestDataFactory.persist(new List<SObject>{unit});
+        HR_Position__c job=HR_TestDataFactory.position(unit.Id);HR_TestDataFactory.persist(new List<SObject>{job});
+        List<HR_Employee__c> staff=HR_TestDataFactory.employees(3);String stage=HR_ConfigService.getText('ActiveEmployee');
+        staff[0].HR_First_Name__c='Emma';staff[0].HR_Last_Name__c='Pradera';staff[0].HR_Email__c='laboral@example.invalid';staff[0].HR_Employee_Code__c='UX5';
+        staff[0].HR_Department__c=unit.Id;staff[0].HR_Position__c=job.Id;staff[0].HR_Status__c=stage;HR_TestDataFactory.persist(staff);
+        HR_PayrollData.write(new List<SObject>{new HR_Employee__c(Id=staff[1].Id,HR_Manager__c=staff[0].Id)},false);
+        for(String match:new List<String>{'EMM','adera','laboral@','UX5'}){
+            List<Map<String,Object>> found=HR_DirectoryController.directory(match,unit.Id,job.Id,stage,true);Assert.areEqual(1,found.size());Assert.isFalse(found.isEmpty());
+            Assert.areEqual(staff[0].Id,found[0].get('Id'));Assert.areEqual(unit.Name,found[0].get('department'));Assert.areEqual(job.Name,found[0].get('position'));Assert.areEqual(1,found[0].get('reports'));
+        }
+        Assert.areEqual(3,HR_DirectoryController.directory(null,null,null,null,true).size());Assert.isTrue(HR_DirectoryController.directory('%',unit.Id,job.Id,stage,false).isEmpty());
+        Map<String,Object> choices=HR_DirectoryController.filters();Assert.areEqual(1,((List<SObject>)choices.get('units')).size());Assert.areEqual(false,choices.get('moreJobs'));
+    }
     @isTest static void filtersByPrefixAndDepartmentWithoutPrivateColumns() {
         HR_Department__c department = HR_TestDataFactory.department('Unidad');
         HR_TestDataFactory.persist(new List<SObject>{department});

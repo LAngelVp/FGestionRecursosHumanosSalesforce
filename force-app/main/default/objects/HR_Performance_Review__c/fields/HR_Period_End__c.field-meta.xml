@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Period_End__c</fullName>
+    <label>Fin del periodo</label>
+    <type>Date</type>
+</CustomField>

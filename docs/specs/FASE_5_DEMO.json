@@ -1,0 +1,15 @@
+{
+  "SeedPrefix":"HRDEMO5",
+  "SeedDepartments":["Dirección demo","Personas demo","Operaciones demo"],
+  "SeedPositions":["Dirección general demo","Gerencia de personas demo","Gerencia de operaciones demo","Analista de talento demo","Especialista operativo demo","Coordinación demo"],
+  "SeedFirstNames":["Alicia","Bruno","Celia","Diego","Elena"],
+  "SeedLastNames":["Ejemplo Uno","Ejemplo Dos","Ejemplo Tres","Ejemplo Cuatro","Ejemplo Cinco"],
+  "SeedSalaries":[60000,45000,45000,32000,32000],
+  "SeedPositionDepartments":[0,1,2,1,2,2],
+  "SeedManagers":[-1,0,0,1,2],
+  "SeedShiftNames":["HRDEMO5 Matutino","HRDEMO5 Vespertino"],
+  "SeedShiftHours":[8,16,14,22],
+  "SeedCourses":["HRDEMO5 Inducción corporativa","HRDEMO5 Gestión de equipos"],
+  "SeedCandidates":["Postulante demo A","Postulante demo B"],
+  "SeedOptions":{"frequency":"Mensual","contract":"Indeterminado","workdays":"1;2;3;4;5","vacancy":"HRDEMO5 Coordinación","period":"HRDEMO5 Prenómina","cycle":"HRDEMO5 Inicio","type":"90","goal":"Plan de inducción","domain":"example.invalid","capacity":12,"days":12}
+}

@@ -3,8 +3,10 @@ import { loadScript } from 'lightning/platformResourceLoader';
 import { refreshApex } from '@salesforce/apex';
 import sheetjs from '@salesforce/resourceUrl/SheetJS';
 import calculate from '@salesforce/apex/HR_PayrollConsoleController.start';
-import status from '@salesforce/apex/HR_PayrollConsoleController.status';
-import receipts from '@salesforce/apex/HR_PayrollConsoleController.receipts';
+import summary from '@salesforce/apex/HR_PayrollConsoleController.summary';
+import concepts from '@salesforce/apex/HR_PayrollConsoleController.concepts';
+import closePeriod from '@salesforce/apex/HR_PayrollConsoleController.closePeriod';
+import { labels,openDialog,fieldNames,col } from 'c/hrEnterpriseUi';
 import period from '@salesforce/schema/HR_Payroll_Period__c';
 import grossField from '@salesforce/schema/HR_Payroll_Receipt__c.HR_Total_Perceptions__c';
 import deductionsField from '@salesforce/schema/HR_Payroll_Receipt__c.HR_Total_Deductions__c';
@@ -22,27 +24,39 @@ import started from '@salesforce/label/c.HR_NOM_MSG_STARTED';
 import error from '@salesforce/label/c.HR_NOM_ERR_RUN';
 
 export default class HrPayrollConsole extends LightningElement {
-    labels = { title, periodLabel, startLabel, exportLabel, refresh, error };
+    labels = { ...labels,title, periodLabel, startLabel, exportLabel, refresh, error };
     objectName = period.objectApiName; periodId; busy = false; message = ''; library;
-    rows = []; columns = [{ label: number, fieldName: 'Name' }, { label: gross, fieldName: grossField.fieldApiName, type: 'currency' },
+    exportColumns = [{ label: number, fieldName: 'Name' }, { label: gross, fieldName: grossField.fieldApiName, type: 'currency' },
         { label: deductions, fieldName: deductionsField.fieldApiName, type: 'currency' }, { label: net, fieldName: netField.fieldApiName, type: 'currency' }];
-    @wire(status, { periodId: '$periodId' }) state;
+    columns=[...this.exportColumns,{type:'button',typeAttributes:{label:labels.HR_NOM_BTN_LINES,name:'detail',variant:'base'}},
+        {label:labels.HR_GEN_BTN_PDF,fieldName:'pdf',type:'url',typeAttributes:{label:{fieldName:'pdfLabel'},target:'_blank'}}];
+    state={}; timer;
+    @wire(summary, { periodId: '$periodId' }) wiredState(result){this.state=result;this.schedule();}
+    schedule(){clearTimeout(this.timer);const delay=this.state.data?.monitorMs;if(!delay||!this.isConnected||!this.periodId)return;
+        this.timer=setTimeout(async()=>{try{await refreshApex(this.state);this.schedule();}catch{this.message=error;}},delay);}
+    connectedCallback(){this.schedule();}
+    disconnectedCallback(){clearTimeout(this.timer);}
+    get rows(){return (this.state.data?.receipts||[]).map(row=>({...row,pdf:row.HR_File_Id__c?this.state.data.downloadPath+row.HR_File_Id__c:null,pdfLabel:row.HR_File_Id__c?labels.HR_GEN_BTN_PDF:''}));}
+    get canClose(){return Boolean(this.state.data?.canClose);}
+    get progress(){const s=this.state.data;return s?.total ? Math.round(100*s.done/s.total):0;}
+    async create(){const r=await openDialog(labels.HR_NOM_BTN_NEW,{objectName:this.objectName,fields:fieldNames('Name Frequency Start_Date End_Date Payment_Date Country_Code'),requiredFields:fieldNames('Name Frequency Start_Date End_Date Payment_Date Country_Code')});if(r?.saved){this.periodId=r.id;this.message=labels.HR_GEN_MSG_SAVED;}}
+    async detail(event){try{const rows=await concepts({receiptId:event.detail.row.Id});await openDialog(labels.HR_NOM_HDR_LINES,{tableRows:rows,tableColumns:[col(labels.HR_NOM_LBL_CONCEPT,'HR_Concept_Name__c'),col(labels.HR_VAC_LBL_TYPE,'HR_Line_Type__c'),col(labels.HR_NOM_LBL_AMOUNT,'HR_Total_Amount__c','currency')]});}catch{this.message=error;}}
     get disabled() { return this.busy || !this.periodId; }
     get hasRows() { return this.rows.length > 0; }
-    select(event) { this.periodId = event.detail.recordId || undefined; this.rows = []; this.message = ''; }
+    select(event) { this.periodId = event.detail.recordId || undefined; this.message = ''; }
     async command(event) {
         if (this.disabled) return;
         const action = event.currentTarget.name;
         this.busy = true; this.message = '';
         try {
             if (action === 'calculate') { await calculate({ periodId: this.periodId }); this.message = started; }
+            if(action==='close'){const r=await openDialog(labels.HR_NOM_BTN_CLOSE,{command:()=>closePeriod({periodId:this.periodId})});if(r?.saved)this.message=labels.HR_GEN_MSG_SAVED;}
             await refreshApex(this.state);
             if (action === 'export') {
-                this.rows = await receipts({ periodId: this.periodId });
                 if (!this.library) this.library = loadScript(this, sheetjs + '/xlsx.full.min.js');
                 await this.library;
                 const excel = window.XLSX, book = excel.utils.book_new();
-                const rows = [this.columns.map(column => column.label), ...this.rows.map(row => this.columns.map(column => row[column.fieldName]))];
+                const rows = [this.exportColumns.map(column => column.label), ...this.rows.map(row => this.exportColumns.map(column => row[column.fieldName]))];
                 excel.utils.book_append_sheet(book, excel.utils.aoa_to_sheet(rows), net);
                 excel.writeFile(book, `${title}.xlsx`, { bookType: 'xlsx' });
             }

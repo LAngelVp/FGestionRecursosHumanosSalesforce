@@ -65,6 +65,11 @@ public with sharing class HR_TestDataFactory implements HR_ITriggerHandler {
         return new HR_Department__c(Name = name);
     }
 
+    public static HR_Contract__c contract(Id employee) {
+        return new HR_Contract__c(HR_Employee__c=employee,HR_Start_Date__c=Date.today().addMonths(-1),HR_End_Date__c=Date.today());
+    }
+    public static HR_Position__c position(Id department) { return new HR_Position__c(Name='Puesto sintético',HR_Department__c=department); }
+
     public static HR_Shift__c shift(Time start, Time finish) {
         return new HR_Shift__c(Name = 'Turno test', HR_Start_Time__c = start, HR_End_Time__c = finish,
             HR_Tolerance_Minutes__c = 5, HR_Work_Days__c = '1;2;3;4;5;6;7');
@@ -100,7 +105,7 @@ public with sharing class HR_TestDataFactory implements HR_ITriggerHandler {
     }
 
     public static HR_Training_Course__c course(Id owner, String name) {
-        HR_Training_Course__c course = new HR_Training_Course__c(Name = name, OwnerId = owner, HR_Duration_Hours__c = 4);
+        HR_Training_Course__c course = new HR_Training_Course__c(Name = name, OwnerId = owner, HR_Duration_Hours__c = 4,HR_Status__c=HR_ConfigService.getText('CoursePublished'));
         persist(new List<SObject>{course});
         return course;
     }

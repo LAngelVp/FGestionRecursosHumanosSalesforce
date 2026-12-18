@@ -4,6 +4,13 @@ public with sharing class HR_EmployeeHandler implements HR_ITriggerHandler {
     }
 
     public void handle(System.TriggerOperation operation, List<SObject> newRows, List<SObject> oldRows) {
+        if (operation==System.TriggerOperation.BEFORE_UPDATE) {
+            Map<Id,SObject> previousRows=new Map<Id,SObject>(oldRows);
+            for (SObject entry : newRows) { HR_Employee__c employee=(HR_Employee__c)entry;Id previousUser=((HR_Employee__c)previousRows.get(employee.Id)).HR_User__c;
+                if(previousUser!=null && previousUser!=employee.HR_User__c){employee.addError(System.Label.HR_EMP_ERR_IDENTITY_CHANGE);}
+            }
+            return;
+        }
         Map<System.TriggerOperation,String> actions = new Map<System.TriggerOperation,String>{
             System.TriggerOperation.AFTER_INSERT => 'AuditCreate', System.TriggerOperation.AFTER_UPDATE => 'AuditUpdate',
             System.TriggerOperation.AFTER_DELETE => 'AuditDelete'

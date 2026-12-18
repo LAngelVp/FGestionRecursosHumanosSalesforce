@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Primary</fullName>
+    <fields>Name</fields>
+    <fields>HR_Employee__c</fields>
+    <fields>HR_Period_Year__c</fields>
+    <fields>HR_Available_Days__c</fields>
+    <label>Resumen de saldo de vacaciones</label>
+</CompactLayout>

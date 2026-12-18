@@ -1,0 +1,55 @@
+Object,Field,Label,Type,Definition,Admin,Nomina,Gerente,Empleado
+Department,Description,Descripción,LongTextArea,1000,w,r,r,r
+Department,Location,Ubicación,Text,120,w,r,r,r
+Department,Annual_Budget,Presupuesto anual,Currency,16:2,w,r,-,-
+Department,Department_Type,Tipo de departamento,Picklist,Operativo|Administrativo|Comercial|Tecnologia|Direccion,w,r,r,r
+Position,Description,Descripción,LongTextArea,2000,w,r,r,r
+Position,Requirements,Requisitos,LongTextArea,2000,w,-,r,r
+Position,Work_Modality,Modalidad de trabajo,Picklist,Presencial|Hibrido|Remoto,w,r,r,r
+Position,Employment_Type,Tipo de empleo,Picklist,Tiempo_Completo|Medio_Tiempo|Practicante|Temporal,w,r,r,r
+Position,Headcount_Budget,Plazas presupuestadas,Number,4:0,w,r,r,-
+Position,Is_Active,Activo,Checkbox,true,w,r,r,r
+Employee,Employee_Code,Código de empleado,ExternalText,40,w,r,r,r
+Employee,Birth_Date,Fecha de nacimiento,Date,,w,-,-,-
+Employee,Phone,Teléfono de contacto,Phone,,w,-,-,-
+Employee,Personal_Email,Correo personal,Email,,w,-,-,-
+Employee,Address,Domicilio,LongTextArea,500,w,-,-,-
+Employee,Marital_Status,Estado civil,Picklist,Soltero|Casado|Union_Libre|Divorciado|Viudo,w,-,-,-
+Employee,Work_Modality,Modalidad de trabajo,Picklist,Presencial|Hibrido|Remoto,w,r,r,r
+Employee,Payment_Frequency,Frecuencia de pago,Picklist,Semanal|Catorcenal|Quincenal|Mensual,w,r,-,-
+Employee,Bank_Name,Banco,Text,80,w,r,-,-
+Employee,Termination_Reason,Motivo de baja,Picklist,Renuncia_Voluntaria|Despido_Justificado|Despido_Injustificado|Fin_Contrato|Jubilacion,w,r,-,-
+Contract,Base_Salary,Salario base,Currency,16:2,w,r,-,-
+Contract,Trial_End_Date,Fin de prueba,Date,,w,r,-,-
+Contract,Work_Schedule_Desc,Jornada pactada,Text,255,w,r,-,-
+Contract,Auto_Renew,Renovación automática,Checkbox,false,w,r,-,-
+Contract,Notes,Notas de contrato,LongTextArea,1000,w,-,-,-
+Training_Course,Description,Descripción,LongTextArea,2000,w,-,r,r
+Training_Course,Objectives,Objetivos,LongTextArea,1000,w,-,r,r
+Training_Course,Modality,Modalidad,Picklist,Presencial|En_Linea|Hibrido|Autoguiado,w,-,r,r
+Training_Course,Instructor,Instructor,Text,120,w,-,r,r
+Training_Course,Start_Date,Fecha de inicio,Date,,w,-,r,r
+Training_Course,End_Date,Fecha de fin,Date,,w,-,r,r
+Training_Course,Max_Capacity,Cupo máximo,Number,4:0,w,-,r,r
+Training_Course,Status,Estado del curso,Picklist,Borrador*|Publicado|En_Curso|Finalizado|Cancelado,w,-,r,r
+Training_Course,Enrollment_Count,Inscripciones registradas,Number,6:0,r,-,r,r
+Performance_Review,Period_Start,Inicio del periodo,Date,,w,-,w,r
+Performance_Review,Period_End,Fin del periodo,Date,,w,-,w,r
+Performance_Review,Self_Score,Autoevaluación,Number,4:2,w,-,w,r
+Performance_Review,Manager_Score,Calificación del jefe,Number,4:2,w,-,w,r
+Performance_Review,Strengths,Fortalezas,LongTextArea,2000,w,-,w,r
+Performance_Review,Areas_Improvement,Áreas de mejora,LongTextArea,2000,w,-,w,r
+Performance_Review,Action_Plan,Plan de acción,LongTextArea,2000,w,-,w,r
+Job_Requisition,Description,Descripción de la vacante,LongTextArea,2000,w,-,-,-
+Job_Requisition,Salary_Min,Salario mínimo,Currency,16:2,w,-,-,-
+Job_Requisition,Salary_Max,Salario máximo,Currency,16:2,w,-,-,-
+Job_Requisition,Priority,Prioridad,Picklist,Baja|Media|Alta|Critica,w,-,-,-
+Job_Requisition,Work_Modality,Modalidad de trabajo,Picklist,Presencial|Hibrido|Remoto,w,-,-,-
+Candidate,Current_Title,Puesto actual,Text,120,w,-,-,-
+Candidate,Years_Experience,Años de experiencia,Number,3:1,w,-,-,-
+Candidate,Expected_Salary,Salario esperado,Currency,16:2,w,-,-,-
+Candidate,Location,Ubicación,Text,120,w,-,-,-
+Candidate,Notes,Notas de selección,LongTextArea,2000,w,-,-,-
+Leave_Request,Manager_Comment,Comentario del jefe,Text,255,w,-,w,r
+Leave_Request,HR_Comment,Comentario de RH,Text,255,w,-,r,r
+ContentVersion,Payslip_Employee,Expediente destinatario del recibo,Text,18,w,w,-,r

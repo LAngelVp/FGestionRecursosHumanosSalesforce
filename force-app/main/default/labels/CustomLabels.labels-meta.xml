@@ -78,4 +78,122 @@
     <labels><fullName>HR_CAP_MSG_SAVED</fullName><language>es</language><protected>false</protected><shortDescription>Inscrito</shortDescription><value>Inscripción registrada.</value></labels>
     <labels><fullName>HR_CAP_ERR_ENROLL</fullName><language>es</language><protected>false</protected><shortDescription>Inscripción no disponible</shortDescription><value>Compruebe el acceso al curso y si ya está inscrito.</value></labels>
     <labels><fullName>HR_CAP_MSG_EMPTY</fullName><language>es</language><protected>false</protected><shortDescription>Sin cursos</shortDescription><value>No hay cursos visibles.</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_OPERATIVO</fullName><language>es</language><protected>false</protected><shortDescription>Operativo</shortDescription><value>Operativo</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_ADMINISTRATIVO</fullName><language>es</language><protected>false</protected><shortDescription>Administrativo</shortDescription><value>Administrativo</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_COMERCIAL</fullName><language>es</language><protected>false</protected><shortDescription>Comercial</shortDescription><value>Comercial</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_TECNOLOGIA</fullName><language>es</language><protected>false</protected><shortDescription>Tecnología</shortDescription><value>Tecnología</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_DIRECCION</fullName><language>es</language><protected>false</protected><shortDescription>Dirección</shortDescription><value>Dirección</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_PRESENCIAL</fullName><language>es</language><protected>false</protected><shortDescription>Presencial</shortDescription><value>Presencial</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_HIBRIDO</fullName><language>es</language><protected>false</protected><shortDescription>Híbrido</shortDescription><value>Híbrido</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_REMOTO</fullName><language>es</language><protected>false</protected><shortDescription>Remoto</shortDescription><value>Remoto</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_TIEMPO_COMPLETO</fullName><language>es</language><protected>false</protected><shortDescription>Tiempo completo</shortDescription><value>Tiempo completo</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_MEDIO_TIEMPO</fullName><language>es</language><protected>false</protected><shortDescription>Medio tiempo</shortDescription><value>Medio tiempo</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_PRACTICANTE</fullName><language>es</language><protected>false</protected><shortDescription>Practicante</shortDescription><value>Practicante</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_TEMPORAL</fullName><language>es</language><protected>false</protected><shortDescription>Temporal</shortDescription><value>Temporal</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_SOLTERO</fullName><language>es</language><protected>false</protected><shortDescription>Soltero</shortDescription><value>Soltero</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_CASADO</fullName><language>es</language><protected>false</protected><shortDescription>Casado</shortDescription><value>Casado</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_UNION_LIBRE</fullName><language>es</language><protected>false</protected><shortDescription>Unión libre</shortDescription><value>Unión libre</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_DIVORCIADO</fullName><language>es</language><protected>false</protected><shortDescription>Divorciado</shortDescription><value>Divorciado</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_VIUDO</fullName><language>es</language><protected>false</protected><shortDescription>Viudo</shortDescription><value>Viudo</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_SEMANAL</fullName><language>es</language><protected>false</protected><shortDescription>Semanal</shortDescription><value>Semanal</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_CATORCENAL</fullName><language>es</language><protected>false</protected><shortDescription>Catorcenal</shortDescription><value>Catorcenal</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_QUINCENAL</fullName><language>es</language><protected>false</protected><shortDescription>Quincenal</shortDescription><value>Quincenal</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_MENSUAL</fullName><language>es</language><protected>false</protected><shortDescription>Mensual</shortDescription><value>Mensual</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_RENUNCIA_VOLUNTARIA</fullName><language>es</language><protected>false</protected><shortDescription>Renuncia voluntaria</shortDescription><value>Renuncia voluntaria</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_DESPIDO_JUSTIFICADO</fullName><language>es</language><protected>false</protected><shortDescription>Despido justificado</shortDescription><value>Despido justificado</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_DESPIDO_INJUSTIFICADO</fullName><language>es</language><protected>false</protected><shortDescription>Despido injustificado</shortDescription><value>Despido injustificado</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_FIN_CONTRATO</fullName><language>es</language><protected>false</protected><shortDescription>Fin contrato</shortDescription><value>Fin contrato</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_JUBILACION</fullName><language>es</language><protected>false</protected><shortDescription>Jubilación</shortDescription><value>Jubilación</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_EN_LINEA</fullName><language>es</language><protected>false</protected><shortDescription>En línea</shortDescription><value>En línea</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_AUTOGUIADO</fullName><language>es</language><protected>false</protected><shortDescription>Autoguiado</shortDescription><value>Autoguiado</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_BORRADOR</fullName><language>es</language><protected>false</protected><shortDescription>Borrador</shortDescription><value>Borrador</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_PUBLICADO</fullName><language>es</language><protected>false</protected><shortDescription>Publicado</shortDescription><value>Publicado</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_EN_CURSO</fullName><language>es</language><protected>false</protected><shortDescription>En curso</shortDescription><value>En curso</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_FINALIZADO</fullName><language>es</language><protected>false</protected><shortDescription>Finalizado</shortDescription><value>Finalizado</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_CANCELADO</fullName><language>es</language><protected>false</protected><shortDescription>Cancelado</shortDescription><value>Cancelado</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_BAJA</fullName><language>es</language><protected>false</protected><shortDescription>Baja</shortDescription><value>Baja</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_MEDIA</fullName><language>es</language><protected>false</protected><shortDescription>Media</shortDescription><value>Media</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_ALTA</fullName><language>es</language><protected>false</protected><shortDescription>Alta</shortDescription><value>Alta</value></labels>
+    <labels><fullName>HR_GEN_LBL_OPT_CRITICA</fullName><language>es</language><protected>false</protected><shortDescription>Crítica</shortDescription><value>Crítica</value></labels>
+    <labels><fullName>HR_ORG_ERR_BAND</fullName><language>es</language><protected>false</protected><shortDescription>SalaryBand</shortDescription><value>El salario máximo no puede ser menor que el mínimo.</value></labels>
+    <labels><fullName>HR_EMP_ERR_END_REQUIRED</fullName><language>es</language><protected>false</protected><shortDescription>TerminationRequired</shortDescription><value>Indique la fecha de baja del empleado.</value></labels>
+    <labels><fullName>HR_EMP_ERR_END_ORDER</fullName><language>es</language><protected>false</protected><shortDescription>TerminationOrder</shortDescription><value>La baja no puede ser anterior a la fecha de alta.</value></labels>
+    <labels><fullName>HR_EMP_ERR_CONTRACT_DATES</fullName><language>es</language><protected>false</protected><shortDescription>ContractDates</shortDescription><value>El fin del contrato no puede ser anterior al inicio.</value></labels>
+    <labels><fullName>HR_VAC_ERR_DATES</fullName><language>es</language><protected>false</protected><shortDescription>LeaveDates</shortDescription><value>El fin de la ausencia no puede ser anterior al inicio.</value></labels>
+    <labels><fullName>HR_NOM_ERR_DATES</fullName><language>es</language><protected>false</protected><shortDescription>PeriodDates</shortDescription><value>El fin del periodo no puede ser anterior al inicio.</value></labels>
+    <labels><fullName>HR_NOM_ERR_PAYMENT_DATE</fullName><language>es</language><protected>false</protected><shortDescription>PaymentDate</shortDescription><value>El pago no puede preceder al fin del periodo.</value></labels>
+    <labels><fullName>HR_CAP_ERR_DATES</fullName><language>es</language><protected>false</protected><shortDescription>CourseDates</shortDescription><value>El fin del curso no puede ser anterior al inicio.</value></labels>
+    <labels><fullName>HR_CAP_ERR_CAPACITY</fullName><language>es</language><protected>false</protected><shortDescription>PositiveCapacity</shortDescription><value>El cupo debe ser positivo y no inferior a las inscripciones existentes.</value></labels>
+    <labels><fullName>HR_ATS_ERR_BAND</fullName><language>es</language><protected>false</protected><shortDescription>OfferBand</shortDescription><value>El salario máximo de la oferta no puede ser menor que el mínimo.</value></labels>
+    <labels><fullName>HR_ATS_ERR_OPENINGS</fullName><language>es</language><protected>false</protected><shortDescription>PositiveOpenings</shortDescription><value>La vacante debe tener al menos una plaza.</value></labels>
+    <labels><fullName>HR_DES_ERR_DATES</fullName><language>es</language><protected>false</protected><shortDescription>ReviewDates</shortDescription><value>El fin de la evaluación no puede preceder a su inicio.</value></labels>
+    <labels><fullName>HR_GEN_BTN_NEW</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_BTN_NEW</shortDescription><value>Nuevo</value></labels>
+    <labels><fullName>HR_GEN_BTN_EDIT</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_BTN_EDIT</shortDescription><value>Editar</value></labels>
+    <labels><fullName>HR_GEN_BTN_DETAIL</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_BTN_DETAIL</shortDescription><value>Ver detalle</value></labels>
+    <labels><fullName>HR_GEN_BTN_CANCEL</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_BTN_CANCEL</shortDescription><value>Cancelar</value></labels>
+    <labels><fullName>HR_GEN_BTN_SAVE</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_BTN_SAVE</shortDescription><value>Guardar</value></labels>
+    <labels><fullName>HR_GEN_BTN_CLOSE</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_BTN_CLOSE</shortDescription><value>Cerrar</value></labels>
+    <labels><fullName>HR_GEN_LBL_ALL</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_LBL_ALL</shortDescription><value>Todos</value></labels>
+    <labels><fullName>HR_GEN_LBL_SEARCH</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_LBL_SEARCH</shortDescription><value>Buscar</value></labels>
+    <labels><fullName>HR_GEN_MSG_SAVED</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_MSG_SAVED</shortDescription><value>Cambios guardados.</value></labels>
+    <labels><fullName>HR_GEN_ERR_SAVE</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_ERR_SAVE</shortDescription><value>No se pudo completar la operación. Revise los campos y sus permisos.</value></labels>
+    <labels><fullName>HR_EMP_BTN_NEW</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_BTN_NEW</shortDescription><value>Nuevo empleado</value></labels>
+    <labels><fullName>HR_EMP_BTN_RECORD</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_BTN_RECORD</shortDescription><value>Ver expediente</value></labels>
+    <labels><fullName>HR_EMP_BTN_STATUS</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_BTN_STATUS</shortDescription><value>Cambiar estatus o registrar baja</value></labels>
+    <labels><fullName>HR_EMP_LBL_CODE</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_LBL_CODE</shortDescription><value>Código</value></labels>
+    <labels><fullName>HR_EMP_LBL_FULL_NAME</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_LBL_FULL_NAME</shortDescription><value>Nombre completo</value></labels>
+    <labels><fullName>HR_EMP_LBL_POSITION</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_LBL_POSITION</shortDescription><value>Puesto</value></labels>
+    <labels><fullName>HR_EMP_LBL_MANAGER</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_LBL_MANAGER</shortDescription><value>Jefe directo</value></labels>
+    <labels><fullName>HR_EMP_LBL_MODE</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_LBL_MODE</shortDescription><value>Modalidad</value></labels>
+    <labels><fullName>HR_EMP_LBL_HIRE</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_LBL_HIRE</shortDescription><value>Fecha de ingreso</value></labels>
+    <labels><fullName>HR_EMP_LBL_EMAIL</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_LBL_EMAIL</shortDescription><value>Correo laboral</value></labels>
+    <labels><fullName>HR_ORG_LBL_REPORTS</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_LBL_REPORTS</shortDescription><value>Reportes directos visibles</value></labels>
+    <labels><fullName>HR_ORG_BTN_EXPAND</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_BTN_EXPAND</shortDescription><value>Expandir todo</value></labels>
+    <labels><fullName>HR_ORG_BTN_COLLAPSE</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_BTN_COLLAPSE</shortDescription><value>Colapsar todo</value></labels>
+    <labels><fullName>HR_ORG_BTN_DEPARTMENT</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_BTN_DEPARTMENT</shortDescription><value>Nuevo departamento</value></labels>
+    <labels><fullName>HR_ORG_BTN_POSITION</fullName><language>es</language><protected>false</protected><shortDescription>HR_ORG_BTN_POSITION</shortDescription><value>Nuevo puesto</value></labels>
+    <labels><fullName>HR_EMP_HDR_CONTRACT</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_HDR_CONTRACT</shortDescription><value>Vigencia del contrato</value></labels>
+    <labels><fullName>HR_EMP_BTN_ACTIVATE</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_BTN_ACTIVATE</shortDescription><value>Activar</value></labels>
+    <labels><fullName>HR_EMP_BTN_SIGN</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_BTN_SIGN</shortDescription><value>Registrar firma</value></labels>
+    <labels><fullName>HR_EMP_BTN_EXPIRE</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_BTN_EXPIRE</shortDescription><value>Marcar vencido</value></labels>
+    <labels><fullName>HR_EMP_BTN_TERMINATE</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_BTN_TERMINATE</shortDescription><value>Terminar contrato</value></labels>
+    <labels><fullName>HR_EMP_ERR_TRANSITION</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_ERR_TRANSITION</shortDescription><value>La transición o la fecha de firma no es válida para este contrato.</value></labels>
+    <labels><fullName>HR_EMP_HDR_MY_PDF</fullName><language>es</language><protected>false</protected><shortDescription>HR_EMP_HDR_MY_PDF</shortDescription><value>Mis recibos de nómina</value></labels>
+    <labels><fullName>HR_GEN_BTN_PDF</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_BTN_PDF</shortDescription><value>Descargar PDF</value></labels>
+    <labels><fullName>HR_ASI_HDR_HISTORY</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_HDR_HISTORY</shortDescription><value>Historial reciente</value></labels>
+    <labels><fullName>HR_ASI_LBL_SHIFT</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_LBL_SHIFT</shortDescription><value>Turno asignado</value></labels>
+    <labels><fullName>HR_ASI_LBL_IN</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_LBL_IN</shortDescription><value>Entrada</value></labels>
+    <labels><fullName>HR_ASI_LBL_OUT</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_LBL_OUT</shortDescription><value>Salida</value></labels>
+    <labels><fullName>HR_ASI_LBL_HOURS</fullName><language>es</language><protected>false</protected><shortDescription>HR_ASI_LBL_HOURS</shortDescription><value>Horas trabajadas</value></labels>
+    <labels><fullName>HR_VAC_LBL_ENTITLED</fullName><language>es</language><protected>false</protected><shortDescription>HR_VAC_LBL_ENTITLED</shortDescription><value>Días de derecho</value></labels>
+    <labels><fullName>HR_VAC_LBL_TAKEN</fullName><language>es</language><protected>false</protected><shortDescription>HR_VAC_LBL_TAKEN</shortDescription><value>Días tomados</value></labels>
+    <labels><fullName>HR_VAC_LBL_DAYS</fullName><language>es</language><protected>false</protected><shortDescription>HR_VAC_LBL_DAYS</shortDescription><value>Días solicitados</value></labels>
+    <labels><fullName>HR_VAC_BTN_NEW</fullName><language>es</language><protected>false</protected><shortDescription>HR_VAC_BTN_NEW</shortDescription><value>Nueva solicitud</value></labels>
+    <labels><fullName>HR_APR_LBL_COMMENT</fullName><language>es</language><protected>false</protected><shortDescription>HR_APR_LBL_COMMENT</shortDescription><value>Comentario de la decisión</value></labels>
+    <labels><fullName>HR_NOM_BTN_NEW</fullName><language>es</language><protected>false</protected><shortDescription>HR_NOM_BTN_NEW</shortDescription><value>Nuevo periodo de nómina</value></labels>
+    <labels><fullName>HR_NOM_BTN_CLOSE</fullName><language>es</language><protected>false</protected><shortDescription>HR_NOM_BTN_CLOSE</shortDescription><value>Cerrar periodo</value></labels>
+    <labels><fullName>HR_NOM_BTN_LINES</fullName><language>es</language><protected>false</protected><shortDescription>HR_NOM_BTN_LINES</shortDescription><value>Ver conceptos</value></labels>
+    <labels><fullName>HR_NOM_LBL_RECEIPTS</fullName><language>es</language><protected>false</protected><shortDescription>HR_NOM_LBL_RECEIPTS</shortDescription><value>Recibos generados</value></labels>
+    <labels><fullName>HR_NOM_HDR_LINES</fullName><language>es</language><protected>false</protected><shortDescription>HR_NOM_HDR_LINES</shortDescription><value>Conceptos del recibo</value></labels>
+    <labels><fullName>HR_DES_BTN_NEW</fullName><language>es</language><protected>false</protected><shortDescription>HR_DES_BTN_NEW</shortDescription><value>Nueva evaluación</value></labels>
+    <labels><fullName>HR_DES_BTN_COMPLETE</fullName><language>es</language><protected>false</protected><shortDescription>HR_DES_BTN_COMPLETE</shortDescription><value>Marcar completada</value></labels>
+    <labels><fullName>HR_DES_LBL_CYCLE</fullName><language>es</language><protected>false</protected><shortDescription>HR_DES_LBL_CYCLE</shortDescription><value>Ciclo</value></labels>
+    <labels><fullName>HR_DES_LBL_SCORE</fullName><language>es</language><protected>false</protected><shortDescription>HR_DES_LBL_SCORE</shortDescription><value>Calificación global</value></labels>
+    <labels><fullName>HR_CAP_BTN_NEW</fullName><language>es</language><protected>false</protected><shortDescription>HR_CAP_BTN_NEW</shortDescription><value>Nuevo curso</value></labels>
+    <labels><fullName>HR_CAP_HDR_MINE</fullName><language>es</language><protected>false</protected><shortDescription>HR_CAP_HDR_MINE</shortDescription><value>Mis inscripciones y seguimiento</value></labels>
+    <labels><fullName>HR_CAP_LBL_SEATS</fullName><language>es</language><protected>false</protected><shortDescription>HR_CAP_LBL_SEATS</shortDescription><value>Inscritos / capacidad</value></labels>
+    <labels><fullName>HR_CAP_LBL_UNLIMITED</fullName><language>es</language><protected>false</protected><shortDescription>HR_CAP_LBL_UNLIMITED</shortDescription><value>Sin límite</value></labels>
+    <labels><fullName>HR_CAP_LBL_REQUIRED</fullName><language>es</language><protected>false</protected><shortDescription>HR_CAP_LBL_REQUIRED</shortDescription><value>Obligatorio</value></labels>
+    <labels><fullName>HR_CAP_BTN_START</fullName><language>es</language><protected>false</protected><shortDescription>HR_CAP_BTN_START</shortDescription><value>Iniciar curso</value></labels>
+    <labels><fullName>HR_CAP_BTN_FINISH</fullName><language>es</language><protected>false</protected><shortDescription>HR_CAP_BTN_FINISH</shortDescription><value>Completar curso</value></labels>
+    <labels><fullName>HR_CAP_LBL_SCORE</fullName><language>es</language><protected>false</protected><shortDescription>HR_CAP_LBL_SCORE</shortDescription><value>Calificación</value></labels>
+    <labels><fullName>HR_CAP_LBL_INSTRUCTOR</fullName><language>es</language><protected>false</protected><shortDescription>HR_CAP_LBL_INSTRUCTOR</shortDescription><value>Instructor</value></labels>
+    <labels><fullName>HR_CAP_ERR_FULL</fullName><language>es</language><protected>false</protected><shortDescription>HR_CAP_ERR_FULL</shortDescription><value>El curso no admite inscripciones o ya no tiene cupo.</value></labels>
+    <labels><fullName>HR_CAP_ERR_PROGRESS</fullName><language>es</language><protected>false</protected><shortDescription>HR_CAP_ERR_PROGRESS</shortDescription><value>El avance no es válido para esta inscripción.</value></labels>
+    <labels><fullName>HR_GEN_LBL_DRAFT</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_LBL_DRAFT</shortDescription><value>Borrador</value></labels>
+    <labels><fullName>HR_GEN_LBL_ACTIVE</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_LBL_ACTIVE</shortDescription><value>Activo</value></labels>
+    <labels><fullName>HR_GEN_LBL_SIGNED</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_LBL_SIGNED</shortDescription><value>Firmado</value></labels>
+    <labels><fullName>HR_GEN_LBL_EXPIRED</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_LBL_EXPIRED</shortDescription><value>Vencido</value></labels>
+    <labels><fullName>HR_GEN_LBL_TERMINATED</fullName><language>es</language><protected>false</protected><shortDescription>HR_GEN_LBL_TERMINATED</shortDescription><value>Terminado</value></labels>
+    <labels><fullName>HR_EMP_ERR_IDENTITY_CHANGE</fullName><language>es</language><protected>false</protected><shortDescription>Vínculo de identidad</shortDescription><value>El expediente ya tiene un usuario vinculado. Revise las entregas privadas antes de migrar su identidad.</value></labels>
 </CustomLabels>

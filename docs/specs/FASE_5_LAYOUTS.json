@@ -1,0 +1,23 @@
+{
+  "Department":{"Información general":"Name Code Description Department_Type Location Is_Active","Presupuesto y estructura":"Annual_Budget Cost_Center Parent_Department Manager"},
+  "Position":{"Datos del puesto":"Name Code Department Level Is_Active","Compensación y modalidad":"Min_Salary Max_Salary Work_Modality Employment_Type Headcount_Budget","Descripción y requisitos":"Description Requirements"},
+  "Employee":{"Identificación y contacto":"Name Employee_Code First_Name Last_Name Legal_Name Email Personal_Email Phone Birth_Date Address Marital_Status SSN","Estructura organizacional y turno":"Department Position Manager Shift User Work_Modality Source_Candidate","Compensación y datos bancarios o fiscales":"Current_Salary Payment_Frequency Bank_Name Bank_Account Tax_ID","Fechas y baja":"Hire_Date Status Termination_Date Termination_Reason Tenure_Days Cohort_Exit"},
+  "Contract":{"Datos del contrato":"Name Employee Contract_Type Status Signed_Date","Vigencia y salario":"Start_Date End_Date Trial_End_Date Base_Salary Work_Schedule_Desc Auto_Renew","Notas":"Notes"},
+  "Training_Course":{"Información del curso":"Name Category Modality Is_Mandatory Status Provider","Logística y capacidad":"Instructor Duration_Hours Start_Date End_Date Max_Capacity Enrollment_Count","Descripción y objetivos":"Description Objectives"},
+  "Payroll_Period":{"Datos del periodo":"Name Frequency Country_Code Status","Fechas":"Start_Date End_Date Payment_Date","Totales y proceso":"Total_Gross Total_Deductions Total_Net Job_Id"},
+  "Payroll_Receipt":{"Resumen del recibo":"Name Payroll_Period Employee Department Worked_Days Key","Totales":"Total_Perceptions Total_Deductions Net_Pay Recognized_Cost","Timbrado fiscal":"Stamp_Status Fiscal_UUID Error_Message File_Id"},
+  "Job_Requisition":{"Perfil y plazas":"Name Position Department Hiring_Manager Openings Description","Condiciones y seguimiento":"Status Priority Work_Modality Salary_Min Salary_Max Target_Date"},
+  "Candidate":{"Identificación y contacto":"Name Full_Name Email Phone Location LinkedIn_URL","Trayectoria y expectativas":"Current_Title Years_Experience Expected_Salary Source Notes"},
+  "Application":{"Candidatura":"Name Job_Requisition Candidate Stage Score","Oferta e incorporación":"Offer_Salary Converted_Employee Hired_Date Time_To_Hire"},
+  "Performance_Review":{"Evaluación":"Name Employee Reviewer Cycle_Name Review_Type Status Period_Start Period_End","Calificaciones":"Self_Score Manager_Score Overall_Score","Desarrollo":"Strengths Areas_Improvement Action_Plan Goals_JSON"},
+  "Course_Enrollment":{"Inscripción":"Name Employee Training_Course Key","Seguimiento":"Status Completion_Date Score"},
+  "Shift":{"Turno":"Name Start_Time End_Time","Calendario":"Work_Days Tolerance_Minutes"},
+  "Attendance_Log":{"Identificación":"Name Employee Date Source Status","Jornada":"Check_In Check_Out Worked_Hours Geo_Location Absence_Rate Key Open_Key"},
+  "Vacation_Balance":{"Periodo":"Name Employee Period_Year Expiration_Date Key","Saldo":"Entitled_Days Taken_Days Available_Days"},
+  "Leave_Request":{"Solicitud":"Name Employee Leave_Type Start_Date End_Date Total_Days Comments","Decisión":"Status Approver Manager_Comment HR_Comment"},
+  "Salary_History":{"Vigencia":"Name Employee Effective_Date","Importes y aprobación":"Previous_Salary New_Salary Reason Approved_By"},
+  "Emergency_Contact":{"Contacto":"Name Employee Contact_Name","Datos de contacto":"Relationship Phone"},
+  "Audit_Log":{"Evidencia":"Name Object_Name Record_Id Action","Ejecución":"Executed_By Timestamp Field_Changes_JSON"},
+  "Integration_Log":{"Correlación":"Name Provider_Key Direction Event_Key Related_Record_Id","Resultado":"Status_Code Success Request_Payload Response_Payload"},
+  "Payroll_Line":{"Concepto":"Name Payroll_Receipt Concept_Code Concept_Name Line_Type","Importes":"Taxable_Amount Exempt_Amount Total_Amount"}
+}

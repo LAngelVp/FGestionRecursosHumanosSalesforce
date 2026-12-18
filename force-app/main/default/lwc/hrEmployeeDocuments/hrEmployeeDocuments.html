@@ -1,4 +1,8 @@
 <template>
+    <lightning-card title={labels.HR_EMP_HDR_CONTRACT}><div class="slds-p-around_medium">
+        <lightning-progress-indicator current-step={current} type="path"><lightning-progress-step for:each={steps} for:item="step" key={step.value} value={step.value} label={step.label}></lightning-progress-step></lightning-progress-indicator>
+        <lightning-button-group class="slds-m-top_small"><lightning-button for:each={actions} for:item="item" key={item.value} name={item.value} label={item.label} onclick={change}></lightning-button></lightning-button-group>
+        <p aria-live="polite">{message}</p></div></lightning-card>
     <lightning-record-form lwc:if={recordId} record-id={recordId} object-api-name={contractObject} layout-type="Full" mode="view"></lightning-record-form>
     <lightning-card title={labels.title} icon-name="standard:file">
         <div lwc:if={recordId} class="slds-p-horizontal_medium">

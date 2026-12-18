@@ -1,5 +1,5 @@
 export function buildForest(rows) {
-    const nodes = new Map(rows.map(row => [row.id, { name: row.id, label: row.label, items: [] }]));
+    const nodes = new Map(rows.map(row => [row.id, { ...row, name: row.id, label: row.label, items: [] }]));
     const parents = new Map(rows.filter(row => nodes.has(row.manager)).map(row => [row.id, row.manager]));
     const done = new Set();
     for (const id of nodes.keys()) {
