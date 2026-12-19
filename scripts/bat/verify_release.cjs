@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const { execFile } = require('node:child_process');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '../..');
 const source = path.join(root, 'force-app/main/default');
@@ -11,9 +11,22 @@ const jobs = requested.length ? requested : release;
 if (jobs.includes('05')) assert.deepEqual(jobs, release);
 const classes = fs.readdirSync(path.join(source, 'classes'), {withFileTypes:true}).filter(folder => folder.isDirectory() && !['tests','interfaces'].includes(folder.name)).flatMap(folder => fs.readdirSync(path.join(source, 'classes', folder.name))).filter(name => /^HR_.*\.cls$/.test(name)).map(name => name.slice(0,-4));
 const triggers = fs.readdirSync(path.join(source,'triggers')).filter(name=>name.endsWith('.trigger')).map(name=>name.slice(0,-8));
+function runBat(job) {
+    console.log(`BAT ${job}: iniciado`);
+    const started = Date.now();
+    const progress = setInterval(() => console.log(`BAT ${job}: en curso (${Math.floor((Date.now()-started)/1000)} s)`), 3000);
+    return new Promise(resolve => {
+        const child = execFile('cmd.exe', ['/d','/c',`scripts\\bat\\${bats[job]}`], {cwd:root,windowsHide:true,encoding:'utf8',maxBuffer:32*1024*1024,env:{...process.env,CI:'true',SF_USE_PROGRESS_BAR:'false',FORCE_COLOR:'0'}}, (error, stdout, stderr) => {
+            clearInterval(progress);
+            resolve({error, stdout, stderr, status:error ? (Number.isInteger(error.code) ? error.code : 1) : 0});
+        });
+        child.stdin.end();
+    });
+}
+async function main() {
 for (const [index, job] of jobs.entries()) {
     assert.ok(Object.hasOwn(bats, job));
-    const result = spawnSync('cmd.exe', ['/d','/c',`scripts\\bat\\${bats[job]}`], {cwd:root,encoding:'utf8',maxBuffer:32*1024*1024,env:{...process.env,CI:'true',FORCE_COLOR:'0'}});
+    const result = await runBat(job);
     const text = ((result.stdout||'')+'\n'+(result.stderr||'')).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'');
     console.log(`BAT ${job}: ${result.status}`);
     if(result.status!==0) {
@@ -33,3 +46,5 @@ for (const [index, job] of jobs.entries()) {
     }
     if(job==='05'){const marker=text.split(/\r?\n/).map(line=>line.trim()).filter(line=>['Presentacion verificada; politica base creada.','Presentacion creada y verificada.','Presentacion verificada sin escrituras.'].includes(line));assert.equal(marker.length,1);if(index===release.length-1)assert.equal(marker[0],'Presentacion verificada sin escrituras.');console.log(marker[0]);}
 }
+}
+main().catch(error => { console.error(error.message); process.exitCode=1; });

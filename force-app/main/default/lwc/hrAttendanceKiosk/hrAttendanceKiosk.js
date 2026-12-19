@@ -13,7 +13,7 @@ import guest from '@salesforce/user/isGuest';
 import internalKiosk from '@salesforce/customPermission/HR_Run_Kiosk';
 import pair from '@salesforce/apex/HR_PublicKioskService.pair';
 import punch from '@salesforce/apex/HR_PublicKioskService.punch';
-import pinLimit from '@salesforce/apex/HR_PublicKioskService.pinLimit';
+import { pinInputLimit } from './pinInput';
 import tokenLabel from '@salesforce/label/c.HR_ASI_LBL_TOKEN';
 import pairLabel from '@salesforce/label/c.HR_ASI_BTN_PAIR';
 import forgetLabel from '@salesforce/label/c.HR_ASI_BTN_FORGET';
@@ -23,12 +23,12 @@ const deviceKey='hr.tablet.v1';
 
 export default class HrAttendanceKiosk extends LightningElement {
     labels = { ...labels, accept, clear, back,tokenLabel,pairLabel,forgetLabel,paired };
-    tablet=Boolean(guest||!internalKiosk);bound=false;candidate='';
+    tablet=Boolean(guest||!internalKiosk);bound=false;branchName='';candidate='';
     get enteringToken(){return this.tablet&&!this.bound;}get pairDisabled(){return this.busy||!this.candidate;}
     get showPad(){return !this.enteringToken;}
     tokenInput(event){this.candidate=event.target.value.trim();}
-    async activate(){if(this.pairDisabled)return;this.busy=true;const deviceToken=this.candidate;this.candidate='';try{if(!await pair({deviceToken}))throw Error();localStorage.setItem(deviceKey,deviceToken);this.bound=true;this.notice=paired;}catch{this.notice=deviceError;}finally{this.busy=false;}}
-    forget(){try{localStorage.removeItem(deviceKey);}finally{this.bound=false;this.pin='';this.candidate='';this.notice='';}}
+    async activate(){if(this.pairDisabled)return;this.busy=true;const deviceToken=this.candidate;this.candidate='';try{const result=await pair({deviceToken});if(result?.ok!==true||!result.branchName)throw Error();localStorage.setItem(deviceKey,deviceToken);this.branchName=result.branchName;this.bound=true;this.notice=paired;}catch{this.notice=deviceError;}finally{this.busy=false;}}
+    forget(){try{localStorage.removeItem(deviceKey);}finally{this.bound=false;this.branchName='';this.pin='';this.candidate='';this.notice='';}}
     digits = Array.from('123456789');
     sites = [];
     selected;
@@ -38,7 +38,7 @@ export default class HrAttendanceKiosk extends LightningElement {
     notice = '';
     generation = 0;
 
-    async connectedCallback() { if(this.tablet){try{this.maxLength=await pinLimit();this.bound=Boolean(localStorage.getItem(deviceKey));}catch{this.notice=deviceError;}}else this.loadBranches(); }
+    async connectedCallback() { if(!this.tablet){this.loadBranches();return;}const generation=++this.generation;this.busy=true;try{this.maxLength=pinInputLimit;const deviceToken=localStorage.getItem(deviceKey);if(deviceToken){const result=await pair({deviceToken});if(generation!==this.generation)return;if(result?.ok===true&&result.branchName){this.branchName=result.branchName;this.bound=true;}else{this.forget();this.notice=deviceError;}}}catch{this.notice=deviceError;}finally{if(generation===this.generation)this.busy=false;} }
     disconnectedCallback() { this.generation++; this.pin = ''; this.candidate='';this.selected = undefined; }
     async loadBranches() {
         const generation = ++this.generation;
@@ -104,7 +104,7 @@ export default class HrAttendanceKiosk extends LightningElement {
             if (result.error) { this.toast(result.error, 'error'); return; }
             const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: result.zone }).format(new Date(result.at));
             this.toast(eventMessage.replace(/\{([012])\}/g, (_, index) => [result.name, result.event, time][index]), 'success');
-        } catch (error) { this.toast(error?.body?.message || labels.HR_ASI_ERR_MARK, 'error'); }
+        } catch (error) { this.toast(this.tablet?deviceError:(error?.body?.message || labels.HR_ASI_ERR_MARK), 'error'); }
         finally { if (generation === this.generation) { this.pin = ''; this.busy = false; this.focusPad(); } }
     }
 }

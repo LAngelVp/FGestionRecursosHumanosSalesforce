@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types><members>HR_Kiosk_Transport</members><name>NamedCredential</name></types>
+    <types><members>HR_Tablet_Principal_PS</members><name>PermissionSet</name></types>
+    <types><members>HR_Kiosk_Device__c.HR_Active_Device_Operators</members><name>SharingCriteriaRule</name></types>
+    <version>68.0</version>
+</Package>

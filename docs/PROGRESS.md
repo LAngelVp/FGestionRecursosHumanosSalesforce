@@ -104,6 +104,20 @@ Base publicada de Fase 7 en `master`: `3028d7899bfdcd6c216b3e2f1c21d4233d85bbfb`
 
 Las pruebas acreditan el paquete en la Developer Edition de prácticas. No acreditan la disponibilidad de un sitio público de un cliente, condiciones de licenciamiento, homologación fiscal ni concurrencia de 50 dispositivos.
 
+### Revisión del kiosko: gateway Apex interno (CERRADA)
+
+La tabla anterior corresponde al cierre original de Fase 8. Para esta revisión se ejecutó una batería nueva en `ScrathPracticas`, con `CI=true` y `SF_USE_PROGRESS_BAR=false`. La [guía de tres pasos](FLUJO_OPERACION.md) sustituye la configuración OAuth. No se borraron usuarios ni aplicaciones cliente ajenas al paquete.
+
+| Gate del 2026-12-18 | Resultado de esta revisión |
+|---|---|
+| Generación de Fase 8 y `--check` | Correctos, sin diferencias tras la segunda pasada. Los cinco permission sets de negocio y operador permanecen sin cambios. El set Guest solo habilita la clase de fachada. |
+| BAT 01 | Código 0, `Succeeded`, **1455/1455** componentes. Migración explícita de ocho componentes heredados del kiosko; los futuros despliegues normales no solicitan su borrado. |
+| BAT 02 | Código 0. No asigna permisos de datos RH al invitado. |
+| BAT 03 | **141/141** pruebas aprobadas; **49** clases ejecutables HR, mínimo individual **93 %**; **15** triggers al **100 %**; org completa **83 %**. |
+| BAT 05, primera y segunda ejecución | Ambas código 0: `Presentacion verificada sin escrituras.` |
+
+Las pruebas con `System.runAs` y usuario mínimo contrastan vinculación, revocación, PIN, geocerca, jornada completa, quinto marcaje, bloqueo por dispositivo, reducción de escrituras de última actividad, evidencia y proyección exacta sin callouts. El gateway privilegia solo consultas y escrituras fijas; el flujo interno sigue en `USER_MODE`. Las pruebas no equivalen a una sesión Guest real en un sitio publicado ni a una medición de concurrencia física.
+
 ## Evidencia histórica de Fase 0
 
 **Fase 0 CERRADA.** El 2026-12-17 la consulta dirigida `SELECT OrganizationType, IsSandbox FROM Organization LIMIT 1` devolvió **Developer Edition**, `IsSandbox=false`, para `ScrathPracticas`. `sf org display` confirmó el alias exacto y `Connected`. Es la única org autorizada. La política anterior, exclusiva de scratch, explica el bloqueo histórico; no se ha cambiado el alias ni consultado otra org para esta verificación.

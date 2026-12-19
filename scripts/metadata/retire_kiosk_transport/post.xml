@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types><members>HR_Query_Config.F8TokenDevice</members><members>HR_System_Config.TabletTransport</members><name>CustomMetadata</name></types>
+    <types><members>HR_Tablet_Execute</members><name>CustomPermission</name></types>
+    <types><members>HR_Tablet_Transport</members><name>ExternalCredential</name></types>
+    <types><members>HR_Tablet_Operators</members><name>Group</name></types>
+    <version>68.0</version>
+</Package>

@@ -23,6 +23,20 @@ public with sharing class HR_PinService implements HR_ITriggerHandler {
         return EncodingUtil.convertFromHex(secret.HR_Material__c);
     }
     private static String route(Blob secret,String pin){return EncodingUtil.convertToHex(Crypto.generateMac('HmacSHA256',Blob.valueOf(pin),secret));}
+    public static String lookupReference(String pin){
+        Blob secret=indexKey(false);
+        if(secret==null || String.isBlank(pin) || pin.length()>HR_PayrollData.amount('PinMaxLength') || !Pattern.matches('[0-9]+',pin)){return null;}
+        return route(secret,pin);
+    }
+    public static Boolean matchesVerifier(String stored,String pin){
+        if(String.isBlank(stored) || !stored.contains(':') || pin==null){return false;}
+        String salt=stored.substringBefore(':'),expected=stored.substringAfter(':');
+        String actual=EncodingUtil.convertToHex(Crypto.generateDigest('SHA-256',Blob.valueOf(salt+':'+pin)));
+        if(actual.length()!=expected.length()){return false;}
+        Integer difference=0;
+        for(Integer index=0;index<actual.length();index++){difference=difference | (actual.charAt(index) ^ expected.charAt(index));}
+        return difference==0;
+    }
     @AuraEnabled public static void resetPin(Id employeeId,String pin) { reset(new Map<Id,String>{employeeId=>pin},false); }
     public static void resetDemo(Id employeeId,String pin) { reset(new Map<Id,String>{employeeId=>pin},true); }
     public static void resetDemoPins(Map<Id,String> pins){reset(pins,true);}
@@ -78,11 +92,10 @@ public with sharing class HR_PinService implements HR_ITriggerHandler {
         HR_Employee__c person=resolvePin(pin,maximum);if(person!=null){return person;}
         Boolean throttle=denials.size()+1>=maximum;HR_Operations.save(new HR_Kiosk_Attempt__c(HR_Blocked__c=throttle),System.Label.HR_ASI_ERR_PIN);kioskLocked=throttle || employeeLocked;return null;
     }
-    public static HR_Employee__c tabletIdentity(String pin,Integer maximum){if(!FeatureManagement.checkPermission('HR_Tablet_Execute')){throw HR_KioskDevices.denied();}return resolvePin(pin,maximum);}
     private static HR_Employee__c resolvePin(String pin,Integer maximum){
-        Blob secret=indexKey(false);
-        if(secret!=null && String.isNotBlank(pin) && pin.length()<=HR_PayrollData.amount('PinMaxLength') && Pattern.matches('[0-9]+',pin)){
-            List<SObject> hits=HR_DynamicSelector.lockRows('PinRoutes',new Map<String,Object>{'routes'=>new Set<String>{route(secret,pin)}});
+        String reference=lookupReference(pin);
+        if(reference!=null){
+            List<SObject> hits=HR_DynamicSelector.lockRows('PinRoutes',new Map<String,Object>{'routes'=>new Set<String>{reference}});
             if(!hits.isEmpty() && hits.size()==1 && verifyControl(hits[0].Id,pin,maximum)){
                 List<SObject> staff=HR_DynamicSelector.executeQuery('KioskEmployee',new Map<String,Object>{'employee'=>((HR_Pin_Control__c)hits[0]).HR_Employee__c,'active'=>HR_ConfigService.getText('ActiveEmployee')});
                 if(!staff.isEmpty()){return (HR_Employee__c)staff[0];}
@@ -114,10 +127,7 @@ public with sharing class HR_PinService implements HR_ITriggerHandler {
             if(checking==null || checking!=control.Id || operation!=System.TriggerOperation.BEFORE_UPDATE){control.addError(System.Label.HR_ASI_ERR_PIN);continue;}
             Datetime nowValue=System.now();if(control.HR_Locked_Until__c!=null && control.HR_Locked_Until__c>nowValue){employeeLocked=true;continue;}
             Decimal failures=control.HR_Failures__c==null || control.HR_Locked_Until__c!=null?0:control.HR_Failures__c;control.HR_Locked_Until__c=null;
-            String stored=control.HR_Verifier_Internal__c;
-            if(String.isNotBlank(stored) && stored.contains(':')){String salt=stored.substringBefore(':');Blob digest=Crypto.generateDigest('SHA-256',Blob.valueOf(salt+':'+proof.toString()));
-                String actual=EncodingUtil.convertToHex(digest),expected=stored.substringAfter(':');
-                if(actual.length()==expected.length()){Integer difference=0;for(Integer index=0;index<actual.length();index++){difference=difference | (actual.charAt(index) ^ expected.charAt(index));}accepted=difference==0;}}
+            accepted=matchesVerifier(control.HR_Verifier_Internal__c,proof.toString());
             control.HR_Failures__c=accepted?0:failures+1;
             if(!accepted && control.HR_Failures__c>=allowedFailures) {control.HR_Locked_Until__c=nowValue.addMinutes(HR_PayrollData.amount('PinWaitMinutes'));}
         }

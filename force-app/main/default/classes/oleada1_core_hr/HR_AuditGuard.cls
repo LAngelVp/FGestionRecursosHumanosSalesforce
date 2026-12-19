@@ -8,6 +8,7 @@ public with sharing class HR_AuditGuard implements HR_ITriggerHandler {
             return;
         }
         List<SObject> rejected = newRows == null ? oldRows : newRows;
+        if (rejected.size()==1 && operation==System.TriggerOperation.BEFORE_INSERT && HR_TabletGateway.consumeWrite(operation,rejected[0])) { return; }
         for (SObject record : rejected) {
             record.addError(System.Label.HR_AUD_ERR_IMMUTABLE);
         }

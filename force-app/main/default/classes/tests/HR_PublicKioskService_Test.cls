@@ -1,9 +1,23 @@
 @isTest private with sharing class HR_PublicKioskService_Test {
-    private class Relay implements HttpCalloutMock {Integer code;Boolean ok;Relay(Integer code,Boolean ok){this.code=code;this.ok=ok;}public HttpResponse respond(HttpRequest request){Assert.areEqual('POST',request.getMethod());Assert.isFalse(request.getEndpoint().contains('?'));Assert.areEqual(UserInfo.getOrganizationId(),request.getHeader('X-HR-Org'));HttpResponse response=new HttpResponse();response.setStatusCode(code);response.setBody(JSON.serialize(new Map<String,Object>{'ok'=>ok,'employeeName'=>'Persona sintética','eventLabel'=>System.Label.HR_ASI_LBL_ENTRY,'timeLabel'=>'08:00','error'=>System.Label.HR_ASI_ERR_PIN,'internalField'=>'omitido'}));return response;}}
-    @testSetup static void prepare(){User caller=HR_TestDataFactory.minimumUser();HR_PayrollData.write(new List<SObject>{new User(Id=caller.Id,LastName='F8-CALLER-FIXTURE')},false);}
-    @isTest static void limitedCallerReceivesOnlyAllowedFields(){HR_Query_Config__mdt plan=new HR_Query_Config__mdt(Object_API_Name__c=User.SObjectType.getDescribe().getName(),Fields_CSV__c=User.Id.getDescribe().getName(),Where_Clause__c=User.LastName.getDescribe().getName()+' = :name',Query_Limit__c=HR_ConfigService.getDefaultQueryLimit(),Is_Active__c=true);List<SObject> people=HR_DynamicSelector.executePlan(plan,new Map<String,Object>{'name'=>'F8-CALLER-FIXTURE'});Assert.areEqual(1,people.size());String synthetic=EncodingUtil.convertToHex(Crypto.generateAesKey(256));System.runAs((User)people[0]){
-        Assert.isFalse(HR_Employee__c.SObjectType.getDescribe().isAccessible(),'employee CRUD');Assert.isFalse(HR_Kiosk_Device__c.SObjectType.getDescribe().isAccessible(),'device CRUD');Assert.isTrue(HR_PublicKioskService.pinLimit()>0,'policy');
-        Test.startTest();Test.setMock(HttpCalloutMock.class,new Relay(200,true));Assert.isTrue(HR_PublicKioskService.pair(synthetic),'pair: '+HR_PublicKioskService.lastFailureType);
-        Map<String,Object> reply=HR_PublicKioskService.punch(synthetic,'123456',0,0);Assert.areEqual(new Set<String>{'ok','employeeName','eventLabel','timeLabel','error'},reply.keySet());Assert.areEqual(true,reply.get('ok'),'punch: '+HR_PublicKioskService.lastFailureType);
-        Test.setMock(HttpCalloutMock.class,new Relay(200,false));Assert.isNull(HR_PublicKioskService.punch(synthetic,'123456',0,0).get('employeeName'));Test.setMock(HttpCalloutMock.class,new Relay(503,true));Assert.isFalse(HR_PublicKioskService.pair(synthetic),'unavailable');Assert.isFalse(HR_PublicKioskService.pair('invalid'),'invalid');Test.stopTest();}}
+    @isTest static void classOnlyAccessPairsAndRevocationIsImmediate(){
+        User caller=HR_TestDataFactory.minimumUser();HR_TestDataFactory.grantPersona(caller,'HR_Kiosk_Guest_PS');
+        Id admin=UserInfo.getUserId(),deviceId;String token;String name='CI-PAIR';
+        System.runAs(new User(Id=admin)){
+            HR_Branch__c site=HR_TestDataFactory.branch(name);token=HR_KioskDevices.enroll('Tablet CI',site.Id);
+            List<SObject> devices=HR_KioskDevices.devices();Assert.areEqual(1,devices.size());deviceId=devices[0].Id;
+        }
+        Test.startTest();
+        System.runAs(caller){
+            for(Schema.SObjectType kind:new List<Schema.SObjectType>{HR_Employee__c.SObjectType,HR_Branch__c.SObjectType,HR_Kiosk_Device__c.SObjectType,HR_Pin_Control__c.SObjectType,HR_Attendance_Log__c.SObjectType,HR_Shift__c.SObjectType,HR_Policy_Config__c.SObjectType,HR_Audit_Log__c.SObjectType}){
+                Assert.isFalse(kind.getDescribe().isAccessible());Assert.isFalse(kind.getDescribe().isUpdateable());
+            }
+            Assert.isFalse(HR_Employee__c.HR_Pin_Hash__c.getDescribe().isAccessible());Assert.isFalse(HR_Kiosk_Device__c.HR_Token_Hash__c.getDescribe().isAccessible());
+            Integer before=Limits.getDmlStatements();Map<String,Object> paired=HR_PublicKioskService.pair(token);
+            Assert.areEqual(new Map<String,Object>{'ok'=>true,'branchName'=>name,'employeeName'=>null,'eventLabel'=>null,'timeLabel'=>null,'error'=>null},paired);Assert.areEqual(before,Limits.getDmlStatements());
+            Map<String,Object> denied=HR_PublicKioskService.pair('invalid');Assert.areEqual(false,denied.get('ok'));Assert.isNull(denied.get('branchName'));Assert.areEqual(denied,HR_PublicKioskService.pair(EncodingUtil.convertToHex(Crypto.generateAesKey(256))));
+        }
+        System.runAs(new User(Id=admin)){HR_KioskDevices.setActive(deviceId,false);}
+        System.runAs(caller){Map<String,Object> denied=HR_PublicKioskService.pair(token);Assert.areEqual(false,denied.get('ok'));Assert.isNull(denied.get('branchName'));Assert.areEqual(denied,HR_PublicKioskService.punch(token,'123456',19.43,-99.13));Assert.areEqual(0,Limits.getCallouts());}
+        Test.stopTest();
+    }
 }

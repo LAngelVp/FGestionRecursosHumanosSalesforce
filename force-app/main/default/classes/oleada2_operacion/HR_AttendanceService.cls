@@ -14,13 +14,16 @@ public with sharing class HR_AttendanceService {
     @AuraEnabled
     public static Id checkIn(Decimal latitude, Decimal longitude) {
         HR_Employee__c employee = HR_Operations.identity();
-        HR_Attendance_Log__c mark=opening(employee,HR_Geofence.check(employee.HR_Branch__c,null,latitude,longitude),latitude,longitude,nowValue());
+        HR_Branch__c site=HR_Geofence.check(employee.HR_Branch__c,null,latitude,longitude);
+        HR_Attendance_Log__c mark=opening(employee,site,shiftFor(employee),HR_PolicyService.policy('PolicyTimes',site?.HR_Country__c),latitude,longitude,nowValue());
         HR_Operations.save(mark,System.Label.HR_ASI_ERR_MARK);return mark.Id;
     }
-    private static HR_Attendance_Log__c opening(HR_Employee__c employee,HR_Branch__c site,Decimal latitude,Decimal longitude,Datetime stamp) {
+    private static HR_Shift__c shiftFor(HR_Employee__c employee){
         List<SObject> shifts = HR_DynamicSelector.executeQuery('ShiftById', new Map<String,Object>{'shiftId' => employee.HR_Shift__c});
-        if (shifts.isEmpty() || (latitude == null) != (longitude == null)) { throw HR_Operations.problem(System.Label.HR_ASI_ERR_MARK); }
-        HR_Shift__c shift = (HR_Shift__c) shifts[0];
+        if(shifts.isEmpty()){throw HR_Operations.problem(System.Label.HR_ASI_ERR_MARK);}return (HR_Shift__c)shifts[0];
+    }
+    public static HR_Attendance_Log__c opening(HR_Employee__c employee,HR_Branch__c site,HR_Shift__c shift,HR_Policy_Config__c policy,Decimal latitude,Decimal longitude,Datetime stamp) {
+        if(shift==null || (latitude==null)!=(longitude==null)){throw HR_Operations.problem(System.Label.HR_ASI_ERR_MARK);}
         TimeZone tz=site==null || String.isBlank(site.HR_Timezone__c)?UserInfo.getTimeZone():TimeZone.getTimeZone(site.HR_Timezone__c);
         Datetime wall=stamp.addSeconds(tz.getOffset(stamp)/1000);Date workDate=wall.dateGMT();
         if (shift.HR_Start_Time__c > shift.HR_End_Time__c && wall.timeGMT() <= shift.HR_End_Time__c) { workDate = workDate.addDays(-1); }
@@ -29,7 +32,7 @@ public with sharing class HR_AttendanceService {
                 || !shift.HR_Work_Days__c.split(';').contains(start.formatGMT('u'))) { throw HR_Operations.problem(System.Label.HR_ASI_ERR_MARK); }
         HR_Attendance_Log__c mark = new HR_Attendance_Log__c(HR_Employee__c = employee.Id, HR_Date__c = workDate, HR_Check_In__c = stamp,
             HR_Key__c = HR_Operations.key(employee.Id, workDate), HR_Open_Key__c = String.valueOf(employee.Id),
-            HR_Status__c = classify(wall,start,HR_PolicyService.policy('PolicyTimes',site?.HR_Country__c)),
+            HR_Status__c = classify(wall,start,policy),
             HR_Source__c = HR_ConfigService.getText('AttendanceSource'), HR_Geo_Location__Latitude__s = latitude, HR_Geo_Location__Longitude__s = longitude);
         return mark;
     }
@@ -68,20 +71,28 @@ public with sharing class HR_AttendanceService {
         return advance(employee,site,latitude,longitude,true);
     }
     @AuraEnabled public static Map<String,Object> selfPunch(Decimal latitude,Decimal longitude){HR_Employee__c employee=HR_Operations.identity();return advance(employee,HR_Geofence.check(employee.HR_Branch__c,null,latitude,longitude),latitude,longitude,false);}
-    public static Map<String,Object> tabletPunch(HR_Employee__c employee,HR_Branch__c site,Decimal latitude,Decimal longitude){if(!FeatureManagement.checkPermission('HR_Tablet_Execute') || site==null || employee.HR_Branch__c!=site.Id){throw HR_KioskDevices.denied();}return advance(employee,site,latitude,longitude,true);}
     private static Map<String,Object> advance(HR_Employee__c employee,HR_Branch__c site,Decimal latitude,Decimal longitude,Boolean kioskSource){
-        Datetime stamp=nowValue();HR_Attendance_Log__c mark=opening(employee,site,latitude,longitude,stamp);
-        List<SObject> rows=HR_DynamicSelector.lockRows('KioskDay',new Map<String,Object>{'key'=>mark.HR_Key__c});String eventLabel;
-        if(rows.isEmpty()){eventLabel=System.Label.HR_ASI_LBL_ENTRY;mark.HR_Four_Required__c=true;if(kioskSource){mark.HR_Source__c=HR_ConfigService.getText('KioskSource');}}
-        else{
-            HR_Attendance_Log__c current=(HR_Attendance_Log__c)rows[0];mark=new HR_Attendance_Log__c(Id=current.Id);
-            if(current.HR_Check_Out__c!=null){throw HR_Operations.problem(System.Label.HR_ASI_ERR_CLOSED);}
-            if(current.HR_Check_In__c==null || stamp<current.HR_Check_In__c || (current.HR_Lunch_Out__c==null && current.HR_Lunch_In__c!=null)){throw HR_Operations.problem(System.Label.HR_ASI_ERR_MARK);}
-            if(current.HR_Lunch_Out__c==null){mark.HR_Lunch_Out__c=stamp;eventLabel=System.Label.HR_ASI_LBL_LUNCH_OUT;}
-            else if(current.HR_Lunch_In__c==null){if(stamp<current.HR_Lunch_Out__c){throw HR_Operations.problem(System.Label.HR_ASI_ERR_MARK);}mark.HR_Lunch_In__c=stamp;mark.HR_Lunch_Excess__c=stamp>current.HR_Lunch_Out__c.addMinutes(HR_PolicyService.policy('PolicyTimes',site?.HR_Country__c).HR_Max_Lunch_Minutes__c.intValue());eventLabel=System.Label.HR_ASI_LBL_LUNCH_IN;}
-            else{if(stamp<current.HR_Lunch_In__c){throw HR_Operations.problem(System.Label.HR_ASI_ERR_MARK);}mark.HR_Check_Out__c=stamp;mark.HR_Open_Key__c=null;HR_CommercialAttendance.overtime(employee,current,mark);eventLabel=System.Label.HR_ASI_LBL_EXIT;}
-        }
-        HR_Operations.save(mark,System.Label.HR_ASI_ERR_MARK);
-        return new Map<String,Object>{'name'=>String.join(new List<String>{employee.HR_First_Name__c,employee.HR_Last_Name__c},' ').trim(),'event'=>eventLabel,'at'=>stamp,'zone'=>String.isBlank(site?.HR_Timezone__c)?UserInfo.getTimeZone().getID():site.HR_Timezone__c};
+        Datetime stamp=nowValue();HR_Shift__c shift=shiftFor(employee);HR_Policy_Config__c policy=HR_PolicyService.policy('PolicyTimes',site?.HR_Country__c);
+        HR_Attendance_Log__c opening=opening(employee,site,shift,policy,latitude,longitude,stamp);
+        List<SObject> rows=HR_DynamicSelector.lockRows('KioskDay',new Map<String,Object>{'key'=>opening.HR_Key__c});
+        Transition next=transition(opening,rows.isEmpty()?null:(HR_Attendance_Log__c)rows[0],shift,policy,stamp,kioskSource);
+        HR_Operations.save(next.mark,System.Label.HR_ASI_ERR_MARK);
+        return new Map<String,Object>{'name'=>String.join(new List<String>{employee.HR_First_Name__c,employee.HR_Last_Name__c},' ').trim(),'event'=>next.label,'at'=>stamp,'zone'=>String.isBlank(site?.HR_Timezone__c)?UserInfo.getTimeZone().getID():site.HR_Timezone__c};
+    }
+    public class Transition {
+        public HR_Attendance_Log__c mark;
+        public String label;
+        private Transition(HR_Attendance_Log__c entry,String eventName){mark=entry;label=eventName;}
+    }
+    public static Transition transition(HR_Attendance_Log__c opening,HR_Attendance_Log__c current,HR_Shift__c shift,HR_Policy_Config__c policy,Datetime stamp,Boolean kioskSource){
+        if(current==null){opening.HR_Four_Required__c=true;if(kioskSource){opening.HR_Source__c=HR_ConfigService.getText('KioskSource');}return new Transition(opening,System.Label.HR_ASI_LBL_ENTRY);}
+        if(current.HR_Check_Out__c!=null){throw HR_Operations.problem(System.Label.HR_ASI_ERR_CLOSED);}
+        if(current.HR_Check_In__c==null || stamp<current.HR_Check_In__c || (current.HR_Lunch_Out__c==null && current.HR_Lunch_In__c!=null)){throw HR_Operations.problem(System.Label.HR_ASI_ERR_MARK);}
+        HR_Attendance_Log__c mark=new HR_Attendance_Log__c(Id=current.Id);
+        if(current.HR_Lunch_Out__c==null){mark.HR_Lunch_Out__c=stamp;return new Transition(mark,System.Label.HR_ASI_LBL_LUNCH_OUT);}
+        if(stamp<current.HR_Lunch_Out__c){throw HR_Operations.problem(System.Label.HR_ASI_ERR_MARK);}
+        if(current.HR_Lunch_In__c==null){mark.HR_Lunch_In__c=stamp;mark.HR_Lunch_Excess__c=stamp>current.HR_Lunch_Out__c.addMinutes(policy.HR_Max_Lunch_Minutes__c.intValue());return new Transition(mark,System.Label.HR_ASI_LBL_LUNCH_IN);}
+        if(stamp<current.HR_Lunch_In__c){throw HR_Operations.problem(System.Label.HR_ASI_ERR_MARK);}mark.HR_Check_Out__c=stamp;mark.HR_Open_Key__c=null;
+        HR_CommercialAttendance.applyOvertime(shift,current,mark);return new Transition(mark,System.Label.HR_ASI_LBL_EXIT);
     }
 }
