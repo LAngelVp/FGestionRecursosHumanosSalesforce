@@ -7,9 +7,7 @@ import saved from '@salesforce/label/c.HR_ORG_MSG_POLICY';
 import invalid from '@salesforce/label/c.HR_ORG_ERR_POLICY';
 import save from '@salesforce/label/c.HR_GEN_BTN_SAVE';
 import closeNow from '@salesforce/apex/HR_AttendanceCloseBatch.closeNow';
-import scheduleDaily from '@salesforce/apex/HR_AttendanceCloseBatch.scheduleDaily';
 import closeDay from '@salesforce/label/c.HR_ASI_BTN_CLOSE_DAY';
-import schedule from '@salesforce/label/c.HR_ASI_BTN_SCHEDULE';
 import scheduled from '@salesforce/label/c.HR_ASI_MSG_CLOSE';
 import scheduleMail from '@salesforce/apex/HR_ReceiptDeliveryBatch.scheduleMail';
 import processMail from '@salesforce/apex/HR_ReceiptDeliveryBatch.process';
@@ -24,16 +22,19 @@ import newHoliday from '@salesforce/label/c.HR_ASI_BTN_HOLIDAY';
 import {openDialog,fieldNames,labels as common} from 'c/hrEnterpriseUi';
 import {refreshApex} from '@salesforce/apex';
 import expiry from '@salesforce/apex/HR_ContractExpiryBatch.launch';
-import scheduleExpiry from '@salesforce/apex/HR_ContractExpiryBatch.scheduleAlerts';
 import expiryLabel from '@salesforce/label/c.HR_EMP_BTN_EXPIRY';
-import scheduleExpiryLabel from '@salesforce/label/c.HR_EMP_BTN_SCHEDULE_EXPIRY';
 import devicesLabel from '@salesforce/label/c.HR_ASI_HDR_DEVICES';
+import startup from '@salesforce/label/c.HR_ORG_HDR_STARTUP';
+import roles from '@salesforce/label/c.HR_ORG_HDR_ROLES';
+import catalogs from '@salesforce/label/c.HR_ORG_HDR_CATALOGS';
 
 export default class HrAdminSettings extends LightningElement {
-    labels={title,save,closeDay,schedule,mailSchedule,mailProcess,holidayTitle,newHoliday,expiryLabel,scheduleExpiryLabel,devicesLabel,...common}; object=policy; country=''; record; busy=false; error='';
+    labels={title,save,closeDay,mailSchedule,mailProcess,holidayTitle,newHoliday,expiryLabel,devicesLabel,startup,roles,catalogs,...common}; object=policy; country=''; record; busy=false; error='';
+    refreshHealth(){return this.template.querySelector('c-hr-control-center')?.refreshHealth();}
+    initialized(){this.read(this.country);}
     @wire(calendar,{nation:'$country'}) holidays;
     async holiday(event){const id=event.currentTarget.dataset.id;const result=await openDialog(id?common.HR_GEN_BTN_EDIT:newHoliday,{objectName:'HR_Holiday__c',recordId:id,fields:fieldNames('Name Date Country_Code Branch Is_Active'),defaults:id?{}:{HR_Country_Code__c:this.country},requiredFields:fieldNames('Name Date Country_Code')});if(result?.saved)await refreshApex(this.holidays);}
-    async close(event){if(this.busy)return;this.busy=true;try{await ({schedule:scheduleDaily,close:closeNow,mailSchedule:scheduleMail,mailProcess:processMail,expiry,scheduleExpiry}[event.target.name])();this.dispatchEvent(new ShowToastEvent({title:scheduled,variant:'success'}));}catch(failure){this.error=failure?.body?.message||invalid;}finally{this.busy=false;}}
+    async close(event){if(this.busy)return;this.busy=true;try{await ({close:closeNow,mailSchedule:scheduleMail,mailProcess:processMail,expiry}[event.target.name])();this.dispatchEvent(new ShowToastEvent({title:scheduled,variant:'success'}));}catch(failure){this.error=failure?.body?.message||invalid;}finally{this.busy=false;}}
     @wire(getObjectInfo,{objectApiName:policy}) info;
     get countryLabel(){return this.info.data?.fields.HR_Country__c.label;}
     get fields(){return ['Company_Legal_Name','Company_Tax_ID','Employer_Registration','Company_Address','Expiry_Days','Overtime_Factor','Tolerance_Minutes','Absence_Cutoff_Minutes','Max_Lunch_Minutes','Tardies_Per_Absence','Absence_Penalty_Type','Absence_Penalty_Value','Department_Stage','HR_Stage','HR_User','Director_Stage','Director_User','Notify_Internal','Notify_Email','Geo_Enabled','Max_Pin_Failures'].map(key=>{const name=`HR_${key}__c`;return {name,value:this.record?.[name]};});}

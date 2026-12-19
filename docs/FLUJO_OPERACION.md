@@ -1,6 +1,34 @@
 # Operación de RH de punta a punta
 
-Guía de roles y disparadores para `ScrathPracticas`. El origen de cada paso es un registro Salesforce, no una copia en una hoja de cálculo. La [spec cerrada de Fase 5](specs/SPEC_FASE_5_UX_EMPRESARIAL.md) registra las capacidades desplegadas y sus pruebas.
+Guía comercial de instalación y operación. Las verificaciones remotas de este proyecto se realizan exclusivamente en `ScrathPracticas`; los nombres del siguiente ejemplo son ilustrativos.
+
+## Instalación limpia en un sandbox
+
+Desde la raíz del proyecto, con Node y Salesforce CLI (`sf`) instalados, use un alias **ya autenticado** y un operador autorizado para desplegar metadata, consultar el usuario y asignar permisos. Para instalar y habilitar Administración RH al usuario conectado:
+
+```bash
+node scripts/install_client_sandbox.cjs --target-org SandboxCliente
+```
+
+Para un administrador distinto, añada `--admin-user` seguido de su **username Salesforce**, no de un alias ni de un correo alternativo. El [instalador](../scripts/install_client_sandbox.cjs) verifica `Organization.IsSandbox`, liga las operaciones al Id y usuario autenticados y comprueba la asignación al terminar. No acepta producción ni una Developer Edition no sandbox. Si el despliegue acaba pero la asignación falla, corrija licencia/permisos y repita: no se duplican asignaciones. No se piden credenciales por consola ni se imprimen datos de autenticación.
+
+El comando despliega la metadata de `force-app`, incluidas sus configuraciones predeterminadas. **No ejecuta el BAT 05**, no crea registros demo, no inicializa datos operativos y no programa procesos. No use el verificador de releases de prácticas como instalador comercial. El país y las reglas de simulación no sustituyen la configuración laboral/fiscal que el cliente debe validar antes de operar.
+
+## Primer arranque desde Configuración RH
+
+1. Abra **Recursos humanos → Configuración RH → Arranque y automatizaciones**. Revise los seis pilares. **Inicializar espacio de trabajo** crea solo la política base ausente y programa cierre de asistencia y alertas de contratos con las expresiones configuradas en CMDT. Repetir no crea más registros ni sobrescribe ajustes. Un valor por defecto en memoria no cuenta como política creada. En este modelo, «política lista» significa que existe la fila base efectiva de empresa/país con parámetros operativos válidos, no que se activaron todas sus funciones opcionales.
+2. En **Sucursales y turnos**, cree o edite sucursales, geocercas y horarios. Las coordenadas se introducen en pareja; el radio se expresa en metros. Se admiten turnos que terminan al día siguiente. Seleccione los días laborales reales. Desactive una sucursal que ya no se utilice en vez de borrarla. Complete branding y reglas en la pestaña de política del país; festivos y tablets conservan sus propios paneles.
+3. En **Usuarios y roles RH**, busque por nombre o correo, navegue por páginas y seleccione explícitamente a la persona. Las casillas modifican **asignaciones directas**: no quitan acceso heredado de un perfil o grupo. El operador necesita `HR_Manage_Enterprise` y autorización nativa de Salesforce para asignar ese set al usuario. No se concede `Manage Users`, `Modify All Data` ni una excepción a `USER_MODE` para eludir estas restricciones. Nadie puede retirarse su propio `HR_Admin_PS` desde el panel. Tras un cambio se encola la evidencia de alta/baja en una transacción separada; «encolada» no equivale a «ya persistida». Una licencia incompatible requiere otro usuario o una licencia adecuada, no más FLS.
+4. En **Invitados de Experience**, solo se ofrece el set de una clase del kiosko, nunca un rol interno. Si no existe asignación directa pero el perfil del invitado tiene acceso a `HR_PublicKioskService`, el semáforo también puede indicar **Listo**. Si Salesforce no permite asignar un set al Guest, use los tres pasos guiados de Experience. No conceda acceso a objetos RH. La comprobación no publica el sitio, no certifica el resto de los permisos de un perfil y no sustituye la prueba física en una tablet.
+5. Cada tarjeta de automatización muestra estado, expresión de CMDT, próxima ejecución y zona del horario existente. **Pausar** elimina solo la programación identificada por el nombre reservado del proceso RH: no cancela un Batch de negocio que ya esté en marcha. **Activar** vuelve a programar con la expresión configurada y la zona horaria del operador. Si una expresión vigente difiere, revise antes de pausar y activar. No reutilice los nombres de estos dos jobs para procesos externos. El envío periódico de recibos sigue siendo una operación separada y no se activa al inicializar.
+
+El semáforo comprueba filas visibles al operador. **Pendiente** indica que no encontró el requisito; **Requiere revisión** cubre preparación parcial, disparidad de horarios o imposibilidad de verificar una lectura. No amplíe permisos globales solo para obtener seis indicadores verdes. Consulte los [gates de entrega](PROGRESS.md) para distinguir la regresión real del ensayo local del instalador.
+
+**Aceptación de esta versión:** en `ScrathPracticas`, 1534/1534 componentes, 155/155 pruebas, mínimo individual 87 % en 52 clases y dos verificaciones de la demo sin escrituras. El instalador comercial no ejecuta esas semillas: sus 6/6 pruebas se hicieron con CLI simulada, sin otro destino remoto.
+
+## Recorrido operativo
+
+El origen de cada paso es un registro Salesforce, no una copia en una hoja de cálculo. La [spec de Fase 5](specs/SPEC_FASE_5_UX_EMPRESARIAL.md) conserva la evidencia histórica de ese flujo.
 
 ```mermaid
 flowchart LR
@@ -83,7 +111,7 @@ En la ficha del empleado, **Créditos y descuentos** permite a RH/Nómina regist
 
 ### Activación de tablets en Experience Cloud
 
-1. **Publicar el componente.** En Experience Builder, añadir **Kiosko checador** a la página HTTPS prevista. En el perfil invitado de ese sitio, habilitar únicamente la clase `HR_PublicKioskService` para el kiosko (o asignar `HR_Kiosk_Guest_PS` si esa org lo admite). No conceder acceso a `HR_TabletGateway`, objetos, campos o filas de RH. Publicar según el procedimiento del cliente. No se requiere OAuth, una aplicación cliente, un usuario técnico ni una sesión Salesforce en la tablet.
+1. **Publicar el componente.** En Experience Builder, añadir **Kiosko checador** a la página HTTPS prevista. En **Configuración RH → Usuarios y roles RH → Invitados de Experience**, seleccionar al invitado de ese sitio y asignar `HR_Kiosk_Guest_PS` si esa org lo admite. Si lo impide, el administrador del sitio puede habilitar únicamente `HR_PublicKioskService` en el perfil invitado. No conceder acceso a `HR_TabletGateway`, objetos, campos o filas de RH. Publicar según el procedimiento del cliente. No se requiere OAuth, una aplicación cliente, un usuario técnico ni una sesión Salesforce en la tablet.
 2. **Vincular la tablet.** En **Configuración RH → Dispositivos kiosko**, RH registra una tablet y su sucursal activa. Copiar el token que se muestra una sola vez. En el navegador gestionado, abrir la página, introducirlo y confirmar que aparece la sucursal correcta. Si la política activa GPS, configurar coordenadas y radio positivo y permitir ubicación precisa. La sucursal nunca se elige desde la página pública.
 3. **Probar y operar.** Introducir el PIN en la sucursal autorizada. Verificar Entrada, Salida a comer, Regreso de comer y Salida; el quinto intento no reabre la jornada. Verificar también el rechazo fuera de radio y, con una tablet de prueba, tras revocarla en RH. **Desvincular tablet** solo elimina el token local. Ante pérdida o copia, revocar en RH y emitir uno nuevo; no reactivar el token comprometido.
 

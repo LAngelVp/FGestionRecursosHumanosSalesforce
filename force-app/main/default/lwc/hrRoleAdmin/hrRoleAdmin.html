@@ -1,0 +1,11 @@
+<template>
+    <section class="slds-p-vertical_medium" aria-busy={saving}><h2 class="slds-text-heading_medium">{labels.title}</h2>
+        <div class="slds-grid slds-wrap slds-gutters_small slds-grid_vertical-align-end slds-m-top_small">
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2"><lightning-radio-group type="button" label={labels.title} variant="label-hidden" options={types} value={mode} onchange={switchMode} disabled={saving}></lightning-radio-group></div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2"><lightning-input type="search" label={labels.searchLabel} value={search} oncommit={filter} disabled={saving}></lightning-input></div>
+        </div>
+        <div class="slds-grid slds-wrap slds-gutters_small slds-grid_vertical-align-end slds-m-vertical_medium"><div class="slds-col slds-grow"><lightning-combobox lwc:if={people} label={labels.searchLabel} value={selected} options={choices} onchange={selectUser} disabled={saving}></lightning-combobox><p lwc:elseif={page.data}>{labels.empty}</p></div><div class="slds-col slds-grow-none"><lightning-button-group><lightning-button-icon name="prev" icon-name="utility:chevronleft" title={labels.previous} alternative-text={labels.previous} onclick={navigate} disabled={noPrev}></lightning-button-icon><lightning-button-icon name="next" icon-name="utility:chevronright" title={labels.next} alternative-text={labels.next} onclick={navigate} disabled={noNext}></lightning-button-icon></lightning-button-group></div></div>
+        <template lwc:if={person}><h3 class="slds-text-heading_small">{person.name}</h3><p class="slds-text-color_weak">{person.email}</p><fieldset class="slds-m-top_small"><legend class="slds-assistive-text">{labels.title}</legend><template for:each={roles} for:item="role"><div key={role.key} class="slds-border_bottom slds-p-vertical_x-small"><lightning-input type="checkbox" name={role.key} label={role.label} checked={role.assigned} disabled={role.disabled} onchange={toggle}></lightning-input></div></template></fieldset></template>
+        <p role="alert" class="slds-text-color_error">{fault}</p><p aria-live="polite">{message}</p>
+    </section>
+</template>

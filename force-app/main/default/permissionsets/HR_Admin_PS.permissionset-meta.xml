@@ -78,6 +78,9 @@
     <classAccesses><apexClass>HR_ContractExpiryBatch</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>HR_KioskDevices</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>HR_CommercialPayroll</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_ControlCenterService</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_RoleAdminService</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_OrgCatalogService</apexClass><enabled>true</enabled></classAccesses>
     <customPermissions>
         <enabled>true</enabled>
         <name>HR_Approve_Leave</name>

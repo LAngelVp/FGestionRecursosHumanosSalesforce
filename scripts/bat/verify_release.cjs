@@ -16,7 +16,7 @@ function runBat(job) {
     const started = Date.now();
     const progress = setInterval(() => console.log(`BAT ${job}: en curso (${Math.floor((Date.now()-started)/1000)} s)`), 3000);
     return new Promise(resolve => {
-        const child = execFile('cmd.exe', ['/d','/c',`scripts\\bat\\${bats[job]}`], {cwd:root,windowsHide:true,encoding:'utf8',maxBuffer:32*1024*1024,env:{...process.env,CI:'true',SF_USE_PROGRESS_BAR:'false',FORCE_COLOR:'0'}}, (error, stdout, stderr) => {
+        const child = execFile('cmd.exe', ['/d','/c',`scripts\\bat\\${bats[job]}`], {cwd:root,windowsHide:true,encoding:'utf8',maxBuffer:32*1024*1024,env:{...process.env,CI:'true',SF_USE_PROGRESS_BAR:'false',GIT_TERMINAL_PROMPT:'0',FORCE_COLOR:'0',HR_RELEASE_JSON:'1',HR_RETIRE_KIOSK_TRANSPORT:'0'}}, (error, stdout, stderr) => {
             clearInterval(progress);
             resolve({error, stdout, stderr, status:error ? (Number.isInteger(error.code) ? error.code : 1) : 0});
         });
@@ -29,6 +29,15 @@ for (const [index, job] of jobs.entries()) {
     const result = await runBat(job);
     const text = ((result.stdout||'')+'\n'+(result.stderr||'')).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'');
     console.log(`BAT ${job}: ${result.status}`);
+    let deploy;
+    if(job==='01'){
+        try{deploy=JSON.parse(result.stdout.trim());}catch{if(result.status===0)throw Error('BAT 01: respuesta de despliegue no verificable');}
+        if(result.status!==0&&deploy){
+            const failures=deploy.result?.details?.componentFailures||deploy.data?.details?.componentFailures||[];
+            for(const issue of [failures].flat().slice(0,30))console.error(`${issue.componentType||''} ${issue.fullName||''}: ${issue.problem||''}`.replace(/https?:\/\/\S+|[\w.%+-]+@[\w.-]+|\b[\da-zA-Z]{15}(?:[\da-zA-Z]{3})?\b/g,'[omitido]').slice(0,450));
+            if(deploy.name&&/^[\w.]+$/.test(deploy.name))console.error('CLI:',deploy.name);
+        }
+    }
     if(result.status!==0) {
         for(const safe of ['Destino o conexion no verificados.','Destino no autorizado: no se pudo acreditar una org de practicas.','ECONNRESET','ETIMEDOUT','ENOTFOUND','ECONNREFUSED','ENOBUFS','EACCES','ENOENT','INVALID_SESSION_ID','REQUEST_LIMIT_EXCEEDED','Failed to refresh auth token'])if(text.includes(safe)||result.error?.code===safe)console.error(safe);
         for(const match of text.matchAll(/\bError\s*\(([A-Za-z0-9_]{2,64})\)/g))console.error('CLI:',match[1]);
@@ -36,7 +45,7 @@ for (const [index, job] of jobs.entries()) {
         for(const line of [...new Set(diagnostics)].slice(0,40))console.error(line.replace(/\b[\w.%+-]+@[\w.-]+\b|\b[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?\b/g,'[omitido]').trim().slice(0,460));
         process.exit(result.status||1);
     }
-    if(job==='01'){assert.match(text,/\bSucceeded\b/);console.log('Succeeded', [...text.matchAll(/([\d,]+\/[\d,]+)\s*\(100%\)/g)].at(-1)?.[1]||'');}
+    if(job==='01'){if(deploy){const d=deploy.result;assert.equal(deploy.status,0);assert.equal(d.status,'Succeeded');assert.equal(d.success,true);assert.equal(d.done,true);assert.ok(Number.isInteger(d.numberComponentsTotal)&&d.numberComponentsTotal>0);assert.equal(d.numberComponentsDeployed,d.numberComponentsTotal);console.log(`Succeeded ${d.numberComponentsDeployed}/${d.numberComponentsTotal}`);}else{assert.match(text,/\bSucceeded\b/);console.log('Succeeded', [...text.matchAll(/([\d,]+\/[\d,]+)\s*\(100%\)/g)].at(-1)?.[1]||'');}}
     if(job==='03'){
         assert.match(text,/Outcome\s+Passed/);assert.match(text,/Pass Rate\s+100%/);
         const coverage=new Map([...text.matchAll(/^\s*(HR_\w+)\s+(\d+)%/gm)].map(match=>[match[1],Number(match[2])]));

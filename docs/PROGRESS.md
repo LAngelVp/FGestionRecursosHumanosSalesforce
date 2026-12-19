@@ -2,7 +2,7 @@
 
 Destino exclusivo: `ScrathPracticas`. Un archivo presente no equivale a un componente desplegado. Una fase se cierra con auditoría de fuentes, despliegue y pruebas de org satisfactorios; no se inicia código de la siguiente antes del cierre.
 
-**Fases 0 a 5 cerradas.** Su último paquete fue `Succeeded` (858/858), con cuatro permisos de negocio y `RunLocalTests` en verde (78/78). Las 31 clases HR ejecutables tuvieron entre **94 % y 100 %**; org completa: **78 %**. Para el estado de la iteración actual, véase **Fase 6** más abajo.
+Las fases anteriores conservan sus propios contadores históricos. La entrega actual es el [Centro de Control de Fase 9](specs/SPEC_FASE_9_CENTRO_CONTROL.md); sus gates no se infieren de los resultados de Fase 8.
 
 ## Base documental
 
@@ -117,6 +117,23 @@ La tabla anterior corresponde al cierre original de Fase 8. Para esta revisión 
 | BAT 05, primera y segunda ejecución | Ambas código 0: `Presentacion verificada sin escrituras.` |
 
 Las pruebas con `System.runAs` y usuario mínimo contrastan vinculación, revocación, PIN, geocerca, jornada completa, quinto marcaje, bloqueo por dispositivo, reducción de escrituras de última actividad, evidencia y proyección exacta sin callouts. El gateway privilegia solo consultas y escrituras fijas; el flujo interno sigue en `USER_MODE`. Las pruebas no equivalen a una sesión Guest real en un sitio publicado ni a una medición de concurrencia física.
+
+## Fase 9 | Centro de control comercial (CERRADA)
+
+Base: `0a31f116b426a4ebfc9a585843e1ef47c739d111`. La [especificación previa](specs/SPEC_FASE_9_CENTRO_CONTROL.md) y la [guía de instalación y primer arranque](FLUJO_OPERACION.md) distinguen el instalador sin seed del verificador exclusivo de prácticas.
+
+| Área | Evidencia |
+|---|---|
+| Generación | `python scripts/metadata/phase9.py` y `--check` sin diferencias. Consultas, parámetros y etiquetas en metadata; accesos a los tres servicios nuevos solo en `HR_Admin_PS`. |
+| Instalador de sandbox | 6/6 pruebas Node aprobadas con CLI simulada. Incluyen dos invocaciones del ejecutable con PATH aislado, comprobación del destino, administrador alternativo, rechazo de producción e instalación sin seed ni asignación duplicada. No se instaló en una org de cliente. |
+| BAT 01 y 02 | `Succeeded` **1534/1534**, permisos código **0** en `ScrathPracticas`. El verificador ordinario desactiva expresamente la migración destructiva heredada y lee el JSON del despliegue. |
+| BAT 03 | Código 0, `Passed`, **155/155** pruebas (100 %, cero fallos). **52** clases HR ejecutables con mínimo individual **87 %**; **15** triggers al **100 %**; cobertura global de la org **83 %**. |
+| BAT 05, primera ejecución | Código 0: `Presentacion verificada sin escrituras.` |
+| BAT 05, segunda ejecución | Código 0: `Presentacion verificada sin escrituras.` |
+
+Arranque comprueba seis pilares. Los horarios de asistencia y vencimientos se administran por nombre reservado y cron de CMDT. Roles valida la identidad en servidor, protege el permiso propio y encola auditoría solo tras un cambio efectivo. Catálogos valida coordenadas, radios, turnos nocturnos, tolerancia y días laborales en `USER_MODE`.
+
+**Límites de verificación:** no se publicó un sitio Experience ni se inspeccionó visualmente Lightning autenticado. El editor local señaló `LWC1072` en dos plantillas; la raíz y el anidamiento en disco son válidos y Metadata API compiló ambos bundles en el despliegue acreditado.
 
 ## Evidencia histórica de Fase 0
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<label>CCUsers</label>
+<protected>false</protected>
+    <values><field>Object_API_Name__c</field><value xsi:type="xsd:string">User</value></values>
+    <values><field>Fields_CSV__c</field><value xsi:type="xsd:string">Id,Name,Email,UserType</value></values>
+    <values><field>Query_Limit__c</field><value xsi:type="xsd:double">26</value></values>
+    <values><field>Is_Active__c</field><value xsi:type="xsd:boolean">true</value></values>
+    <values><field>Where_Clause__c</field><value xsi:type="xsd:string">IsActive = :active AND UserType IN :kinds</value></values>
+    <values><field>Order_By__c</field><value xsi:type="xsd:string">Id ASC</value></values>
+    <values><field>Optional_Filters__c</field><value xsi:type="xsd:string">Name LIKE :needle|Email LIKE :needle;Id &gt; :cursor</value></values>
+</CustomMetadata>

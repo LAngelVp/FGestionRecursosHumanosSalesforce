@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<label>CCRoles</label>
+<protected>false</protected>
+    <values><field>Config_Key__c</field><value xsi:type="xsd:string">CCRoles</value></values>
+    <values><field>Config_Value__c</field><value xsi:type="xsd:string">{"admin":"HR_Admin_PS","payroll":"HR_Nomina_PS","leader":"HR_Gerente_PS","employee":"HR_Empleado_PS","kiosk":"HR_Kiosk_PS","guest":"HR_Kiosk_Guest_PS"}</value></values>
+    <values><field>Module__c</field><value xsi:type="xsd:string">Operacion</value></values>
+    <values><field>Is_Active__c</field><value xsi:type="xsd:boolean">true</value></values>
+</CustomMetadata>
