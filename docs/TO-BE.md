@@ -1,50 +1,42 @@
-# TO-BE: sistema nativo de recursos humanos
+# TO-BE: distribución comercial y evolución
 
-Salesforce será la fuente única de verdad. El empleado (ESS), el responsable de equipo (MSS), RH y nómina operarán sobre registros compartidos explícitamente, no sobre copias. Las dependencias externas solo recibirán el mínimo necesario por canales autenticados.
-
-## Expediente y organización
+**Objetivo:** una empresa que ya licencia Salesforce a sus líderes puede instalar Core HR, cargar su estructura, delegar vacaciones y acuses y emitir cartas sin contratar checador ni nómina. El [AS-IS](AS-IS.md) define lo que ya existe. Esta hoja de ruta no acredita una versión Managed, una integración productiva ni una autorización de licenciamiento.
 
 ```mermaid
 flowchart LR
-    Alta[RH registra alta] --> Empleado[Empleado y posición]
-    Empleado --> Directorio[Directorio con FLS]
-    Empleado --> Files[Contratos y Salesforce Files]
-    Empleado --> Evidencia[Auditoría de alta y cambios sensibles]
+    Sponsor[Administrador del cliente] --> Install[Instalación Core HR]
+    Install --> Setup[Branding y roles mínimos]
+    Setup --> Lead[Líder con licencia]
+    Lead --> Scope[Empleados de su equipo sin User]
+    Scope --> Work[Vacaciones y acuses delegados]
+    Scope --> Desk[Solicitudes y documentos]
+    Work --> Audit[Evidencia del actor y beneficiario]
+    Desk --> Audit
 ```
 
-## Asistencia y vacaciones
+## Fase 10: criterio de salida
+
+| Prioridad | Entrega propuesta | Prueba de aceptación antes de venderla |
+|---|---|---|
+| 1 | Importador CSV/Excel para sucursales, departamentos, puestos y empleados. Vista previa, mapeo, errores por fila y claves externas. | Ensayar alta, actualización, duplicados, jerarquía cíclica y reintento sin duplicar; permisos mínimos, volúmenes del cliente y trazas sin valores personales. No usar el seed como migración. |
+| 2 | Dashboard sólo Core: plantilla activa, altas/bajas, vacantes, antigüedad, acuses y solicitudes pendientes. | Conciliar denominador, fecha de corte y ámbito del lector con registros; probar una empresa sin un solo marcaje o periodo de nómina. |
+| 3 | Remitente corporativo verificado (`Org-Wide Email Address`), entregabilidad y operación de rebotes. | En entorno expresamente autorizado, render real de ambos PDF con identidad mínima; recepción en buzón controlado, remitente correcto, consentimiento y ausencia de destinatarios libres. |
+| 4 | Namespace, paquete Managed 2GP, instalación y upgrade reproducible. | Beta en org virgen representativa; postinstalador sin demo ni permisos masivos, resolución con namespace, primera asignación de RH, upgrade que conserva política y bandas. Seguir la [guía 2GP](GUIA_EMPAQUETADO_2GP.md). |
+
+## Evolución opcional
 
 ```mermaid
-flowchart LR
-    ESS[Autoservicio ESS] --> Registro[Marcaje contra turno]
-    ESS --> Saldo[Validar días disponibles]
-    Saldo --> MSS[Decisión del jefe MSS]
-    MSS --> RH[Decisión RH]
-    RH --> Consumo[Actualizar saldo una sola vez y auditar]
-    Registro --> Incidencia[Incidencias del periodo]
+flowchart TB
+    Core[Core HR verificado] --> F10[Importación, dashboard, correo y 2GP]
+    F10 --> Pilot[Piloto de cliente autorizado]
+    Pilot --> Bio[Add-on checador y biométricos]
+    Pilot --> Pay[Add-on nómina operativa]
+    Bio --> Trace[Conciliación de incidencias]
+    Trace --> Pay
+    Pay --> Fiscal[PAC y CFDI 4.0]
+    Pay --> Bank[Layouts y conciliación bancaria]
 ```
 
-## Nómina e integraciones
+**Mediano plazo.** Para asistencia: contrato de eventos del proveedor, identidad del dispositivo, zona del turno, duplicados, desconexiones, revocación, capacidad y tratamiento legal de datos biométricos. Para nómina: cálculo fiscal validado por ejercicio, pruebas de timbrado/cancelación con PAC, correlación y reintentos, layouts por banco y conciliación; usar Named/External Credentials, no secretos en CMDT. Activar por cliente con set y switch sólo tras homologación. Ningún add-on puede convertirse en requisito para altas, vacaciones o expedientes Core.
 
-```mermaid
-flowchart LR
-    Periodo[Periodo e incidencias] --> Batch[Batch con reglas fiscales versionadas]
-    Batch --> Recibo[Recibo y conceptos]
-    Recibo --> Cola[Queueable por proveedor]
-    Cola --> PAC[PAC o banco por Named Credential]
-    PAC --> Estado[Correlación y estado de integración]
-    Estado --> PDF[PDF privado y Salesforce Files]
-```
-
-## Talento y analítica
-
-```mermaid
-flowchart LR
-    Vacante[Vacante y candidato] --> Kanban[Postulación por etapa]
-    Kanban --> Contratado[Contratación]
-    Contratado --> Onboarding[Alta y tareas una sola vez]
-    Onboarding --> Carrera[Desempeño y capacitación]
-    Carrera --> Indicadores[People Analytics con acceso del lector]
-```
-
-Reglas, límites y rutas de ejecución en metadata, mensajes en Custom Labels y secretos fuera del repositorio. La evidencia crítica será de solo anexado para los usuarios de la aplicación; no se pretende garantizar inmutabilidad frente a un administrador capaz de cambiar metadata. Los cierres y comunicaciones masivas serán asíncronos, correlacionables y reintentables sin duplicar movimientos.
+**Decisiones previas al piloto:** confirmar la SKU, los términos Salesforce y quién puede efectuar cada operación delegada; definir política de retención/almacenamiento de Files, riesgos de correo y muestras de accesibilidad en escritorio y móvil. La validación LWC mejora la captura pero no sustituye FLS, sharing, invariantes Apex ni revisiones legales. No se autoriza ninguna operación sobre Dev Hub, PAC, banco u org de cliente en el cierre actual.

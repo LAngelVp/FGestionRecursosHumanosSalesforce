@@ -17,12 +17,13 @@ import running from '@salesforce/label/c.HR_CAP_LBL_RUNNING';
 import capacity from '@salesforce/label/c.HR_CAP_LBL_CAPACITY';
 import manage from '@salesforce/customPermission/HR_Manage_Enterprise';
 import course from '@salesforce/schema/HR_Training_Course__c';
-import {labels,col,rowActions,action,openDialog,fieldNames,choice} from 'c/hrEnterpriseUi';
+import {labels,col,rowActions,action,openDialog,fieldNames,choice,controlProps,validateContainer} from 'c/hrEnterpriseUi';
 
 export default class HrTrainingCatalog extends LightningElement {
+    controls=controlProps;
     labels={...labels,suite,publicCatalog,admin,rosterTitle,members,gradeLabel,capacity}; canManage=Boolean(manage); text=''; busy=false; message='';courseId;@wire(roster,{courseId:'$courseId'}) attendees;
     selectCourse(event){this.courseId=event.currentTarget.dataset.id;}
-    async score(event){const id=event.currentTarget.dataset.id;const result=await openDialog(gradeLabel,{prompt:labels.HR_CAP_LBL_SCORE,promptType:'number',errorLabel:labels.HR_CAP_ERR_PROGRESS,command:(_,value)=>grade({courseId:this.courseId,enrollmentId:id,score:value===''?null:Number(value)})});if(result?.saved)await refreshApex(this.attendees);}
+    async score(event){const id=event.currentTarget.dataset.id;const result=await openDialog(gradeLabel,{prompt:labels.HR_CAP_LBL_SCORE,promptType:'number',promptRequired:true,errorLabel:labels.HR_CAP_ERR_PROGRESS,command:(_,value)=>grade({courseId:this.courseId,enrollmentId:id,score:Number(value)})});if(result?.saved)await refreshApex(this.attendees);}
     get published(){const rules=this.config.data||{};return this.rows.filter(row=>[rules.CoursePublished,rules.CourseRunning].includes(row.HR_Status__c));}
     @wire(catalog,{text:'$text'}) courses;
     @wire(tracking) mine;
@@ -34,10 +35,10 @@ export default class HrTrainingCatalog extends LightningElement {
         disabled:this.busy||!this.mine.data||ids.has(row.Id)||![states.CoursePublished,states.CourseRunning].includes(row.HR_Status__c)||(row.HR_Max_Capacity__c!=null && (row.HR_Enrollment_Count__c||0)>=row.HR_Max_Capacity__c)}));}
     get memberships(){return this.mine.data||[];}
     get hasCourses(){return Boolean(this.published.length);}
-    search(event){this.text=event.target.value;}
+    search(event){if(validateContainer(event.currentTarget))this.text=event.target.value;}
     async reload(){await Promise.all([refreshApex(this.courses),refreshApex(this.mine)]);}
     async edit(event){const id=event.currentTarget.dataset.id;const result=await openDialog(id?labels.HR_GEN_BTN_EDIT:labels.HR_CAP_BTN_NEW,{objectName:course.objectApiName,recordId:id,fields:fieldNames('Name Category Description Objectives Modality Instructor Duration_Hours Start_Date End_Date Max_Capacity Status Is_Mandatory Provider')});if(result?.saved){this.message=labels.HR_GEN_MSG_SAVED;await this.reload();}}
     async join(event){if(this.busy)return;this.busy=true;try{await enroll({courseId:event.currentTarget.dataset.id});this.message=labels.HR_CAP_MSG_SAVED;await this.reload();}catch(e){this.message=e?.body?.message||labels.HR_CAP_ERR_ENROLL;}finally{this.busy=false;}}
-    async progress(event){const {row,action:cmd}=event.detail;const finish=cmd.name==='finish';const result=await openDialog(cmd.label,{prompt:finish?labels.HR_CAP_LBL_SCORE:null,promptType:finish?'number':null,errorLabel:labels.HR_CAP_ERR_PROGRESS,
+    async progress(event){const {row,action:cmd}=event.detail;const finish=cmd.name==='finish';const result=await openDialog(cmd.label,{prompt:finish?labels.HR_CAP_LBL_SCORE:null,promptType:finish?'number':null,promptRequired:finish,errorLabel:labels.HR_CAP_ERR_PROGRESS,
         command:(_,score)=>advance({enrollmentId:row.Id,finish,score:finish&&score!==''?Number(score):null})});if(result?.saved){this.message=labels.HR_GEN_MSG_SAVED;await this.reload();}}
 }

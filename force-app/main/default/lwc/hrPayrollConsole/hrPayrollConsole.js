@@ -7,7 +7,7 @@ import summary from '@salesforce/apex/HR_PayrollConsoleController.summary';
 import concepts from '@salesforce/apex/HR_PayrollConsoleController.concepts';
 import exportConcepts from '@salesforce/apex/HR_PayrollConsoleController.exportConcepts';
 import closePeriod from '@salesforce/apex/HR_PayrollConsoleController.closePeriod';
-import { labels,openDialog,fieldNames,col } from 'c/hrEnterpriseUi';
+import {labels,openDialog,fieldNames,col,validateContainer} from 'c/hrEnterpriseUi';
 import period from '@salesforce/schema/HR_Payroll_Period__c';
 import grossField from '@salesforce/schema/HR_Payroll_Receipt__c.HR_Total_Perceptions__c';
 import deductionsField from '@salesforce/schema/HR_Payroll_Receipt__c.HR_Total_Deductions__c';
@@ -44,9 +44,9 @@ export default class HrPayrollConsole extends LightningElement {
     async detail(event){try{const rows=await concepts({receiptId:event.detail.row.Id});await openDialog(labels.HR_NOM_HDR_LINES,{tableRows:rows,tableColumns:[col(labels.HR_NOM_LBL_CONCEPT,'HR_Concept_Name__c'),col(labels.HR_VAC_LBL_TYPE,'HR_Line_Type__c'),col(labels.HR_NOM_LBL_AMOUNT,'HR_Total_Amount__c','currency')]});}catch{this.message=error;}}
     get disabled() { return this.busy || !this.periodId; }
     get hasRows() { return this.rows.length > 0; }
-    select(event) { this.periodId = event.detail.recordId || undefined; this.message = ''; }
+    select(event) { if(!validateContainer(event.currentTarget))return;this.periodId = event.detail.recordId || undefined; this.message = ''; }
     async command(event) {
-        if (this.disabled) return;
+        if (this.disabled || !validateContainer(this.template)) return;
         const action = event.currentTarget.name;
         this.busy = true; this.message = '';
         try {

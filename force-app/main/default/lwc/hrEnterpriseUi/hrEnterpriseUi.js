@@ -1,9 +1,11 @@
 import Dialog from 'c/hrEnterpriseDialog';
 import { labels } from './labels';
+import {validation} from './hrValidationRules';
+export {fieldRule,rules,inputProps,controlProps,messages,normalize,issue,recordErrors,validateContainer,describeInputs,readInputs,validFile} from './hrValidationRules';
 export { labels };
 export { core } from './coreLabels';
 export const employeeOptions = rows => (rows||[]).map(row=>({value:row.Id,label:[row.HR_First_Name__c,row.HR_Last_Name__c].filter(Boolean).join(' ')||row.Name}));
-export const openDialog = (heading, properties) => Dialog.open({ size: 'medium', label: heading, heading, ...properties });
+export const openDialog = (heading, properties) => Dialog.open({ size: 'medium', label: heading, heading, validation, ...properties });
 export const fieldNames = list => list.split(' ').map(key => key === 'Name' ? key : `HR_${key}__c`);
 export const col = (label, fieldName, type = 'text') => ({ label, fieldName, type });
 export const action = (label, name) => ({ label, name });
@@ -13,3 +15,4 @@ export const photoColumn = {label:labels.HR_EMP_LBL_PHOTO,type:'employeeAvatar',
 export const orgColumns = [col(labels.HR_EMP_LBL_POSITION, 'position'), col(labels.HR_EMP_LBL_DEPARTMENT, 'department'), col(labels.HR_VAC_LBL_STATUS, 'status'), col(labels.HR_EMP_LBL_EMAIL, 'email', 'email'), col(labels.HR_EMP_LBL_MODE, 'modality')];
 export const receiptColumns = [col(labels.HR_EMP_LBL_NUMBER, 'Name'), col(labels.HR_NOM_LBL_GROSS, 'HR_Total_Perceptions__c', 'currency'), col(labels.HR_NOM_LBL_DEDUCTIONS, 'HR_Total_Deductions__c', 'currency'), col(labels.HR_NOM_LBL_NET, 'HR_Net_Pay__c', 'currency')];
 export const choice = value => labels[`HR_GEN_LBL_OPT_${String(value).toUpperCase()}`] || value;
+export const attendanceTheme = (tokens,status) => ({[tokens.ontime]:'slds-theme_success',[tokens.tolerance]:'slds-theme_warning',[tokens.late]:'slds-theme_warning',[tokens.absent]:'slds-theme_error',[tokens.missing]:'slds-theme_error',[tokens.remote]:'slds-theme_info',[tokens.excused]:'slds-theme_info',[tokens.vacation]:'slds-theme_info'})[status] || '';

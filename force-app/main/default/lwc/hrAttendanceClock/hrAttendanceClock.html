@@ -3,7 +3,7 @@
     <lightning-record-form lwc:if={person.data} record-id={person.data.Id} object-api-name={employee} fields={shiftFields} mode="readonly"></lightning-record-form>
     <lightning-layout multiple-rows vertical-align="end">
         <lightning-layout-item padding="around-small"><lightning-input type="checkbox" label={labels.location} checked={useLocation} onchange={toggle} disabled={busy}></lightning-input></lightning-layout-item>
-        <lightning-layout-item padding="around-small"><lightning-button variant="brand" label={labels.punch} onclick={mark} disabled={busy}></lightning-button></lightning-layout-item>
+        <lightning-layout-item padding="around-small"><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" variant="brand" label={labels.punch} onclick={mark} disabled={busy}></lightning-button></lightning-layout-item>
     </lightning-layout>
     <p class="slds-p-horizontal_small" aria-live="polite">{message}</p>
     <h3 class="slds-text-heading_small slds-m-vertical_small">{labels.HR_ASI_HDR_HISTORY}</h3>

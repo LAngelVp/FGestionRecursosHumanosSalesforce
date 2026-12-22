@@ -1,9 +1,9 @@
 <template>
     <lightning-card title={labels.title} icon-name="standard:calculated_insights">
-        <lightning-button slot="actions" label={labels.HR_NOM_BTN_NEW} icon-name="utility:add" onclick={create}></lightning-button>
+        <lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" slot="actions" label={labels.HR_NOM_BTN_NEW} icon-name="utility:add" onclick={create}></lightning-button>
         <div class="slds-p-around_medium">
             <lightning-record-picker label={labels.periodLabel} object-api-name={objectName} value={periodId} disabled={busy} onchange={select}></lightning-record-picker>
-            <lightning-button-group class="slds-m-top_small">
+            <lightning-button-group class="slds-m-top_small slds-var-m-vertical_small slds-var-m-horizontal_x-small">
                 <lightning-button name="calculate" label={labels.startLabel} variant="brand" onclick={command} disabled={disabled}></lightning-button>
                 <lightning-button-icon name="refresh" icon-name="utility:refresh" title={labels.refresh} alternative-text={labels.refresh} onclick={command} disabled={disabled}></lightning-button-icon>
                 <lightning-button name="export" icon-name="utility:download" label={labels.exportLabel} onclick={command} disabled={disabled}></lightning-button>

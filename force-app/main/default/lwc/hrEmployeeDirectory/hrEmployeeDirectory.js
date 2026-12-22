@@ -7,11 +7,12 @@ import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
 import canManage from '@salesforce/customPermission/HR_Manage_Enterprise';
 import position from '@salesforce/schema/HR_Position__c';
 import statusField from '@salesforce/schema/HR_Employee__c.HR_Status__c';
-import { labels, col, fullNameColumn, photoColumn,rowActions, action, openDialog, fieldNames, choice } from 'c/hrEnterpriseUi';
+import {labels,col,fullNameColumn,photoColumn,rowActions,action,openDialog,fieldNames,choice,controlProps,validateContainer} from 'c/hrEnterpriseUi';
 import department from '@salesforce/schema/HR_Department__c';
 import employee from '@salesforce/schema/HR_Employee__c';
 
 export default class HrEmployeeDirectory extends NavigationMixin(LightningElement) {
+    controls=controlProps;
     labels = labels; canManage = Boolean(canManage); positionObject = position.objectApiName;
     departmentObject = department.objectApiName;
     columns = [photoColumn,col(labels.HR_EMP_LBL_CODE,'code'), fullNameColumn, col(labels.HR_EMP_LBL_DEPARTMENT,'department'),
@@ -32,10 +33,10 @@ export default class HrEmployeeDirectory extends NavigationMixin(LightningElemen
 
     get hasRows() { return Boolean(this.result.data?.length); }
     changeSurname(event) { this.draft = event.target.value; }
-    changeDepartment(event) { this.departmentId = event.detail.recordId || event.detail.value || null; this.positionId=null; }
-    changePosition(event) { this.positionId = event.detail.recordId || event.detail.value || null; }
-    changeStatus(event) { this.status = event.detail.value; }
-    submitSearch(event) { event.preventDefault(); this.surname = this.draft.trim(); }
+    changeDepartment(event) { if(!validateContainer(event.currentTarget))return;this.departmentId = event.detail.recordId || event.detail.value || null; this.positionId=null; }
+    changePosition(event) { if(validateContainer(event.currentTarget))this.positionId = event.detail.recordId || event.detail.value || null; }
+    changeStatus(event) { if(validateContainer(event.currentTarget))this.status = event.detail.value; }
+    submitSearch(event) { event.preventDefault(); if(validateContainer(event.currentTarget))this.surname = this.draft.trim(); }
     async create() { await this.edit(null, 'new'); }
     async edit(recordId, mode) {
         if (!this.canManage) return;

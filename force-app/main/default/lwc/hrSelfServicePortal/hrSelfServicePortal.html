@@ -19,13 +19,13 @@
                         <div class="slds-col"><dl class="slds-box"><dt>{labels.HR_VAC_LBL_ENTITLED}</dt><dd>{currentCredit.HR_Entitled_Days__c}</dd></dl></div>
                         <div class="slds-col"><dl class="slds-box"><dt>{labels.HR_VAC_LBL_TAKEN}</dt><dd>{currentCredit.HR_Taken_Days__c}</dd></dl></div>
                         <div class="slds-col"><dl class="slds-box"><dt>{labels.balance}</dt><dd>{currentCredit.HR_Available_Days__c}</dd></dl></div>
-                    </div><lightning-button label={labels.HR_VAC_BTN_NEW} variant="brand" onclick={submit} disabled={busy}></lightning-button>
+                    </div><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.HR_VAC_BTN_NEW} variant="brand" onclick={submit} disabled={busy}></lightning-button>
                     <template lwc:if={requests.error}><p role="alert">{labels.denied}</p></template>
                     <template lwc:elseif={hasMine}><lightning-datatable key-field="Id" columns={mineColumns} data={leaveRows} hide-checkbox-column></lightning-datatable></template>
                     <template lwc:elseif={requests.data}><p>{labels.empty}</p></template>
                 </lightning-tab>
                 <lightning-tab label={labels.team}>
-                    <lightning-combobox label={labels.HR_VAC_LBL_BENEFICIARY} options={options} value={selectedEmployee} onchange={selectEmployee}></lightning-combobox><template lwc:if={selectedEmployee}><c-hr-team-attendance employee-id={selectedEmployee}></c-hr-team-attendance><lightning-button label={labels.HR_VAC_BTN_NEW} onclick={submit}></lightning-button></template>
+                    <lightning-combobox label={labels.HR_VAC_LBL_BENEFICIARY} options={options} value={selectedEmployee} onchange={selectEmployee}></lightning-combobox><template lwc:if={selectedEmployee}><c-hr-team-attendance employee-id={selectedEmployee}></c-hr-team-attendance><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.HR_VAC_BTN_NEW} onclick={submit}></lightning-button></template>
                     <template lwc:if={pending.error}><p role="alert">{labels.denied}</p></template>
                     <template lwc:elseif={hasTeam}><lightning-datatable key-field="Id" columns={teamColumns} data={pending.data} onrowaction={resolve} hide-checkbox-column></lightning-datatable></template>
                     <template lwc:elseif={pending.data}><p>{labels.empty}</p></template>

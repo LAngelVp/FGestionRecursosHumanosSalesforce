@@ -5,7 +5,7 @@ import identity from '@salesforce/apex/HR_Operations.identity';
 import requiresLocation from '@salesforce/apex/HR_AttendanceService.requiresLocation';
 import employee from '@salesforce/schema/HR_Employee__c';
 import shift from '@salesforce/schema/HR_Employee__c.HR_Shift__c';
-import {labels,col} from 'c/hrEnterpriseUi';
+import {labels,col,validateContainer} from 'c/hrEnterpriseUi';
 import selfPunch from '@salesforce/apex/HR_AttendanceService.selfPunch';
 import punch from '@salesforce/label/c.HR_ASI_BTN_PUNCH';
 import title from '@salesforce/label/c.HR_ASI_HDR_CLOCK';
@@ -27,7 +27,7 @@ export default class HrAttendanceClock extends LightningElement {
     message = '';
     toggle(event) { this.useLocation = event.target.checked; }
     async mark(event) {
-        if (this.busy) return;
+        if (this.busy || !validateContainer(this.template)) return;
         this.busy = true;
         this.message = '';
         try {

@@ -21,6 +21,7 @@ export default class HrEmployeeDocuments extends NavigationMixin(LightningElemen
     get showDocuments(){return this.section==='all'||this.section==='files';}
     get employeePage(){return this.section==='employee';}
     get manageDossier(){return Boolean(manage);}
+    async edit(){const result=await openDialog(labels.HR_GEN_BTN_EDIT,{objectName:this.employeePage?'HR_Employee__c':this.contractObject,recordId:this.recordId});if(result?.saved)await notifyRecordUpdateAvailable([{recordId:this.recordId}]);}
     contractObject = contract.objectApiName;
     labels = { ...labels,title, upload, files }; message='';
     @wire(stages) config;

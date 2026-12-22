@@ -471,4 +471,30 @@
     <labels><fullName>HR_CORE_MSG_BODY</fullName><language>es</language><protected>false</protected><shortDescription>HR_CORE_MSG_BODY</shortDescription><value>Se adjunta el documento laboral solicitado.</value></labels>
     <labels><fullName>HR_CORE_LBL_ACTIVE</fullName><language>es</language><protected>false</protected><shortDescription>HR_CORE_LBL_ACTIVE</shortDescription><value>Activa</value></labels>
     <labels><fullName>HR_CORE_LBL_ROLE_LEGAL</fullName><language>es</language><protected>false</protected><shortDescription>HR_CORE_LBL_ROLE_LEGAL</shortDescription><value>Relaciones laborales confidenciales</value></labels>
-    </CustomLabels>
+    <labels><fullName>HR_UX_STEP_IDENTITY</fullName><language>es</language><protected>false</protected><shortDescription>Identificación</shortDescription><value>Identificación y contacto</value></labels>
+    <labels><fullName>HR_UX_STEP_STRUCTURE</fullName><language>es</language><protected>false</protected><shortDescription>Estructura</shortDescription><value>Estructura y puesto</value></labels>
+    <labels><fullName>HR_UX_STEP_COMPENSATION</fullName><language>es</language><protected>false</protected><shortDescription>Compensación</shortDescription><value>Compensación y datos fiscales</value></labels>
+    <labels><fullName>HR_UX_STEP_TERMS</fullName><language>es</language><protected>false</protected><shortDescription>Vigencia</shortDescription><value>Condiciones y vigencia</value></labels>
+    <labels><fullName>HR_UX_STEP_DETAILS</fullName><language>es</language><protected>false</protected><shortDescription>Datos</shortDescription><value>Datos generales</value></labels>
+    <labels><fullName>HR_UX_STEP_RESULTS</fullName><language>es</language><protected>false</protected><shortDescription>Resultados</shortDescription><value>Resultados y seguimiento</value></labels>
+    <labels><fullName>HR_UX_STEP_REQUEST</fullName><language>es</language><protected>false</protected><shortDescription>Solicitud</shortDescription><value>Datos de la solicitud</value></labels>
+    <labels><fullName>HR_UX_STEP_PIN</fullName><language>es</language><protected>false</protected><shortDescription>Confirmación</shortDescription><value>Confirmación con PIN</value></labels>
+    <labels><fullName>HR_UX_ERR_REQUIRED</fullName><language>es</language><protected>false</protected><shortDescription>Obligatorio</shortDescription><value>Completa este campo antes de continuar.</value></labels>
+    <labels><fullName>HR_UX_ERR_FORMAT</fullName><language>es</language><protected>false</protected><shortDescription>Formato</shortDescription><value>El valor no tiene el formato esperado.</value></labels>
+    <labels><fullName>HR_UX_ERR_LENGTH</fullName><language>es</language><protected>false</protected><shortDescription>Longitud</shortDescription><value>Introduce entre {0} y {1} caracteres.</value></labels>
+    <labels><fullName>HR_UX_ERR_RANGE</fullName><language>es</language><protected>false</protected><shortDescription>Rango</shortDescription><value>Introduce un número entre {0} y {1}.</value></labels>
+    <labels><fullName>HR_UX_ERR_STEP</fullName><language>es</language><protected>false</protected><shortDescription>Precisión</shortDescription><value>Usa incrementos de {0}.</value></labels>
+    <labels><fullName>HR_UX_ERR_ORDER</fullName><language>es</language><protected>false</protected><shortDescription>Orden de fechas</shortDescription><value>La fecha final no puede ser anterior a la inicial.</value></labels>
+    <labels><fullName>HR_UX_ERR_PAY_DATE</fullName><language>es</language><protected>false</protected><shortDescription>Fecha de pago</shortDescription><value>La fecha de pago no puede ser anterior al fin del periodo.</value></labels>
+    <labels><fullName>HR_UX_ERR_BIRTH</fullName><language>es</language><protected>false</protected><shortDescription>Nacimiento</shortDescription><value>La fecha de nacimiento debe ser anterior a hoy.</value></labels>
+    <labels><fullName>HR_UX_ERR_BOUNDS</fullName><language>es</language><protected>false</protected><shortDescription>Límites</shortDescription><value>El límite superior no puede ser menor que el inferior.</value></labels>
+    <labels><fullName>HR_UX_ERR_NAME</fullName><language>es</language><protected>false</protected><shortDescription>Nombre personal</shortDescription><value>Usa de 2 a 80 letras, espacios, apóstrofos, puntos o guiones.</value></labels>
+    <labels><fullName>HR_UX_ERR_CODE</fullName><language>es</language><protected>false</protected><shortDescription>Código</shortDescription><value>Usa de 2 a 40 letras, números, guiones o guiones bajos.</value></labels>
+    <labels><fullName>HR_UX_ERR_EMAIL</fullName><language>es</language><protected>false</protected><shortDescription>Correo</shortDescription><value>Introduce un correo con usuario y dominio completos.</value></labels>
+    <labels><fullName>HR_UX_ERR_PHONE</fullName><language>es</language><protected>false</protected><shortDescription>Teléfono</shortDescription><value>Usa de 10 a 15 caracteres: dígitos, espacios, paréntesis, signo más o guion.</value></labels>
+    <labels><fullName>HR_UX_ERR_RFC</fullName><language>es</language><protected>false</protected><shortDescription>RFC</shortDescription><value>Introduce el RFC de 12 o 13 caracteres, con fecha y homoclave.</value></labels>
+    <labels><fullName>HR_UX_ERR_PIN</fullName><language>es</language><protected>false</protected><shortDescription>PIN</shortDescription><value>Introduce un PIN de 4 a 8 dígitos, sin espacios.</value></labels>
+    <labels><fullName>HR_UX_ERR_URL</fullName><language>es</language><protected>false</protected><shortDescription>URL</shortDescription><value>Introduce una dirección completa que comience por http:// o https://.</value></labels>
+    <labels><fullName>HR_UX_ERR_FIELD</fullName><language>es</language><protected>false</protected><shortDescription>Error de campo</shortDescription><value>{0}: {1}</value></labels>
+    <labels><fullName>HR_UX_ERR_APPROVER</fullName><language>es</language><protected>false</protected><shortDescription>Identidad del aprobador</shortDescription><value>Selecciona un usuario o introduce un correo externo, no ambos.</value></labels>
+</CustomLabels>

@@ -7,7 +7,7 @@ import metrics from '@salesforce/apex/HR_TeamOperations.metrics';
 import latestContract from '@salesforce/apex/HR_TeamOperations.latestContract';
 import salaries from '@salesforce/apex/HR_TeamOperations.salaries';
 import receipt from '@salesforce/apex/HR_TeamOperations.requestReceipt';
-import {labels,core} from 'c/hrEnterpriseUi';
+import {labels,core,openDialog} from 'c/hrEnterpriseUi';
 import details from '@salesforce/label/c.HR_ORG_LBL_DETAILS';
 import staff from '@salesforce/label/c.HR_ORG_LBL_ACTIVE_STAFF';
 import departments from '@salesforce/label/c.HR_ORG_LBL_DEPARTMENTS';
@@ -36,6 +36,7 @@ export default class HrRecordWorkspace extends NavigationMixin(LightningElement)
     get badges(){return names(this.definition[1]).filter(name=>this.record.data?.fields[name]&&this.info.data?.fields[name]).map(name=>{const field=this.record.data.fields[name];let value=field.displayValue??field.value;if(value&&typeof value==='object')value=[value.latitude,value.longitude].filter(v=>v!=null).join(', ');if(typeof value==='boolean')value=value?'✓':'−';return {name,label:this.info.data.fields[name].label,value:value??'—'};});}
     get workdays(){return (this.record.data?.fields.HR_Work_Days__c?.value||'').split(';').filter(Boolean).map(day=>({day,label:new Intl.DateTimeFormat(undefined,{weekday:'short',timeZone:'UTC'}).format(new Date(Date.UTC(2024,0,Number(day))))}));}
     get range(){const fields=this.record.data?.fields;const min=fields?.HR_Min_Salary__c?.value,max=fields?.HR_Max_Salary__c?.value;return min!=null&&max!=null?{min,max,portion:max>0?Math.round(min/max*100):0}:null;}
-    edit(){this.editing=true;}cancel(){this.editing=false;}async saved(){this.editing=false;await notifyRecordUpdateAvailable([{recordId:this.recordId}]);}
+    async edit(){if(!this.canEdit||this.busy)return;this.busy=true;try{const result=await openDialog(labels.HR_GEN_BTN_EDIT,{objectName:this.object,recordId:this.recordId,fields:this.editableFields});if(result?.saved)await this.saved();}finally{this.busy=false;}}
+    async saved(){await notifyRecordUpdateAvailable([{recordId:this.recordId}]);}
     async action(event){if(this.busy)return;this.busy=true;try{if(event.target.name==='contract'){const id=await latestContract({employeeId:this.recordId});if(!id)throw Error();this[NavigationMixin.Navigate]({type:'standard__recordPage',attributes:{recordId:id,actionName:'view'}});}else{await receipt({employeeId:this.recordId});this.dispatchEvent(new ShowToastEvent({title:queued,variant:'success'}));}}catch(failure){this.dispatchEvent(new ShowToastEvent({title:failure?.body?.message||labels.HR_APR_ERR_DECISION,variant:'error'}));}finally{this.busy=false;}}
 }

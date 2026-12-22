@@ -1,5 +1,26 @@
 # Arquitectura técnica del HRIS
 
+## Arquitectura vigente del cliente Lightning
+
+El [inventario actual medido](AS-IS.md) es la referencia cuantitativa: 40 objetos de negocio, 415 campos XML en todos los tipos, 129 clases Apex, 37 bundles LWC, 5 Flows, 8 permission sets, 466 registros CMDT y 497 Custom Labels. El pulido compiló en `ScrathPracticas`: 1758/1758 componentes y 173/173 pruebas de org aprobadas. Las tablas por oleada que siguen son fotografías históricas, no totales del producto actual.
+
+```mermaid
+flowchart LR
+    View[Ficha, autoservicio o consola] --> Dialog[Modal SLDS con footer]
+    View --> Inline[Captura inline o tabla]
+    Dialog --> Step[Validar paso visible]
+    Step --> Rules[Reglas compartidas]
+    Inline --> Rules
+    Schema[UI API y FLS] --> Rules
+    Rules -->|Inválido| Feedback[Mensaje de label y foco]
+    Rules -->|Válido| Write[LDS o comando Apex]
+    Write --> Guard[Sharing, CRUD, FLS y reglas de dominio]
+```
+
+`hrEnterpriseUi` expone [hrValidationRules.js](../force-app/main/default/lwc/hrEnterpriseUi/hrValidationRules.js): patrones, normalización, límites de Describe, `validateContainer()` y comprobaciones entre campos. Inputs escalares y áreas de texto reciben propiedades compatibles con su tipo; lookups, picklists, Files y checkboxes conservan sus APIs nativas. La tabla valida datos de borrador, no intenta atravesar el Shadow DOM de la datatable. La revalidación servidor sigue siendo obligatoria para otras vías de escritura.
+
+`hrEnterpriseDialog` separa presentación y comando: sólo el footer navega o guarda, el indicador identifica el paso y un único envío final persiste el cambio. Retroceder conserva la captura no sensible; el PIN se limpia al volver o enviarlo. La edición LDS no reenvía relaciones inmutables ni campos intactos. Las filas de dos columnas y acciones usan utilidades SLDS; los estados también conservan texto. `hrRecordWorkspace` decide la edición de las fichas que lo envuelven: los seis componentes de record view no implementan seis editores distintos. La [regresión local](../scripts/ui_quality.test.cjs) usa servicios simulados; no reemplaza Metadata API ni una sesión visual autenticada.
+
 ## Suite comercial para líderes con licencia
 
 La [ampliación Core HR](specs/SPEC_FASE_9_SUITE_CORE_COMERCIAL.md) separa **identidad del operador** (`User`) de **persona beneficiaria** (`HR_Employee__c`). Un expediente no necesita usuario, turno ni periodo de nómina. La app tiene 19 entradas; las cuatro pestañas opcionales siguen instaladas fuera de la barra. Cada módulo exige switch de la política primaria más custom permission del set opcional. Al no haber configuración se muestran sólo funciones Core. El historial de ausencias no requiere consultar marcajes ni recibos. Ocultar pestañas no elimina asignaciones, jobs preexistentes ni datos históricos del cliente.
@@ -37,7 +58,7 @@ flowchart TB
     Async --> NC[Named Credential]
 ```
 
-## Modelo objetivo
+## Modelo de las primeras oleadas
 
 ```mermaid
 erDiagram
@@ -65,11 +86,11 @@ erDiagram
     HR_Employee__c ||--o{ HR_Course_Enrollment__c : cursa
 ```
 
-## Seguridad objetivo
+## Seguridad y evolución
 
 **Fase 6, identidad del kiosko.** La pestaña Lightning monta solo `hrAttendanceKiosk`. Cada página de sucursales activas usa cursor por Id, límite CMDT, sharing y FLS. El usuario elige sucursal; el servidor resuelve un PIN con HMAC-SHA-256 y una referencia única en `HR_Pin_Control__c`, vuelve a verificar la prueba individual con sal y exige empleado activo y sucursal asignada. La clave aleatoria de 256 bits se inicializa al primer reset autorizado, en el valor de organización del custom setting protegido, nunca desde el repositorio. La referencia opaca se puede filtrar bajo `USER_MODE` pero no escribir por FLS ni obtener del LWC. La clave no debe sustituirse sin un procedimiento de reindexación; en una aplicación sin paquete administrado, el administrador de la org sigue siendo una frontera de confianza. Los PIN ya asignados se reservan incluso para expedientes inactivos hasta restablecimiento: evita reutilización accidental.
 
-Los controles del operador son privados y de solo creación y lectura. Un registro único por usuario serializa intentos; los rechazos dentro de la ventana CMDT pueden bloquear el kiosko temporalmente, incluso ante un PIN correcto. No se registra el valor intentado. Con control y jornada bloqueados, `HR_AttendanceService` calcula la fecha laboral del turno, verifica geocerca en cada transición y cierra liberando la clave de marcaje abierto. El error de un PIN desconocido se devuelve sin excepción para no deshacer el contador. No hay acceso anónimo ni garantía de presencia física contra GPS manipulado.
+Los controles del operador interno son privados. Un registro único por usuario serializa intentos; los rechazos dentro de la ventana CMDT pueden bloquear el kiosko temporalmente, incluso ante un PIN correcto. No se registra el valor intentado. Con control y jornada bloqueados, `HR_AttendanceService` calcula la fecha laboral del turno, verifica geocerca en cada transición y cierra liberando la clave de marcaje abierto. El error de un PIN desconocido se devuelve sin excepción para no deshacer el contador. El circuito interno no es anónimo. La variante opcional de Experience de Fase 8 usa una fachada separada, sin CRUD RH para Guest; no acredita identidad física del dispositivo ni sitio publicado.
 
 | Dominio | OWD | HR_Admin_PS | HR_Nomina_PS | HR_Gerente_PS | HR_Empleado_PS |
 |---|---|---|---|---|---|

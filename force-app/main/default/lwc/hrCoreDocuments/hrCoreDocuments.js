@@ -3,7 +3,7 @@ import {NavigationMixin} from 'lightning/navigation';
 import {getObjectInfo} from 'lightning/uiObjectInfoApi';
 import employee from '@salesforce/schema/HR_Employee__c';
 import issue from '@salesforce/apex/HR_CoreDocuments.issue';
-import {core} from 'c/hrEnterpriseUi';
+import {core,validateContainer} from 'c/hrEnterpriseUi';
 
 export default class HrCoreDocuments extends NavigationMixin(LightningElement){
     @api employeeId;@api requestId;@api allowLetter=false;
@@ -15,7 +15,7 @@ export default class HrCoreDocuments extends NavigationMixin(LightningElement){
     select(event){this.selected=event.detail.value;this.includeSalary=false;this.message='';this.error='';}
     salary(event){this.includeSalary=event.target.checked;}
     async deliver(event){
-        if(this.busy||!this.employeeId)return;this.busy=true;this.message='';this.error='';const email=event.currentTarget.name==='email';
+        if(this.busy||!this.employeeId||!validateContainer(this.template))return;this.busy=true;this.message='';this.error='';const email=event.currentTarget.name==='email';
         try{const url=await issue({employeeId:this.employeeId,requestId:this.kind==='letter'?this.requestId||null:null,kind:this.kind,includeSalary:this.salaryOption&&this.includeSalary,email});
             if(email)this.message=core.MSG_SENT;else this[NavigationMixin.Navigate]({type:'standard__webPage',attributes:{url}});
         }catch(failure){this.error=failure?.body?.message||core.ERR_MAIL;}finally{this.busy=false;}

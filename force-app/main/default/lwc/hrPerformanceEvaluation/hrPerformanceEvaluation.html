@@ -1,7 +1,7 @@
 <template><lightning-card title={labels.HR_DES_HDR_REVIEW} icon-name="standard:goals">
-    <lightning-button lwc:if={canReview} slot="actions" label={labels.HR_DES_BTN_NEW} icon-name="utility:add" onclick={create}></lightning-button>
+    <lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" lwc:if={canReview} slot="actions" label={labels.HR_DES_BTN_NEW} icon-name="utility:add" onclick={create}></lightning-button>
     <div class="slds-p-around_medium"><lightning-layout multiple-rows>
-        <lightning-layout-item padding="around-small" flexibility="grow"><lightning-input type="search" label={labels.HR_DES_LBL_CYCLE} value={cycle} onchange={filterCycle}></lightning-input></lightning-layout-item>
+        <lightning-layout-item padding="around-small" flexibility="grow"><lightning-input data-rule="search" lwc:spread={controls.search} type="search" label={labels.HR_DES_LBL_CYCLE} value={cycle} onchange={filterCycle}></lightning-input></lightning-layout-item>
         <lightning-layout-item padding="around-small" flexibility="grow"><lightning-combobox label={labels.HR_VAC_LBL_STATUS} value={status} options={options} onchange={filterStatus}></lightning-combobox></lightning-layout-item></lightning-layout>
         <p lwc:if={list.error} role="alert">{labels.HR_DES_ERR_REVIEW}</p><lightning-datatable lwc:elseif={list.data} key-field="Id" data={list.data} columns={columns} onrowaction={rowAction} hide-checkbox-column></lightning-datatable>
         <p aria-live="polite">{message}</p></div>

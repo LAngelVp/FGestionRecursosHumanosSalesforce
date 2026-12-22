@@ -16,7 +16,11 @@ El comando despliega la metadata de `force-app`, incluidas sus configuraciones p
 
 ## Primer arranque desde Configuración RH
 
-1. Abra **Recursos humanos → Configuración RH → Arranque y automatizaciones**. Revise los seis pilares. **Inicializar espacio de trabajo** crea solo la política base ausente y programa cierre de asistencia y alertas de contratos con las expresiones configuradas en CMDT. Repetir no crea más registros ni sobrescribe ajustes. Un valor por defecto en memoria no cuenta como política creada. En este modelo, «política lista» significa que existe la fila base efectiva de empresa/país con parámetros operativos válidos, no que se activaron todas sus funciones opcionales.
+**Ruta Core vigente.** El primer responsable necesita licencia, asignación de `HR_Admin_PS` y acceso nativo suficiente para gestionar asignaciones. Abra **Empresa y branding** y complete la política de país; después revise **Usuarios y roles RH**, **Políticas de vacaciones**, **Días festivos** y **Aprobación de contratos y alertas**. **Módulos opcionales** permite cambiar los switches de la política primaria. No es necesario activar relojes, configurar una tablet, programar un cierre de jornada ni abrir una nómina para crear y operar expedientes. En una instalación de fuentes no se ejecuta automáticamente `InstallHandler`; para distribución gestionada véase la [guía 2GP](GUIA_EMPAQUETADO_2GP.md).
+
+**Herramientas heredadas del centro de control.** Las referencias siguientes a Arranque, catálogos e invitados describen herramientas del circuito opcional, montadas bajo **Módulos opcionales** con asistencia habilitada y su concesión. No son pestañas iniciales obligatorias del Core:
+
+1. Abra **Recursos humanos → Configuración RH → Módulos opcionales** y, con el acceso de asistencia, revise **Arranque y automatizaciones**. **Inicializar espacio de trabajo** crea la política operativa ausente y programa cierre de asistencia y alertas con las expresiones de CMDT. No es el postinstalador 2GP. Repetir no crea más registros ni sobrescribe ajustes; el estado del semáforo no activa por sí solo funciones opcionales.
 2. En **Sucursales y turnos**, cree o edite sucursales, geocercas y horarios. Las coordenadas se introducen en pareja; el radio se expresa en metros. Se admiten turnos que terminan al día siguiente. Seleccione los días laborales reales. Desactive una sucursal que ya no se utilice en vez de borrarla. Complete branding y reglas en la pestaña de política del país; festivos y tablets conservan sus propios paneles.
 3. En **Usuarios y roles RH**, busque por nombre o correo, navegue por páginas y seleccione explícitamente a la persona. Las casillas modifican **asignaciones directas**: no quitan acceso heredado de un perfil o grupo. El operador necesita `HR_Manage_Enterprise` y autorización nativa de Salesforce para asignar ese set al usuario. No se concede `Manage Users`, `Modify All Data` ni una excepción a `USER_MODE` para eludir estas restricciones. Nadie puede retirarse su propio `HR_Admin_PS` desde el panel. Tras un cambio se encola la evidencia de alta/baja en una transacción separada; «encolada» no equivale a «ya persistida». Una licencia incompatible requiere otro usuario o una licencia adecuada, no más FLS.
 4. En **Invitados de Experience**, solo se ofrece el set de una clase del kiosko, nunca un rol interno. Si no existe asignación directa pero el perfil del invitado tiene acceso a `HR_PublicKioskService`, el semáforo también puede indicar **Listo**. Si Salesforce no permite asignar un set al Guest, use los tres pasos guiados de Experience. No conceda acceso a objetos RH. La comprobación no publica el sitio, no certifica el resto de los permisos de un perfil y no sustituye la prueba física en una tablet.
@@ -24,7 +28,7 @@ El comando despliega la metadata de `force-app`, incluidas sus configuraciones p
 
 El semáforo comprueba filas visibles al operador. **Pendiente** indica que no encontró el requisito; **Requiere revisión** cubre preparación parcial, disparidad de horarios o imposibilidad de verificar una lectura. No amplíe permisos globales solo para obtener seis indicadores verdes. Consulte los [gates de entrega](PROGRESS.md) para distinguir la regresión real del ensayo local del instalador.
 
-**Aceptación de esta versión:** en `ScrathPracticas`, 1534/1534 componentes, 155/155 pruebas, mínimo individual 87 % en 52 clases y dos verificaciones de la demo sin escrituras. El instalador comercial no ejecuta esas semillas: sus 6/6 pruebas se hicieron con CLI simulada, sin otro destino remoto.
+**Evidencia histórica del centro de control anterior a la ampliación comercial:** 1534/1534 componentes y 155/155 pruebas en `ScrathPracticas`. El instalador de sandbox no ejecuta el seed y sus 6 pruebas usan CLI simulada. Para la revisión vigente consulte los [gates por entrega](PROGRESS.md) y el [inventario real](AS-IS.md).
 
 ## Recorrido operativo
 
@@ -32,11 +36,13 @@ El origen de cada paso es un registro Salesforce, no una copia en una hoja de c�
 
 ```mermaid
 flowchart LR
-    E[Estructura y turnos] --> V[Vacante y postulaciones]
-    V -->|Etapa Contratado| O[Alta y tres tareas]
+    E[Estructura y sucursales] --> V[Vacante y postulaciones]
+    V -->|Etapa Contratado| O[Alta y tres tareas RH]
     O --> C[Expediente y contrato]
-    C --> A[Marcajes y ausencias]
-    A -->|Cierre autorizado| N[Periodo y recibos]
+    C --> A[Vacaciones delegadas y helpdesk]
+    C --> D[Acuses, cartas y resguardos]
+    C -.-> Clock[Asistencia opcional]
+    Clock -.-> N[Nómina opcional]
     C --> T[Evaluación y formación]
     N --> P[People Analytics]
     V --> P
@@ -44,12 +50,12 @@ flowchart LR
     T --> S[Seguimiento individual]
 ```
 
-1. **Preparar estructura (RH).** Crear departamento, presupuesto y responsable; crear los puestos y sus bandas salariales. Asignar turno y modalidad. Una plaza autorizada da lugar a una vacante; guardar un departamento no contrata a nadie.
+1. **Preparar estructura (RH).** Crear sucursal, departamento, presupuesto y responsable; crear puestos y sus bandas salariales. La modalidad es independiente del turno; éste no es requisito Core. Una plaza autorizada da lugar a una vacante; guardar un departamento no contrata a nadie.
 2. **Reclutar (RH).** Registrar vacante con jefe, plazas y fechas, candidato y postulación. Mover la etapa tras cada decisión. En la lista Pipeline, Kanban y su agrupación por Etapa son preferencias personales de Lightning.
-3. **Incorporar (Flow).** Al entrar en Contratado, el Flow valida candidato y jefe, crea el empleado y vincula la postulación. Crea tres tareas: TI prepara accesos, RH valida expediente y el jefe organiza la bienvenida. Un fallo revierte el alta completa; reabrir el registro no repite tareas.
+3. **Incorporar (Flow).** Al entrar en Contratado, el Flow invoca el servicio que crea el empleado y vincula la postulación. Crea tres tareas `HR_Lifecycle_Task__c` (TI, RH y gerente), no `Task` estándar. Un fallo revierte el alta completa; reabrir el registro no repite tareas.
 4. **Formalizar (RH).** Completar datos laborales y vínculo de usuario, añadir contrato, salario y vigencia; cargar el documento en Files privados del contrato. Activar y firmar solo tras la decisión real. La fecha y la evidencia de firma son diferentes del archivo adjunto. La baja exige fecha, no borrar el expediente.
-5. **Operar (Empleado, jefe, RH).** El empleado registra entrada/salida sobre el turno asignado. Al solicitar vacaciones se comprueba rango y saldo; el jefe decide, después RH vuelve a comprobar el saldo bajo bloqueo. Solo la aprobación final consume días. El rechazo conserva la evidencia. La visibilidad de equipo requiere propiedad/sharing además de permisos de objeto.
-6. **Liquidar (Nómina).** Abrir periodo y calcular con las reglas configuradas para país/ejercicio. Se consideran marcajes cerrados y vacaciones aprobadas sin contar dos veces el mismo día. El Batch produce recibos y conceptos; un proceso separado genera el PDF privado. Revisar totales, descargar prenómina y cerrar el periodo. Los conectores de prácticas continúan desactivados: cerrar no paga ni timbra.
+5. **Operar sin licencia de empleado.** En Autoservicio, el líder elige al beneficiario, completa tipo, rango y justificante cuando corresponda; revisa el paso y confirma con el PIN individual. La aprobación final vuelve a comprobar saldo bajo bloqueo. Rechazar exige motivo y no consume días. La visibilidad del equipo requiere sharing además de permisos.
+6. **Liquidar sólo con el add-on de nómina.** Abrir periodo y calcular con las reglas de país/ejercicio. Se consideran marcajes cerrados y vacaciones aprobadas sin contar dos veces el mismo día. El Batch produce recibos y conceptos; un proceso separado genera el PDF privado. Los conectores de prácticas continúan desactivados: cerrar no paga ni timbra.
 7. **Desarrollar talento (Gerente, RH, Empleado).** El evaluador registra ciclo, objetivos, notas y plan para un empleado visible. RH publica el curso y cupo; el empleado se inscribe una vez, registra avance y termina la formación. Una nota de evaluación no produce un cambio salarial automático.
 8. **Revisar resultados (lectores autorizados).** Informes y panel usan las filas visibles al lector. Consultar rotación de cohorte, ausentismo sobre marcajes clasificados, coste por departamento al cálculo, antigüedad y tiempo de contratación. Los registros sin la fecha necesaria no equivalen a cero días.
 
@@ -69,7 +75,16 @@ sequenceDiagram
 
 Ante un error, revisar el registro, el estado, los campos requeridos, CRUD/FLS y el acceso de fila antes de repetir. No añadir permisos globales, publicar Files ni ejecutar el seed para corregir un fallo de acceso.
 
-### Presentación de Fase 6
+### Solicitudes, políticas y cartas
+
+1. **Solicitudes RH:** seleccionar empleado, tipo, detalle y valor propuesto cuando corresponda. RH revisa la solicitud y resuelve una sola vez. La aprobación de domicilio/teléfono/correo actualiza el campo permitido y registra evidencia; el rechazo no cambia el expediente. Desde la constancia aprobada se puede emitir el documento.
+2. **Políticas:** RH publica una versión con PDF. El líder selecciona política y empleado, comprueba los datos del acuse y pasa a confirmación con PIN. Un acuse propio usa la identidad del operador. La clave única impide duplicar un acuse por persona y versión; el KPI usa plantilla activa visible.
+3. **Expediente:** desde Documentos se descarga o envía constancia/responsiva al correo registrado. Salario es opcional, sujeto a FLS. En disciplina, Admin RH/Legal registra el acta y adjunta evidencia **al acta**. En Activos, completar serie, condición, valor y devolución; no vincular evidencia disciplinaria al archivo general del empleado.
+4. **Captura:** en los modales del producto, Cancelar/Anterior/Siguiente/Guardar están en el pie. Un error impide avanzar y enfoca el primer control inválido; volver conserva los datos del paso excepto el PIN. Los textos son Custom Labels. Ejemplos: RFC a mayúsculas, identificadores con ceros iniciales como texto, pago no anterior al cierre, fin no anterior al inicio y motivo obligatorio de al menos diez caracteres. En **Políticas de vacaciones** guardar los borradores de la tabla juntos; corregir filas que se solapen antes de repetir.
+
+La política de interfaz para PIN es de 4 a 8 dígitos; la metadata anterior del servidor exige entre 6 y 12. Con estos valores sólo coinciden de 6 a 8. Para un piloto, inventariar la compatibilidad y acordar renovación individual antes de adoptar la nueva pantalla; no se han rebajado controles del servidor ni migrado credenciales.
+
+### Presentación histórica de Fase 6 (asistencia opcional)
 
 La tabla contiene los seis empleados demo cuya asignación de PIN verificó el [BAT de población](../scripts/bat/05_seed_demo_data.bat) en `ScrathPracticas`. La primera ejecución creó y verificó la presentación; la segunda comprobó los mismos datos sin escrituras. No es necesario repetir la carga antes de probar el kiosko. El BAT vincula al usuario conectado exclusivamente al director del fixture; no sustituye identidades, borra datos, calcula nómina ni activa proveedores. Véase la [evidencia de cierre](PROGRESS.md).
 
@@ -111,8 +126,8 @@ En la ficha del empleado, **Créditos y descuentos** permite a RH/Nómina regist
 
 ### Activación de tablets en Experience Cloud
 
-1. **Publicar el componente.** En Experience Builder, añadir **Kiosko checador** a la página HTTPS prevista. En **Configuración RH → Usuarios y roles RH → Invitados de Experience**, seleccionar al invitado de ese sitio y asignar `HR_Kiosk_Guest_PS` si esa org lo admite. Si lo impide, el administrador del sitio puede habilitar únicamente `HR_PublicKioskService` en el perfil invitado. No conceder acceso a `HR_TabletGateway`, objetos, campos o filas de RH. Publicar según el procedimiento del cliente. No se requiere OAuth, una aplicación cliente, un usuario técnico ni una sesión Salesforce en la tablet.
-2. **Vincular la tablet.** En **Configuración RH → Dispositivos kiosko**, RH registra una tablet y su sucursal activa. Copiar el token que se muestra una sola vez. En el navegador gestionado, abrir la página, introducirlo y confirmar que aparece la sucursal correcta. Si la política activa GPS, configurar coordenadas y radio positivo y permitir ubicación precisa. La sucursal nunca se elige desde la página pública.
+1. **Publicar el componente.** En Experience Builder, añadir **Kiosko checador** a la página HTTPS prevista. En **Configuración RH → Módulos opcionales**, usar el gestor de roles opcional, seleccionar **Invitados de Experience** y asignar `HR_Kiosk_Guest_PS` al invitado de ese sitio si la org lo admite. Si lo impide, el administrador del sitio puede habilitar únicamente `HR_PublicKioskService` en el perfil invitado. No conceder acceso a `HR_TabletGateway`, objetos, campos o filas de RH. Publicar según el procedimiento del cliente; no se requiere una sesión Salesforce en la tablet.
+2. **Vincular la tablet.** En **Configuración RH → Módulos opcionales → Dispositivos kiosko**, RH registra una tablet y su sucursal activa. Copiar el token que se muestra una sola vez. En el navegador gestionado, abrir la página, introducirlo y confirmar que aparece la sucursal correcta. Si la política activa GPS, configurar coordenadas y radio positivo y permitir ubicación precisa. La sucursal nunca se elige desde la página pública.
 3. **Probar y operar.** Introducir el PIN en la sucursal autorizada. Verificar Entrada, Salida a comer, Regreso de comer y Salida; el quinto intento no reabre la jornada. Verificar también el rechazo fuera de radio y, con una tablet de prueba, tras revocarla en RH. **Desvincular tablet** solo elimina el token local. Ante pérdida o copia, revocar en RH y emitir uno nuevo; no reactivar el token comprometido.
 
 El navegador conserva solo el token portador en el almacenamiento local de ese origen. El PIN no se almacena. No activar trazas que capturen credenciales. El GPS del navegador y el token no acreditan identidad física del hardware. La pestaña interna de Salesforce conserva el selector de sucursal y `USER_MODE`.

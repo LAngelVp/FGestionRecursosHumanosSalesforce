@@ -2,7 +2,24 @@
 
 Destino exclusivo: `ScrathPracticas`. Un archivo presente no equivale a un componente desplegado. Una fase se cierra con auditoría de fuentes, despliegue y pruebas de org satisfactorios; no se inicia código de la siguiente antes del cierre.
 
-Las fases anteriores conservan sus propios contadores históricos. La entrega actual amplía el [Centro de Control de Fase 9](specs/SPEC_FASE_9_CENTRO_CONTROL.md); sus gates no se infieren de cierres anteriores.
+Las fases anteriores conservan sus propios contadores históricos. El cierre de calidad sigue a la Suite Core HR comercial publicada en `022ee2af395c725c5efa4fbc0fcc4399fcb9f44b`. Sus gates se ejecutan sobre una revisión nueva.
+
+## Cierre de calidad UI/UX | CERRADO
+
+- [x] Regla permanente de cierre verificado e idempotencia; estándar SLDS y de validación en ambas instrucciones.
+- [x] Auditoría de 37 bundles y 36 plantillas; un modal compartido con acciones de footer, indicador y validación por paso. Catálogo de reglas y 10 pruebas Node de estructura y comportamiento.
+- [x] [AS-IS e inventario](AS-IS.md), [TO-BE](TO-BE.md), [arquitectura](ARQUITECTURA.md), [operación](FLUJO_OPERACION.md) y [expediente externo](EXPEDIENTE_REVISION_EXTERNA.md). Ningún controlador Apex modificado.
+- [x] Verificación documental completa y BAT 01/02/03/05/05 sobre la misma revisión de metadata en `ScrathPracticas`.
+
+| Gate del pulido, 2026-12-22 | Resultado |
+|---|---|
+| UI local | 10/10 pruebas Node; 37 bundles y 36 plantillas auditados. Incluye acciones exclusivamente en footer, navegación por pasos, campos autorizados, valores inválidos, foco, fechas y tabla de vacaciones. |
+| Documentación local | 19 Markdown, 118 enlaces locales y 19 bloques Mermaid aceptados por los parsers de VS Code en Chromium local; inventario comparado con DX. |
+| BAT 01 y 02 | `Succeeded` **1758/1758**; asignación de permisos código **0**. |
+| BAT 03 | **173/173** aprobadas. **60** clases HR ejecutables, mínimo individual **88 %**; **20** triggers al **100 %**; cobertura org-wide **85 %**. |
+| BAT 05 (ambas pasadas) | Código **0**, `Presentacion verificada sin escrituras.` en las dos ejecuciones consecutivas. |
+
+La evidencia local de UI corresponde a estructura y servicios simulados; no se inspeccionó una sesión Lightning autenticada, un dispositivo físico ni un buzón externo. La publicación Git exige además contrastar el índice, el hash remoto efectivo y el árbol limpio; el identificador de un commit no se incorpora al propio contenido que identifica.
 
 ## Fase 9 | Suite Core HR comercial (CERRADA)
 

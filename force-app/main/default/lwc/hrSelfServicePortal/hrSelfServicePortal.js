@@ -6,7 +6,7 @@ import myPayslips from '@salesforce/apex/HR_Operations.myPayslips';
 import moduleFlags from '@salesforce/apex/HR_PolicyService.moduleFlags';
 import helpdesk from '@salesforce/label/c.HR_CORE_HDR_REQUESTS';
 import policies from '@salesforce/label/c.HR_CORE_HDR_POLICIES';
-import { labels,openDialog,fieldNames,col } from 'c/hrEnterpriseUi';
+import {labels,openDialog,fieldNames,col,validateContainer} from 'c/hrEnterpriseUi';
 import mine from '@salesforce/apex/HR_VacationService.mine';
 import inbox from '@salesforce/apex/HR_VacationService.inbox';
 import request from '@salesforce/apex/HR_VacationService.requestWithProof';
@@ -51,7 +51,7 @@ export default class HrSelfServicePortal extends LightningElement {
     async loadFiles(){try{const data=await myPayslips();if(this.modules.payroll)this.files={data};}catch(error){if(this.modules.payroll)this.files={error};}}
     @wire(beneficiaries) teamMembers;
     @wire(fileSettings) fileConfig;
-    selectedEmployee;get options(){return (this.teamMembers.data||[]).map(row=>({value:row.Id,label:[row.HR_First_Name__c,row.HR_Last_Name__c].filter(Boolean).join(' ')||row.Name}));}selectEmployee(event){this.selectedEmployee=event.detail.value;}
+    selectedEmployee;get options(){return (this.teamMembers.data||[]).map(row=>({value:row.Id,label:[row.HR_First_Name__c,row.HR_Last_Name__c].filter(Boolean).join(' ')||row.Name}));}selectEmployee(event){if(validateContainer(event.currentTarget))this.selectedEmployee=event.detail.value;}
     @wire(printSettings) printConfig;
     get leaveRows(){const config=this.printConfig.data;return (this.requests.data||[]).map(r=>({...r,printUrl:config && r.HR_Status__c===config.approved?config.path+r.Id:null,printLabel:config && r.HR_Status__c===config.approved?labels.HR_VAC_BTN_PRINT:''}));}
     get mineColumns(){return [...this.columns,{label:labels.HR_VAC_HDR_PDF,type:'url',fieldName:'printUrl',typeAttributes:{label:{fieldName:'printLabel'},target:'_blank'}}];}
@@ -83,6 +83,6 @@ export default class HrSelfServicePortal extends LightningElement {
     }
     resolve(event) {
         const { action, row } = event.detail;
-        return this.dialog(action.label,{prompt:labels.HR_APR_LBL_COMMENT,errorLabel:denied,command:(_,comment)=>decide({requestId:row.Id,approve:action.name==='accept',comment})},denied);
+        return this.dialog(action.label,{prompt:labels.HR_APR_LBL_COMMENT,promptRequired:action.name!=='accept',promptMax:255,errorLabel:denied,command:(_,comment)=>decide({requestId:row.Id,approve:action.name==='accept',comment})},denied);
     }
 }

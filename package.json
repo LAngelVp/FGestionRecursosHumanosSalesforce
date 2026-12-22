@@ -7,6 +7,8 @@
     "lint": "eslint **/{aura,lwc}/**/*.js",
     "test": "npm run test:unit",
     "test:unit": "sfdx-lwc-jest",
+    "test:ui": "node --test scripts/ui_quality.test.cjs",
+    "test:docs": "node scripts/verify_docs.cjs",
     "test:unit:watch": "sfdx-lwc-jest --watch",
     "test:unit:debug": "sfdx-lwc-jest --debug",
     "test:unit:coverage": "sfdx-lwc-jest --coverage",

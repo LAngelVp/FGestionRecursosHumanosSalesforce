@@ -1,12 +1,12 @@
 <template>
     <lightning-card title={labels.HR_EMP_HDR_DIRECTORY} icon-name="standard:employee">
-        <lightning-button lwc:if={canManage} slot="actions" label={labels.HR_EMP_BTN_NEW} icon-name="utility:add" onclick={create}></lightning-button>
+        <lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" lwc:if={canManage} slot="actions" label={labels.HR_EMP_BTN_NEW} icon-name="utility:add" onclick={create}></lightning-button>
         <form class="slds-grid slds-wrap slds-gutters_small slds-p-horizontal_medium slds-grid_vertical-align-end" onsubmit={submitSearch}>
-            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3"><lightning-input type="search" label={labels.HR_GEN_LBL_SEARCH} value={draft} onchange={changeSurname}></lightning-input></div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3"><lightning-input data-rule="search" lwc:spread={controls.search} type="search" label={labels.HR_GEN_LBL_SEARCH} value={draft} onchange={changeSurname}></lightning-input></div>
             <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3"><lightning-record-picker lwc:if={useUnitPicker} label={labels.HR_EMP_LBL_DEPARTMENT} object-api-name={departmentObject} onchange={changeDepartment}></lightning-record-picker><lightning-combobox lwc:else label={labels.HR_EMP_LBL_DEPARTMENT} value={departmentId} options={units} onchange={changeDepartment}></lightning-combobox></div>
             <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3"><lightning-record-picker lwc:if={useJobPicker} label={labels.HR_EMP_LBL_POSITION} object-api-name={positionObject} value={positionId} onchange={changePosition}></lightning-record-picker><lightning-combobox lwc:else label={labels.HR_EMP_LBL_POSITION} value={positionId} options={jobs} onchange={changePosition}></lightning-combobox></div>
             <div class="slds-col"><lightning-combobox label={labels.HR_VAC_LBL_STATUS} value={status} options={options} onchange={changeStatus}></lightning-combobox></div>
-            <div class="slds-col slds-p-top_small"><lightning-button variant="brand" label={labels.HR_EMP_BTN_SEARCH} type="submit"></lightning-button></div>
+            <div class="slds-col slds-p-top_small"><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" variant="brand" label={labels.HR_EMP_BTN_SEARCH} type="submit"></lightning-button></div>
         </form>
         <div class="slds-p-around_medium slds-is-relative" aria-live="polite">
             <p>{message}</p><template lwc:if={result.error}><p class="slds-text-color_error" role="alert">{labels.HR_EMP_ERR_DIRECTORY}</p></template>
