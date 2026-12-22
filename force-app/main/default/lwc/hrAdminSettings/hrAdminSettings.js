@@ -45,7 +45,12 @@ export default class HrAdminSettings extends LightningElement {
     controls=controlProps;
     @wire(flags) moduleState;
     get sections(){const groups=[['brand',core.HDR_BRAND,'Company_Legal_Name Company_Tax_ID Employer_Registration Company_Address'],['roles',roles],['rules',core.HDR_RULES],['holidays',holidayTitle],['approvals',core.HDR_APPROVAL,'Department_Stage HR_Stage HR_User Director_Stage Director_User Expiry_Days Notify_Internal Notify_Email'],['modules',core.HDR_MODULES,[...(this.country===this.primary?['Enable_Attendance_Module','Enable_Payroll_Module']:[]),...(this.attendance?['Tolerance_Minutes','Absence_Cutoff_Minutes','Max_Lunch_Minutes','Geo_Enabled','Max_Pin_Failures','Tardies_Per_Absence']:[]),...(this.payroll?['Overtime_Factor','Absence_Penalty_Type','Absence_Penalty_Value']:[])].join(' ')]];
-        return groups.map(([key,label,fields])=>({key,label,[key]:true,editable:Boolean(fields&&this.record&&this.info.data),fields:fields?describeInputs(fieldNames(fields),this.info.data?.fields,this.record||{},[],Boolean(this.record?.Id)):[]}));}
+        return groups.map(([key,label,fields])=>{
+            const editable=Boolean(fields&&this.record&&this.info.data),settings=key==='modules'||key==='approvals';
+            const inputs=fields?describeInputs(fieldNames(fields),this.info.data?.fields,this.record||{},[],Boolean(this.record?.Id)):[];
+            return {key,label,[key]:true,editable,policyForm:editable||key==='approvals'||(key==='modules'&&(this.attendance||this.payroll)),gridClass:settings?'hr-settings-grid':'hr-form-grid',
+                fields:inputs.map(field=>({...field,cellClass:this.info.data.fields[field.name]?.dataType==='Boolean'?'hr-setting-card':'hr-setting-field'}))};
+        });}
     connectedCallback(){this.read('');}
     rememberModules(){if(this.country===this.primary){this.baseAttendance=this.record?.HR_Enable_Attendance_Module__c===true;this.basePayroll=this.record?.HR_Enable_Payroll_Module__c===true;}}
     async read(nation){this.busy=true;this.error='';try{this.record=await load({nation});this.country=this.record.HR_Country__c;if(!this.primary)this.primary=this.country;this.rememberModules();}catch(failure){this.error=failure?.body?.message||invalid;this.record=null;}finally{this.busy=false;}}

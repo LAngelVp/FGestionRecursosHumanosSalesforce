@@ -1,0 +1,6 @@
+@import 'c/hrDesignSystem';
+
+.kiosk-toolbar { justify-content: center; margin-bottom: 1.25rem; }
+.kiosk-pad { width: 100%; max-width: 22rem; margin-inline: auto; }
+.key-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0.625rem; }
+.key-grid .slds-button { justify-content: center; min-width: 0; height: 3rem; margin: 0; padding: 0; border-radius: var(--hr-radius-control); font-size: 1.125rem; font-variant-numeric: tabular-nums; }

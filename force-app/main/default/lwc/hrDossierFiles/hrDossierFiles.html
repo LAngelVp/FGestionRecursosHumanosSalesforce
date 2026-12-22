@@ -1,6 +1,8 @@
-<template><lightning-card title={labels.HR_EMP_HDR_DOSSIER} icon-name="standard:file"><div class="slds-p-around_medium">
-    <div lwc:if={manage} class="slds-box slds-m-bottom_medium"><lightning-combobox name="upload" label={labels.HR_EMP_LBL_CATEGORY} value={category} options={choices} onchange={select} required></lightning-combobox>
-    <lightning-input type="file" label={labels.HR_EMP_LBL_UPLOAD} accept=".pdf,.jpg,.jpeg,.png" onchange={attach} disabled={disabled}></lightning-input></div>
-    <lightning-combobox name="filter" label={labels.HR_EMP_LBL_CATEGORY} value={filter} options={filters} onchange={select}></lightning-combobox>
-    <lightning-datatable lwc:if={files.data} key-field="Id" data={files.data} columns={columns} onrowaction={preview} hide-checkbox-column></lightning-datatable>
-    <p lwc:if={files.error} role="alert">{labels.HR_EMP_ERR_FILE}</p><p aria-live="polite">{message}</p></div></lightning-card></template>
+<template><section class="hr-section">
+    <header class="hr-section-heading"><div class="hr-row-main"><lightning-icon icon-name="standard:file" size="small"></lightning-icon><h2>{labels.HR_EMP_HDR_DOSSIER}</h2></div></header>
+    <div lwc:if={manage} class="hr-form-grid slds-var-m-bottom_large"><lightning-combobox name="upload" label={labels.HR_EMP_LBL_CATEGORY} value={category} options={choices} onchange={select} required></lightning-combobox>
+        <lightning-input type="file" label={labels.HR_EMP_LBL_UPLOAD} accept=".pdf,.jpg,.jpeg,.png" onchange={attach} disabled={disabled}></lightning-input></div>
+    <div class="hr-toolbar"><lightning-combobox name="filter" label={labels.HR_EMP_LBL_CATEGORY} value={filter} options={filters} onchange={select}></lightning-combobox></div>
+    <div lwc:if={files.data} class="hr-table-frame"><lightning-datatable key-field="Id" data={files.data} columns={columns} onrowaction={preview} hide-checkbox-column></lightning-datatable></div>
+    <p lwc:if={files.error} role="alert">{labels.HR_EMP_ERR_FILE}</p><p aria-live="polite">{message}</p>
+</section></template>

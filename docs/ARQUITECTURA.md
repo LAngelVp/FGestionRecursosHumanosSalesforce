@@ -2,7 +2,7 @@
 
 ## Arquitectura vigente del cliente Lightning
 
-El [inventario actual medido](AS-IS.md) es la referencia cuantitativa: 40 objetos de negocio, 415 campos XML en todos los tipos, 129 clases Apex, 37 bundles LWC, 5 Flows, 8 permission sets, 466 registros CMDT y 497 Custom Labels. El pulido compiló en `ScrathPracticas`: 1758/1758 componentes y 173/173 pruebas de org aprobadas. Las tablas por oleada que siguen son fotografías históricas, no totales del producto actual.
+El [inventario actual medido](AS-IS.md) es la referencia cuantitativa: 40 objetos de negocio, 415 campos XML en todos los tipos, 129 clases Apex, 38 bundles LWC (37 consumidores y el módulo CSS nativo `hrDesignSystem`), 5 Flows, 8 permission sets, 466 registros CMDT y 497 Custom Labels. La revisión visual compiló en `ScrathPracticas`: 1759/1759 componentes y 173/173 pruebas de org aprobadas. Las tablas por oleada que siguen son fotografías históricas, no totales del producto actual.
 
 ```mermaid
 flowchart LR

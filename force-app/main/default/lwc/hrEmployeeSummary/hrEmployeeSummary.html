@@ -1,2 +1,13 @@
-<template><div class="slds-media slds-p-around_medium slds-theme_default"><div class="slds-media__figure"><lightning-avatar variant="circle" size="large" src={src} initials={initials} alternative-text={labels.HR_EMP_LBL_PHOTO} fallback-icon-name="standard:user"></lightning-avatar></div><div class="slds-media__body"><h2 class="slds-text-heading_medium">{title}</h2><lightning-badge lwc:if={employeeCode} label={employeeCode}></lightning-badge>
-    <div lwc:if={editable} class="slds-grid slds-wrap slds-grid_vertical-align-end slds-gutters_small"><lightning-input type="file" accept=".jpg,.jpeg,.png" label={labels.HR_EMP_LBL_PHOTO} onchange={changePhoto} disabled={busy}></lightning-input><lightning-button class="slds-m-left_small slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.HR_EMP_BTN_RESET_PIN} onclick={pin}></lightning-button></div><p aria-live="polite">{message}</p></div></div></template>
+<template>
+    <header class="hr-hero profile-hero">
+        <div class="hr-hero-main"><span class="hr-avatar-ring"><lightning-avatar variant="circle" size="large" src={src} initials={initials} alternative-text={labels.HR_EMP_LBL_PHOTO} fallback-icon-name="standard:user"></lightning-avatar></span>
+            <div class="hr-hero-copy"><slot name="record-heading"></slot><div class="hr-meta-line"><h2>{title}</h2><lightning-badge lwc:if={employeeCode} label={employeeCode}></lightning-badge></div>
+                <lightning-record-view-form lwc:if={recordId} record-id={recordId} object-api-name="HR_Employee__c"><div class="profile-assignment">
+                    <lightning-output-field field-name="HR_Position__c"></lightning-output-field><lightning-output-field field-name="HR_Branch__c"></lightning-output-field>
+                </div></lightning-record-view-form>
+            </div>
+        </div>
+        <div class="profile-tools"><div lwc:if={editable} class="hr-hero-controls hr-inline-actions"><lightning-input type="file" accept=".jpg,.jpeg,.png" label={labels.HR_EMP_LBL_PHOTO} onchange={changePhoto} disabled={busy}></lightning-input><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" icon-name="utility:lock" label={labels.HR_EMP_BTN_RESET_PIN} onclick={pin}></lightning-button></div><slot name="record-actions"></slot></div>
+    </header>
+    <p aria-live="polite">{message}</p>
+</template>

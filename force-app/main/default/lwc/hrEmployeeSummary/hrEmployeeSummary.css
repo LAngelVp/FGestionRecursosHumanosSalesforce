@@ -1,0 +1,8 @@
+@import 'c/hrDesignSystem';
+
+.profile-hero { background: var(--hr-accent) top / 100% 3px no-repeat, var(--hr-surface-card); border: 1px solid var(--hr-line); color: var(--hr-ink); box-shadow: var(--hr-shadow); }
+.profile-hero .hr-avatar-ring { border-color: #9dc8dd; }
+.profile-hero .hr-hero-controls { padding: 0; }
+.profile-assignment { display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; margin-top: 0.375rem; }
+.profile-assignment > * { min-width: 0; }
+.profile-tools { display: grid; max-width: 100%; gap: 0.75rem; min-width: 0; }

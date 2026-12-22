@@ -1,33 +1,40 @@
 <template>
-    <section class="slds-theme_default slds-p-around_medium"><header class="slds-page-header"><h1 class="slds-text-heading_medium">{labels.title}</h1><template lwc:if={person.data}><c-hr-employee-summary record-id={person.data.Id} readonly></c-hr-employee-summary><lightning-record-view-form record-id={person.data.Id} object-api-name={employeeObject}><div class="slds-grid slds-wrap slds-gutters_small"><lightning-output-field class="slds-col" field-name="HR_Position__c"></lightning-output-field><lightning-output-field class="slds-col" field-name="HR_Branch__c"></lightning-output-field></div></lightning-record-view-form><c-hr-team-attendance section="summary"></c-hr-team-attendance></template></header>
-        <div class="slds-p-horizontal_medium">
+    <section class="hr-shell"><header class="hr-section-heading"><h1 class="hr-title">{labels.title}</h1></header>
+        <template lwc:if={person.data}>
+            <c-hr-employee-summary record-id={person.data.Id} readonly></c-hr-employee-summary>
+            <c-hr-team-attendance section="summary">
+                <div lwc:if={requests.data} slot="totals" class="hr-kpi-card"><dt>{labels.vacation}</dt><dd><lightning-formatted-number value={requests.data.length}></lightning-formatted-number></dd></div>
+                <div lwc:if={pending.data} slot="totals" class="hr-kpi-card"><dt>{labels.team}</dt><dd><lightning-formatted-number value={pending.data.length}></lightning-formatted-number></dd></div>
+            </c-hr-team-attendance>
+        </template>
+        <div class="hr-section slds-is-relative">
             <lightning-tabset>
                 <lightning-tab label={labels.self}>
                     <template lwc:if={person.data}><lightning-record-form record-id={person.data.Id} object-api-name={employeeObject} fields={employeeFields} mode="readonly"></lightning-record-form></template>
                     <template lwc:elseif={person.error}><p role="alert">{labels.noIdentity}</p></template>
                     <template lwc:if={modules.payroll}><h2 class="slds-text-heading_small slds-m-vertical_small">{labels.HR_EMP_HDR_MY_PDF}</h2>
-                    <p lwc:if={files.error} role="alert">{labels.denied}</p><lightning-datatable lwc:elseif={hasFiles} key-field="Id" data={files.data} columns={fileColumns} hide-checkbox-column></lightning-datatable>
+                    <p lwc:if={files.error} role="alert">{labels.denied}</p><div lwc:elseif={hasFiles} class="hr-table-frame"><lightning-datatable key-field="Id" data={files.data} columns={fileColumns} hide-checkbox-column></lightning-datatable></div>
                     <p lwc:elseif={files.data} class="slds-text-body_small">{labels.HR_NOM_LBL_RECEIPTS}: 0</p></template>
                 </lightning-tab>
                 <lightning-tab lwc:if={modules.attendance} label={labels.attendance}><c-hr-attendance-clock></c-hr-attendance-clock></lightning-tab>
-                <lightning-tab label={labels.helpdesk}><c-hr-service-requests></c-hr-service-requests></lightning-tab>
-                <lightning-tab label={labels.policies}><c-hr-policy-center></c-hr-policy-center></lightning-tab>
+                <lightning-tab label={labels.helpdesk}><c-hr-service-requests class="hr-embedded"></c-hr-service-requests></lightning-tab>
+                <lightning-tab label={labels.policies}><c-hr-policy-center class="hr-embedded"></c-hr-policy-center></lightning-tab>
                 <lightning-tab label={labels.vacation}>
                     <c-hr-team-attendance section="leaves"></c-hr-team-attendance>
                     <template lwc:if={credit.error}><p role="alert">{labels.noIdentity}</p></template>
-                    <div lwc:elseif={credit.data} class="slds-grid slds-wrap slds-gutters_small slds-m-vertical_small">
-                        <div class="slds-col"><dl class="slds-box"><dt>{labels.HR_VAC_LBL_ENTITLED}</dt><dd>{currentCredit.HR_Entitled_Days__c}</dd></dl></div>
-                        <div class="slds-col"><dl class="slds-box"><dt>{labels.HR_VAC_LBL_TAKEN}</dt><dd>{currentCredit.HR_Taken_Days__c}</dd></dl></div>
-                        <div class="slds-col"><dl class="slds-box"><dt>{labels.balance}</dt><dd>{currentCredit.HR_Available_Days__c}</dd></dl></div>
-                    </div><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.HR_VAC_BTN_NEW} variant="brand" onclick={submit} disabled={busy}></lightning-button>
+                    <dl lwc:elseif={credit.data} class="hr-kpi-grid">
+                        <div class="hr-kpi-card"><dt>{labels.HR_VAC_LBL_ENTITLED}</dt><dd>{currentCredit.HR_Entitled_Days__c}</dd></div>
+                        <div class="hr-kpi-card"><dt>{labels.HR_VAC_LBL_TAKEN}</dt><dd>{currentCredit.HR_Taken_Days__c}</dd></div>
+                        <div class="hr-kpi-card"><dt>{labels.balance}</dt><dd>{currentCredit.HR_Available_Days__c}</dd></div>
+                    </dl><div class="hr-action-bar"><lightning-button class="hr-primary slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.HR_VAC_BTN_NEW} variant="brand" onclick={submit} disabled={busy}></lightning-button></div>
                     <template lwc:if={requests.error}><p role="alert">{labels.denied}</p></template>
-                    <template lwc:elseif={hasMine}><lightning-datatable key-field="Id" columns={mineColumns} data={leaveRows} hide-checkbox-column></lightning-datatable></template>
+                    <div lwc:elseif={hasMine} class="hr-table-frame"><lightning-datatable key-field="Id" columns={mineColumns} data={leaveRows} hide-checkbox-column></lightning-datatable></div>
                     <template lwc:elseif={requests.data}><p>{labels.empty}</p></template>
                 </lightning-tab>
                 <lightning-tab label={labels.team}>
-                    <lightning-combobox label={labels.HR_VAC_LBL_BENEFICIARY} options={options} value={selectedEmployee} onchange={selectEmployee}></lightning-combobox><template lwc:if={selectedEmployee}><c-hr-team-attendance employee-id={selectedEmployee}></c-hr-team-attendance><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.HR_VAC_BTN_NEW} onclick={submit}></lightning-button></template>
+                    <div class="hr-toolbar"><lightning-combobox label={labels.HR_VAC_LBL_BENEFICIARY} options={options} value={selectedEmployee} onchange={selectEmployee}></lightning-combobox><lightning-button lwc:if={selectedEmployee} class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.HR_VAC_BTN_NEW} onclick={submit}></lightning-button></div><c-hr-team-attendance lwc:if={selectedEmployee} employee-id={selectedEmployee}></c-hr-team-attendance>
                     <template lwc:if={pending.error}><p role="alert">{labels.denied}</p></template>
-                    <template lwc:elseif={hasTeam}><lightning-datatable key-field="Id" columns={teamColumns} data={pending.data} onrowaction={resolve} hide-checkbox-column></lightning-datatable></template>
+                    <div lwc:elseif={hasTeam} class="hr-table-frame"><lightning-datatable key-field="Id" columns={teamColumns} data={pending.data} onrowaction={resolve} hide-checkbox-column></lightning-datatable></div>
                     <template lwc:elseif={pending.data}><p>{labels.empty}</p></template>
                 </lightning-tab>
             </lightning-tabset>

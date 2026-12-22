@@ -1,12 +1,34 @@
-<template><section class="slds-theme_default slds-p-around_medium"><header class="slds-page-header"><h1 class="slds-text-heading_medium"><lightning-icon icon-name="utility:settings" size="small"></lightning-icon> {labels.title}</h1></header>
-    <lightning-input class="slds-m-vertical_small slds-size_1-of-1 slds-medium-size_1-of-3" lwc:spread={controls.country} data-rule="country" label={countryLabel} value={country} required disabled={busy} onblur={switchCountry}></lightning-input>
-    <lightning-tabset><template for:each={sections} for:item="section"><lightning-tab key={section.key} value={section.key} label={section.label}>
-        <template lwc:if={section.editable}><lightning-record-edit-form object-api-name={object} onsubmit={submit}><lightning-messages></lightning-messages><div class="slds-grid slds-wrap slds-gutters_small"><template for:each={section.fields} for:item="field"><div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2" key={field.name}>
-            <lightning-input lwc:if={field.input} lwc:spread={field.props} label={field.label} data-field={field.name} value={field.value} required={field.needed} disabled={busy}></lightning-input><lightning-input-field lwc:else field-name={field.name} value={field.value} disabled={busy}></lightning-input-field>
-        </div></template></div><lightning-button class="slds-var-m-top_medium slds-var-m-vertical_small slds-var-m-horizontal_x-small" variant="brand" type="submit" label={labels.save} disabled={busy}></lightning-button></lightning-record-edit-form></template>
-        <c-hr-role-admin lwc:if={section.roles}></c-hr-role-admin><c-hr-vacation-rules lwc:if={section.rules} country={country}></c-hr-vacation-rules>
-        <template lwc:if={section.holidays}><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" icon-name="utility:add" label={labels.newHoliday} onclick={holiday}></lightning-button><ul class="slds-has-dividers_bottom-space"><li for:each={holidays.data} for:item="item" key={item.Id} class="slds-item slds-p-vertical_small"><lightning-formatted-date-time value={item.HR_Date__c} time-zone="UTC"></lightning-formatted-date-time> · {item.Name} <lightning-button-icon class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" icon-name="utility:edit" alternative-text={labels.HR_GEN_BTN_EDIT} data-id={item.Id} onclick={holiday}></lightning-button-icon></li></ul></template>
-        <lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" lwc:if={section.approvals} name="expiry" label={labels.expiryLabel} onclick={close} disabled={busy}></lightning-button>
-        <template lwc:if={section.modules}><template lwc:if={attendance}><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" name="close" label={labels.closeDay} onclick={close} disabled={busy}></lightning-button><c-hr-control-center oninitialized={initialized}></c-hr-control-center><c-hr-role-admin optional onhealthchange={refreshHealth}></c-hr-role-admin><c-hr-org-catalog-admin onhealthchange={refreshHealth}></c-hr-org-catalog-admin><c-hr-device-admin></c-hr-device-admin></template>
-            <lightning-button-group class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" lwc:if={payroll}><lightning-button name="mailProcess" label={labels.mailProcess} onclick={close} disabled={busy}></lightning-button><lightning-button name="mailSchedule" label={labels.mailSchedule} onclick={close} disabled={busy}></lightning-button></lightning-button-group></template>
-    </lightning-tab></template></lightning-tabset><p role="alert" class="slds-text-color_error">{error}</p></section></template>
+<template>
+    <section class="hr-shell">
+        <header class="hr-hero">
+            <div class="hr-hero-main"><span class="hr-hero-icon"><lightning-icon icon-name="utility:settings" size="small" variant="inverse"></lightning-icon></span><h1>{labels.title}</h1></div>
+            <div class="hr-hero-controls country-control"><lightning-input lwc:spread={controls.country} data-rule="country" label={countryLabel} value={country} required disabled={busy} onblur={switchCountry}></lightning-input></div>
+        </header>
+        <lightning-tabset><template for:each={sections} for:item="section"><lightning-tab key={section.key} value={section.key} label={section.label}>
+            <div class="hr-section">
+                <lightning-record-edit-form lwc:if={section.policyForm} object-api-name={object} onsubmit={submit}>
+                    <lightning-messages></lightning-messages>
+                    <div lwc:if={section.editable} class={section.gridClass}><template for:each={section.fields} for:item="field"><div class={field.cellClass} key={field.name}>
+                        <lightning-input lwc:if={field.input} lwc:spread={field.props} label={field.label} data-field={field.name} value={field.value} required={field.needed} disabled={busy}></lightning-input>
+                        <lightning-input-field lwc:else field-name={field.name} value={field.value} disabled={busy}></lightning-input-field>
+                    </div></template></div>
+                    <div class="hr-action-bar">
+                        <lightning-button lwc:if={section.editable} class="hr-primary slds-var-m-vertical_small slds-var-m-horizontal_x-small" variant="brand" type="submit" label={labels.save} disabled={busy}></lightning-button>
+                        <lightning-button lwc:if={section.approvals} class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" type="button" name="expiry" icon-name="utility:date_input" label={labels.expiryLabel} onclick={close} disabled={busy}></lightning-button>
+                        <template lwc:if={section.modules}>
+                            <lightning-button lwc:if={attendance} class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" type="button" name="close" label={labels.closeDay} onclick={close} disabled={busy}></lightning-button>
+                            <template lwc:if={payroll}><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" type="button" name="mailProcess" label={labels.mailProcess} onclick={close} disabled={busy}></lightning-button><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" type="button" name="mailSchedule" label={labels.mailSchedule} onclick={close} disabled={busy}></lightning-button></template>
+                        </template>
+                    </div>
+                </lightning-record-edit-form>
+                <c-hr-role-admin lwc:if={section.roles}></c-hr-role-admin><c-hr-vacation-rules lwc:if={section.rules} country={country}></c-hr-vacation-rules>
+                <template lwc:if={section.holidays}>
+                    <header class="hr-section-heading"><h2>{labels.holidayTitle}</h2><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" icon-name="utility:add" label={labels.newHoliday} onclick={holiday}></lightning-button></header>
+                    <ul class="hr-list"><li for:each={holidays.data} for:item="item" key={item.Id} class="hr-list-row"><div class="hr-row-main"><strong>{item.Name}</strong><lightning-formatted-date-time class="hr-meta" value={item.HR_Date__c} time-zone="UTC"></lightning-formatted-date-time></div><lightning-button-icon class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" icon-name="utility:edit" alternative-text={labels.HR_GEN_BTN_EDIT} title={labels.HR_GEN_BTN_EDIT} data-id={item.Id} onclick={holiday}></lightning-button-icon></li></ul>
+                </template>
+                <template lwc:if={section.modules}><div lwc:if={attendance} class="hr-stack hr-section"><c-hr-control-center oninitialized={initialized}></c-hr-control-center><c-hr-role-admin optional onhealthchange={refreshHealth}></c-hr-role-admin><c-hr-org-catalog-admin onhealthchange={refreshHealth}></c-hr-org-catalog-admin><c-hr-device-admin></c-hr-device-admin></div></template>
+            </div>
+        </lightning-tab></template></lightning-tabset>
+        <p role="alert" class="slds-text-color_error">{error}</p>
+    </section>
+</template>

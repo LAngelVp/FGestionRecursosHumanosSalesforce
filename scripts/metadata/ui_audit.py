@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BUNDLES = ROOT / 'force-app/main/default/lwc'
+DESIGN = 'hrDesignSystem'
 VOID = {'input', 'img', 'br', 'hr', 'meta', 'link', 'wbr'}
 ACTIONS = {'lightning-button', 'lightning-button-icon', 'lightning-button-group'}
 INPUTS = {'lightning-input', 'lightning-input-field', 'lightning-textarea', 'lightning-record-picker', 'lightning-combobox', 'lightning-radio-group', 'lightning-input-location'}
@@ -37,6 +38,9 @@ class Template(HTMLParser):
             self.issues.append('action inside modal content')
         if tag == 'lightning-record-form' and attrs.get('mode') != 'readonly':
             self.issues.append('implicit editable layout actions')
+        if tag in ('table','lightning-datatable','lightning-tree-grid'):
+            self.counts['tables'] += 1
+            if 'hr-table-frame' not in ancestry: self.issues.append('table without a design-system frame')
         if tag in INPUTS:
             self.counts['controls'] += 1
         if tag in ('lightning-input','lightning-textarea') and not attrs.get('lwc:spread') and attrs.get('type') not in ('checkbox','file') and 'read-only' not in attrs:
@@ -87,9 +91,18 @@ def main():
         problems += [f'{path.parent.name}: {issue}' for issue in audit.issues]
         if audit.edits: problems.append(f'{path.parent.name}: {len(audit.edits)} spacing changes required')
         if audit.bindings: problems.append(f'{path.parent.name}: {len(audit.bindings)} missing validation bindings')
-    bundles = list(BUNDLES.glob('*/*.js-meta.xml'))
+    bundles = sorted(path.parent for path in BUNDLES.glob('*/*.js-meta.xml'))
+    shared = BUNDLES / DESIGN
+    if shared not in bundles or not (shared / (DESIGN+'.css')).is_file() or list(shared.glob('*.js')) or list(shared.glob('*.html')):
+        problems.append('missing native CSS-only design bundle')
+    consumers = [bundle for bundle in bundles if bundle!=shared]
+    for bundle in consumers:
+        sheet = bundle / (bundle.name+'.css')
+        if not sheet.is_file(): problems.append(f'{bundle.name}: missing stylesheet'); continue
+        imports = re.findall(r'@import\s+([^;]+);',sheet.read_text(encoding='utf-8'))
+        if imports != ["'c/"+DESIGN+"'"]: problems.append(f'{bundle.name}: expected one native design-system import')
     if problems: raise SystemExit('\n'.join(problems))
-    print(f'{len(bundles)} bundles; {len(files)} templates; {totals["actions"]} action hosts; {totals["controls"]} controls. Modal structure and spacing OK.')
+    print(f'{len(consumers)} consumers + 1 CSS bundle; {len(files)} templates; {totals["tables"]} framed tables; {totals["actions"]} action hosts; {totals["controls"]} controls. Modal structure and spacing OK.')
 
 
 if __name__ == '__main__': main()

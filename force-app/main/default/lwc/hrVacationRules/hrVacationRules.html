@@ -1,3 +1,5 @@
-<template><section class="slds-p-vertical_medium" aria-busy={busy}><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" icon-name="utility:add" label={labels.BTN_RULE} onclick={add} disabled={busy}></lightning-button>
-    <lightning-datatable key-field="Id" data={list.data} columns={columns} draft-values={drafts} errors={tableErrors} onsave={save} onrowaction={remove} hide-checkbox-column></lightning-datatable>
-    <p role="alert" class="slds-text-color_error">{fault}</p></section></template>
+<template><section aria-busy={busy}>
+    <header class="hr-section-heading"><h2>{labels.HDR_RULES}</h2><lightning-button class="hr-primary slds-var-m-vertical_small slds-var-m-horizontal_x-small" variant="brand" icon-name="utility:add" label={labels.BTN_RULE} onclick={add} disabled={busy}></lightning-button></header>
+    <div class="hr-table-frame"><lightning-datatable key-field="Id" data={list.data} columns={columns} draft-values={drafts} errors={tableErrors} onsave={save} onrowaction={remove} hide-checkbox-column></lightning-datatable></div>
+    <p role="alert" class="slds-text-color_error">{fault}</p>
+</section></template>

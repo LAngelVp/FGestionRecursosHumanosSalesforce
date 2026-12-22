@@ -1,8 +1,8 @@
-<template><lightning-card title={labels.HR_DES_HDR_REVIEW} icon-name="standard:goals">
-    <lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" lwc:if={canReview} slot="actions" label={labels.HR_DES_BTN_NEW} icon-name="utility:add" onclick={create}></lightning-button>
-    <div class="slds-p-around_medium"><lightning-layout multiple-rows>
-        <lightning-layout-item padding="around-small" flexibility="grow"><lightning-input data-rule="search" lwc:spread={controls.search} type="search" label={labels.HR_DES_LBL_CYCLE} value={cycle} onchange={filterCycle}></lightning-input></lightning-layout-item>
-        <lightning-layout-item padding="around-small" flexibility="grow"><lightning-combobox label={labels.HR_VAC_LBL_STATUS} value={status} options={options} onchange={filterStatus}></lightning-combobox></lightning-layout-item></lightning-layout>
-        <p lwc:if={list.error} role="alert">{labels.HR_DES_ERR_REVIEW}</p><lightning-datatable lwc:elseif={list.data} key-field="Id" data={list.data} columns={columns} onrowaction={rowAction} hide-checkbox-column></lightning-datatable>
-        <p aria-live="polite">{message}</p></div>
-</lightning-card></template>
+<template><section class="hr-shell">
+    <header class="hr-hero"><div class="hr-hero-main"><span class="hr-hero-icon"><lightning-icon icon-name="utility:goals" variant="inverse" size="small"></lightning-icon></span><h1>{labels.HR_DES_HDR_REVIEW}</h1></div>
+        <div lwc:if={canReview} class="hr-inline-actions"><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.HR_DES_BTN_NEW} icon-name="utility:add" onclick={create}></lightning-button></div></header>
+    <div class="hr-toolbar"><lightning-input class="hr-search" data-rule="search" lwc:spread={controls.search} type="search" label={labels.HR_DES_LBL_CYCLE} value={cycle} onchange={filterCycle}></lightning-input>
+        <lightning-combobox label={labels.HR_VAC_LBL_STATUS} value={status} options={options} onchange={filterStatus}></lightning-combobox></div>
+    <p lwc:if={list.error} role="alert">{labels.HR_DES_ERR_REVIEW}</p><div lwc:elseif={list.data} class="hr-table-frame"><lightning-datatable key-field="Id" data={list.data} columns={columns} onrowaction={rowAction} hide-checkbox-column></lightning-datatable></div>
+    <p aria-live="polite">{message}</p>
+</section></template>

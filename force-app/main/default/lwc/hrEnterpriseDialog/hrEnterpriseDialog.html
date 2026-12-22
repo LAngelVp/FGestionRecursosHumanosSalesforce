@@ -1,17 +1,17 @@
 <template>
-    <lightning-modal-header label={heading}></lightning-modal-header>
+    <lightning-modal-header class="dialog-header" label={heading}></lightning-modal-header>
     <lightning-modal-body>
-        <lightning-progress-indicator lwc:if={multiStep} class="slds-var-m-bottom_medium" type="base" current-step={currentStep}>
+        <div class="hr-dialog-body"><lightning-progress-indicator lwc:if={multiStep} class="hr-stepper" type="base" current-step={currentStep}>
             <lightning-progress-step for:each={steps} for:item="step" key={step.value} value={step.value} label={step.label}></lightning-progress-step>
         </lightning-progress-indicator>
         <h2 lwc:if={multiStep} class="slds-text-heading_small slds-var-m-bottom_small" tabindex="-1" data-heading>{stepLabel}</h2>
         <p lwc:if={fault} class="slds-text-color_error slds-m-bottom_small" role="alert">{fault}</p>
-        <template lwc:if={hasTable}><lightning-datatable key-field="Id" data={tableRows} columns={tableColumns} hide-checkbox-column></lightning-datatable></template>
+        <div lwc:if={hasTable} class="hr-table-frame"><lightning-datatable key-field="Id" data={tableRows} columns={tableColumns} hide-checkbox-column></lightning-datatable></div>
         <template lwc:elseif={readonly}><lightning-record-form object-api-name={objectName} record-id={recordId} layout-type="Full" columns="2" mode="readonly"></lightning-record-form></template>
         <template lwc:elseif={objectName}>
             <lightning-record-edit-form object-api-name={objectName} record-id={recordId} onload={loaded} onsubmit={submit} onsuccess={success} onerror={failed}>
                 <lightning-messages></lightning-messages>
-                <div class="slds-grid slds-wrap slds-gutters_small">
+                <div class="hr-form-grid">
                     <div for:each={formFields} for:item="field" key={field.name} class={field.style}>
                         <lightning-input lwc:if={field.input} lwc:spread={field.props} label={field.label} data-field={field.name} value={field.value} required={field.required} disabled={field.disabled} onchange={changed}></lightning-input>
                         <lightning-textarea lwc:elseif={field.area} lwc:spread={field.props} label={field.label} data-field={field.name} value={field.value} required={field.required} disabled={field.disabled} onchange={changed}></lightning-textarea>
@@ -20,20 +20,21 @@
                 </div>
             </lightning-record-edit-form>
         </template>
-        <div class={firstExtrasStyle}><p lwc:if={contextLabel} class="slds-var-m-bottom_small">{contextLabel}</p>
+        <div class={firstExtrasStyle}><div class="hr-form-grid"><p lwc:if={contextLabel} class="hr-span-all hr-meta">{contextLabel}</p>
             <lightning-combobox lwc:if={options} label={selectionLabel} value={selection} options={options} onchange={selectOption} message-when-value-missing={requiredMessage} required></lightning-combobox>
             <lightning-input lwc:if={attachmentMax} type="file" accept={fileTypes} label={proofLabel} onchange={chooseFile} disabled={busy} required={attachmentRequired} message-when-value-missing={requiredMessage}></lightning-input>
-            <p lwc:if={hasDays}>{daysLabel}: <lightning-formatted-number value={days}></lightning-formatted-number></p></div>
+            <p lwc:if={hasDays}>{daysLabel}: <lightning-formatted-number value={days}></lightning-formatted-number></p></div></div>
         <div lwc:if={showPrompt} class="slds-var-m-top_small">
             <lightning-input lwc:if={secretPrompt} lwc:spread={promptProps} name="answer" type="password" inputmode="numeric" autocomplete="off" label={prompt} value={answer} onchange={answerChange} required></lightning-input>
             <lightning-input lwc:elseif={numberPrompt} lwc:spread={promptProps} name="answer" type="number" label={prompt} value={answer} onchange={answerChange} required={promptRequired}></lightning-input>
             <lightning-textarea lwc:else lwc:spread={promptProps} name="answer" label={prompt} value={answer} onchange={answerChange} required={promptRequired}></lightning-textarea>
         </div>
+        </div>
     </lightning-modal-body>
-    <lightning-modal-footer><div class="slds-grid slds-wrap slds-grid_align-end slds-grid_vertical-align-center">
+    <lightning-modal-footer><div class="hr-action-bar hr-dialog-actions hr-action-end">
         <lightning-button variant="neutral" label={cancelLabel} onclick={cancel} disabled={busy}></lightning-button>
         <lightning-button lwc:if={hasPrevious} class="slds-var-m-left_x-small" variant="neutral" label={previousLabel} onclick={previous} disabled={busy}></lightning-button>
-        <lightning-button lwc:if={canAdvance} class="slds-var-m-left_x-small" variant="brand" label={nextLabel} onclick={advance} disabled={notReady}></lightning-button>
-        <lightning-button lwc:elseif={editable} class="slds-var-m-left_x-small" variant="brand" label={saveLabel} onclick={confirm} disabled={notReady}></lightning-button>
+        <lightning-button lwc:if={canAdvance} class="hr-primary slds-var-m-left_x-small" variant="brand" label={nextLabel} onclick={advance} disabled={notReady}></lightning-button>
+        <lightning-button lwc:elseif={editable} class="hr-primary slds-var-m-left_x-small" variant="brand" label={saveLabel} onclick={confirm} disabled={notReady}></lightning-button>
     </div></lightning-modal-footer>
 </template>

@@ -1,0 +1,4 @@
+@import 'c/hrDesignSystem';
+
+.catalog-toolbar { display: grid; grid-template-columns: minmax(0,26rem) max-content; justify-content: start; }
+.catalog-toolbar .hr-tally { align-self: end; margin-bottom: 0.375rem; }

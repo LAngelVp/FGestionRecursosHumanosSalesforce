@@ -4,6 +4,19 @@ Destino exclusivo: `ScrathPracticas`. Un archivo presente no equivale a un compo
 
 Las fases anteriores conservan sus propios contadores históricos. El cierre de calidad sigue a la Suite Core HR comercial publicada en `022ee2af395c725c5efa4fbc0fcc4399fcb9f44b`. Sus gates se ejecutan sobre una revisión nueva.
 
+## Refactorización visual LWC | CERRADA
+
+Base publicada: `bfb8b9f82322d3b0dac8575d845564d6b961f3b1`. El [sistema visual compartido](../force-app/main/default/lwc/hrDesignSystem/hrDesignSystem.css) es un módulo CSS nativo, no otra pantalla. Los 37 bundles anteriores lo importan; las seis fichas siguen delegando su vista en `hrRecordWorkspace`. Formación separa metadatos, cupo e inscripción; Configuración reúne el país en el encabezado y las acciones en una barra; Autoservicio reúne perfil e indicadores. Las consolas opcionales, formularios y el modal usan el mismo espaciado. No se modificaron backend, Custom Labels, wire adapters, reglas de validación ni `wizard.js`.
+
+| Comprobación del 2026-12-22 | Resultado |
+|---|---|
+| Auditoría de frontend | 37 consumidores + 1 biblioteca CSS, 36 plantillas, 14 tablas enmarcadas y 70 controles. Se contrastaron 165 bindings de evento con la base; el diff de backend fue vacío. |
+| Regresión local | 10/10 pruebas UI. Sin acciones de modal fuera del footer; se conservan pasos, foco, borradores y validaciones. |
+| Layout en Chromium local | Formación, Configuración, perfil y modal a 320, 360 y 1280 px con datos sintéticos y controles base simulados. Sin desbordamiento horizontal en estos casos; en el catálogo, 6 px de alto para el progreso y 24 px de separación hasta el footer. La pill de estado conserva una palabra en una línea. No constituye inspección visual autenticada de Lightning. |
+| BAT 01 y 02, `ScrathPracticas` | `Succeeded` **1759/1759**; permisos, código **0**. |
+| BAT 03 | **173/173** aprobadas. **60** clases HR ejecutables, mínimo individual **88 %**; **20** triggers al **100 %**; cobertura org-wide **85 %**. |
+| BAT 05 (dos pasadas consecutivas) | Código **0** en ambas: `Presentacion verificada sin escrituras.` |
+
 ## Cierre de calidad UI/UX | CERRADO
 
 - [x] Regla permanente de cierre verificado e idempotencia; estándar SLDS y de validación en ambas instrucciones.

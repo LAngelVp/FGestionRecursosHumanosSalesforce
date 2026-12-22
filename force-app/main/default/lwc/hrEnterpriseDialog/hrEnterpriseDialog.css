@@ -1,0 +1,5 @@
+@import 'c/hrDesignSystem';
+
+.dialog-header { display: block; border-top: 3px solid #1e3a8a; }
+.hr-dialog-body { padding: 0.25rem 0.125rem; }
+.hr-stepper { --slds-c-progress-color-background: #dce5ef; --slds-c-progress-color-background-active: #1e3a8a; }

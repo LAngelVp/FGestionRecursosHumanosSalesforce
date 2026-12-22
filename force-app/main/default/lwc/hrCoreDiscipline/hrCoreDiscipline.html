@@ -1,7 +1,8 @@
-<template><section class="slds-p-around_medium"><p lwc:if={records.error} role="alert">{labels.ERR_ACCESS}</p>
-    <lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" lwc:if={canCreate} icon-name="utility:add" label={labels.BTN_DISCIPLINE} onclick={edit} disabled={busy}></lightning-button>
-    <lightning-combobox label={labels.HDR_DISCIPLINE} value={current} options={choices} onchange={select}></lightning-combobox>
-    <template lwc:if={current}><lightning-record-view-form object-api-name={object} record-id={current}><template for:each={fields} for:item="field"><lightning-output-field key={field} field-name={field}></lightning-output-field></template></lightning-record-view-form>
-        <lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" lwc:if={canEdit} name="edit" label={labels.HR_GEN_BTN_EDIT} icon-name="utility:edit" onclick={edit} disabled={busy}></lightning-button>
-        <lightning-file-upload lwc:if={canEdit} label={labels.LBL_EVIDENCE} record-id={current} multiple></lightning-file-upload><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" icon-name="utility:files" label={labels.LBL_EVIDENCE} onclick={files}></lightning-button></template>
+<template><section class="hr-section"><p lwc:if={records.error} role="alert">{labels.ERR_ACCESS}</p>
+    <header class="hr-section-heading"><h2>{labels.HDR_DISCIPLINE}</h2><lightning-button class="hr-primary slds-var-m-vertical_small slds-var-m-horizontal_x-small" lwc:if={canCreate} variant="brand" icon-name="utility:add" label={labels.BTN_DISCIPLINE} onclick={edit} disabled={busy}></lightning-button></header>
+    <div class="hr-toolbar"><lightning-combobox label={labels.HDR_DISCIPLINE} value={current} options={choices} onchange={select}></lightning-combobox></div>
+    <template lwc:if={current}><lightning-record-view-form object-api-name={object} record-id={current}><div class="hr-form-grid"><template for:each={fields} for:item="field"><lightning-output-field key={field} field-name={field}></lightning-output-field></template></div></lightning-record-view-form>
+        <div class="hr-section"><lightning-file-upload lwc:if={canEdit} label={labels.LBL_EVIDENCE} record-id={current} multiple></lightning-file-upload></div>
+        <div class="hr-action-bar"><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" lwc:if={canEdit} name="edit" label={labels.HR_GEN_BTN_EDIT} icon-name="utility:edit" onclick={edit} disabled={busy}></lightning-button>
+        <lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" icon-name="utility:files" label={labels.LBL_EVIDENCE} onclick={files}></lightning-button></div></template>
 </section></template>

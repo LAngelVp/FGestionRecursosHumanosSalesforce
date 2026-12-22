@@ -1,12 +1,13 @@
-<template><lightning-card title={labels.HR_ATS_HDR_QUICK} icon-name="standard:people"><div class="slds-p-around_medium slds-is-relative">
-    <div class="slds-box slds-m-bottom_medium" ondragover={prevent} ondrop={drop}><lightning-input type="file" accept=".pdf" label={labels.HR_ATS_LBL_CV} onchange={choose} disabled={busy}></lightning-input><p lwc:if={file}>{file.name}</p></div>
-    <lightning-combobox label={labels.HR_ATS_LBL_OPENING} value={vacancyId} options={choices} onchange={select} disabled={busy} required message-when-value-missing={messages.required}></lightning-combobox>
+<template><section class="hr-shell slds-is-relative">
+    <header class="hr-hero"><div class="hr-hero-main"><span class="hr-hero-icon"><lightning-icon icon-name="utility:adduser" variant="inverse" size="small"></lightning-icon></span><h1>{labels.HR_ATS_HDR_QUICK}</h1></div></header>
+    <div class="hr-form-grid slds-var-m-bottom_large"><div class="cv-drop" ondragover={prevent} ondrop={drop}><lightning-input type="file" accept=".pdf" label={labels.HR_ATS_LBL_CV} onchange={choose} disabled={busy}></lightning-input><p lwc:if={file} class="hr-meta">{file.name}</p></div>
+    <lightning-combobox label={labels.HR_ATS_LBL_OPENING} value={vacancyId} options={choices} onchange={select} disabled={busy} required message-when-value-missing={messages.required}></lightning-combobox></div>
     <p lwc:if={available.error} role="alert">{labels.HR_ATS_ERR_APPLY}</p>
-    <lightning-record-edit-form object-api-name={objectName} onsubmit={submit}><div class="slds-grid slds-wrap slds-gutters_small">
-        <div for:each={formFields} for:item="field" key={field.name} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-var-p-around_x-small">
+    <lightning-record-edit-form object-api-name={objectName} onsubmit={submit}><div class="hr-form-grid">
+        <div for:each={formFields} for:item="field" key={field.name}>
             <lightning-input lwc:if={field.input} lwc:spread={field.props} label={field.label} data-field={field.name} value={field.value} disabled={busy} required={field.needed}></lightning-input>
             <lightning-textarea lwc:elseif={field.area} lwc:spread={field.props} label={field.label} data-field={field.name} value={field.value} disabled={busy} required={field.needed}></lightning-textarea>
             <lightning-input-field lwc:else field-name={field.name} required={field.needed} disabled={busy}></lightning-input-field></div>
-    </div><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" variant="brand" type="submit" label={labels.HR_ATS_BTN_APPLY} disabled={disabled}></lightning-button></lightning-record-edit-form>
-    <p aria-live="polite">{message}</p><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" lwc:if={created} label={labels.HR_GEN_BTN_DETAIL} onclick={open}></lightning-button>
-</div></lightning-card></template>
+    </div><div class="hr-action-bar"><lightning-button class="hr-primary slds-var-m-vertical_small slds-var-m-horizontal_x-small" variant="brand" type="submit" label={labels.HR_ATS_BTN_APPLY} disabled={disabled}></lightning-button><lightning-button lwc:if={created} class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" type="button" label={labels.HR_GEN_BTN_DETAIL} onclick={open}></lightning-button></div></lightning-record-edit-form>
+    <p aria-live="polite">{message}</p>
+</section></template>

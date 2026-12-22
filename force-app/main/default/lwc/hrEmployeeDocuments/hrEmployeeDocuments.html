@@ -1,14 +1,14 @@
 <template>
-    <lightning-card lwc:if={showPath} title={labels.HR_EMP_HDR_CONTRACT}><div class="slds-p-around_medium">
-        <lightning-progress-indicator current-step={current} type="path"><lightning-progress-step for:each={steps} for:item="step" key={step.value} value={step.value} label={step.label}></lightning-progress-step></lightning-progress-indicator>
-        <lightning-button-group class="slds-m-top_small slds-var-m-vertical_small slds-var-m-horizontal_x-small"><lightning-button for:each={actions} for:item="item" key={item.value} name={item.value} label={item.label} onclick={change}></lightning-button></lightning-button-group>
-        <p aria-live="polite">{message}</p></div></lightning-card>
-    <template lwc:if={showDetail}><lightning-record-form record-id={recordId} object-api-name={contractObject} layout-type="Full" mode="readonly"></lightning-record-form><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" lwc:if={manageDossier} label={labels.HR_GEN_BTN_EDIT} icon-name="utility:edit" onclick={edit}></lightning-button></template>
+    <section lwc:if={showPath} class="hr-section"><header class="hr-section-heading"><h2>{labels.HR_EMP_HDR_CONTRACT}</h2></header>
+        <lightning-progress-indicator class="hr-stepper" current-step={current} type="path"><lightning-progress-step for:each={steps} for:item="step" key={step.value} value={step.value} label={step.label}></lightning-progress-step></lightning-progress-indicator>
+        <div lwc:if={actions.length} class="hr-action-bar"><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" for:each={actions} for:item="item" key={item.value} name={item.value} label={item.label} onclick={change}></lightning-button></div>
+        <p aria-live="polite">{message}</p></section>
+    <section lwc:if={showDetail} class="hr-section"><lightning-record-form record-id={recordId} object-api-name={contractObject} layout-type="Full" mode="readonly"></lightning-record-form><div lwc:if={manageDossier} class="hr-action-bar"><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.HR_GEN_BTN_EDIT} icon-name="utility:edit" onclick={edit}></lightning-button></div></section>
     <template lwc:if={showDocuments}><c-hr-dossier-files record-id={recordId}></c-hr-dossier-files>
-    <lightning-card title={labels.title} icon-name="standard:file">
-        <div lwc:if={recordId} class="slds-p-horizontal_medium">
+    <section class="hr-section"><header class="hr-section-heading"><h2>{labels.title}</h2></header>
+        <div lwc:if={recordId} class="hr-inline-actions">
             <lightning-button class="slds-m-top_small slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.files} icon-name="utility:open_folder" onclick={openFiles}></lightning-button>
         </div>
-    </lightning-card></template>
+    </section></template>
     <lightning-tabset lwc:if={employeePage}><lightning-tab label={labels.HR_EMP_BTN_RECORD}><lightning-record-form record-id={recordId} object-api-name="HR_Employee__c" layout-type="Full" mode="readonly" columns="2"></lightning-record-form><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" lwc:if={manageDossier} label={labels.HR_GEN_BTN_EDIT} icon-name="utility:edit" onclick={edit}></lightning-button></lightning-tab><lightning-tab lwc:if={manageDossier} label={labels.HR_EMP_HDR_DOSSIER}><c-hr-dossier-files record-id={recordId}></c-hr-dossier-files></lightning-tab></lightning-tabset>
 </template>

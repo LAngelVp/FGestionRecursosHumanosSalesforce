@@ -1,6 +1,6 @@
-<template><section class="slds-p-vertical_small" aria-busy={busy}>
-    <lightning-combobox label={labels.LBL_DOCUMENT} value={kind} options={choices} onchange={select} disabled={busy}></lightning-combobox>
-    <lightning-input lwc:if={salaryOption} type="checkbox" label={labels.LBL_INCLUDE_SALARY} checked={includeSalary} onchange={salary} disabled={busy}></lightning-input>
-    <lightning-button-group class="slds-m-top_small slds-var-m-vertical_small slds-var-m-horizontal_x-small"><lightning-button name="download" icon-name="utility:download" label={labels.BTN_DOWNLOAD} onclick={deliver} disabled={busy}></lightning-button><lightning-button name="email" icon-name="utility:email" label={labels.BTN_SEND} onclick={deliver} disabled={busy}></lightning-button></lightning-button-group>
+<template><section class="hr-section" aria-busy={busy}>
+    <div class="hr-form-grid"><lightning-combobox label={labels.LBL_DOCUMENT} value={kind} options={choices} onchange={select} disabled={busy}></lightning-combobox>
+    <div lwc:if={salaryOption} class="hr-setting-card"><lightning-input type="checkbox" label={labels.LBL_INCLUDE_SALARY} checked={includeSalary} onchange={salary} disabled={busy}></lightning-input></div></div>
+    <div class="hr-action-bar"><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" name="download" icon-name="utility:download" label={labels.BTN_DOWNLOAD} onclick={deliver} disabled={busy}></lightning-button><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" name="email" icon-name="utility:email" label={labels.BTN_SEND} onclick={deliver} disabled={busy}></lightning-button></div>
     <p role="alert" class="slds-text-color_error">{error}</p><p aria-live="polite">{message}</p>
 </section></template>

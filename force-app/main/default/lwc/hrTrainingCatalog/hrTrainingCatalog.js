@@ -25,10 +25,15 @@ export default class HrTrainingCatalog extends LightningElement {
     selectCourse(event){this.courseId=event.currentTarget.dataset.id;}
     async score(event){const id=event.currentTarget.dataset.id;const result=await openDialog(gradeLabel,{prompt:labels.HR_CAP_LBL_SCORE,promptType:'number',promptRequired:true,errorLabel:labels.HR_CAP_ERR_PROGRESS,command:(_,value)=>grade({courseId:this.courseId,enrollmentId:id,score:Number(value)})});if(result?.saved)await refreshApex(this.attendees);}
     get published(){const rules=this.config.data||{};return this.rows.filter(row=>[rules.CoursePublished,rules.CourseRunning].includes(row.HR_Status__c));}
+    get catalogCards(){return this.published.map(row=>({...row,
+        metaLine:[row.HR_Category__c,row.mode].map(value=>value?.trim()).filter(Boolean).join(' · '),
+        hasHours:row.HR_Duration_Hours__c!=null,hasMetadata:Boolean(row.HR_Instructor__c||row.HR_Start_Date__c||row.HR_End_Date__c||row.HR_Duration_Hours__c!=null),
+        fillStyle:`width: ${Math.max(0,Math.min(100,Number(row.fill)||0))}%` }));}
+    get rosterRows(){return (this.attendees.data||[]).map(member=>({...member,hasScore:member.score!=null}));}
     @wire(catalog,{text:'$text'}) courses;
     @wire(tracking) mine;
     @wire(workflow) config;
-    columns=[col(labels.HR_CAP_LBL_COURSE,'courseName'),col(labels.HR_VAC_LBL_STATUS,'HR_Status__c'),col(labels.HR_CAP_LBL_SCORE,'HR_Score__c','number'),col(labels.HR_VAC_LBL_END,'HR_Completion_Date__c','date-local'),rowActions((row,done)=>{
+    columns=[col(labels.HR_CAP_LBL_COURSE,'courseName'),{label:labels.HR_VAC_LBL_STATUS,fieldName:'HR_Status__c',type:'hrStatus',typeAttributes:{badge:true,status:{fieldName:'HR_Status__c'}}},col(labels.HR_CAP_LBL_SCORE,'HR_Score__c','number'),col(labels.HR_VAC_LBL_END,'HR_Completion_Date__c','date-local'),rowActions((row,done)=>{
         const options=[];if(row.HR_Status__c===this.config.data?.TrainingEnrolled)options.push(action(labels.HR_CAP_BTN_START,'start'));if(row.HR_Status__c===this.config.data?.EnrollmentRunning)options.push(action(labels.HR_CAP_BTN_FINISH,'finish'));done(options);})];
     get rows(){const ids=new Set((this.mine.data||[]).map(r=>r.HR_Training_Course__c));const states=this.config.data||{};return (this.courses.data||[]).map(row=>({...row,mode:row.HR_Modality__c?choice(row.HR_Modality__c):'',
         publication:row.HR_Status__c===states.CourseRunning?running:row.HR_Status__c,available:row.HR_Max_Capacity__c==null?labels.HR_CAP_LBL_UNLIMITED:Math.max(0,row.HR_Max_Capacity__c-(row.HR_Enrollment_Count__c||0)),hasLimit:row.HR_Max_Capacity__c!=null,fill:row.HR_Max_Capacity__c?Math.min(100,100*(row.HR_Enrollment_Count__c||0)/row.HR_Max_Capacity__c):0,

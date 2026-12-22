@@ -44,7 +44,7 @@ Raíz `force-app/main/default`, API 68. Se cuenta cada definición, no la carpet
 | Clases Apex | 129 | 60 ejecutables, 4 interfaces y 65 fuentes de pruebas (64 suites y una fábrica). |
 | Métodos de prueba Apex | 130 | Métodos locales anotados; no incluye `@testSetup`. No equivale al total de `RunLocalTests` de la org. |
 | Triggers | 20 | Un archivo por objeto con trigger. |
-| Bundles LWC | 37 | 36 plantillas HTML, incluido el template de celda; el bundle utilitario comparte JS sin pantalla propia. |
+| Bundles LWC | 38 | 37 consumidores y `hrDesignSystem`, biblioteca CSS sin pantalla. Se conservan 36 plantillas HTML, incluida la celda, y el utilitario JS sin plantilla. |
 | Flows | 5 | Alta ATS, devengo, decisión de vacaciones, decisión contractual y cupo. |
 | Permission sets | 8 | Cuatro roles Core más nómina, kiosko, fachada Guest y webhook; 9 custom permissions. |
 | Páginas Visualforce PDF | 4 | Constancia, responsiva, aprobación de vacaciones y recibo de nómina. |

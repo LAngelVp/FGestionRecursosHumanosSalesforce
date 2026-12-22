@@ -1,0 +1,4 @@
+@import 'c/hrDesignSystem';
+
+.country-control { flex-basis: 12rem; }
+.country-control lightning-input { width: 100%; }
