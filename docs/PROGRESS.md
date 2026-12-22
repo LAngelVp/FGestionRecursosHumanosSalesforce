@@ -2,7 +2,20 @@
 
 Destino exclusivo: `ScrathPracticas`. Un archivo presente no equivale a un componente desplegado. Una fase se cierra con auditoría de fuentes, despliegue y pruebas de org satisfactorios; no se inicia código de la siguiente antes del cierre.
 
-Las fases anteriores conservan sus propios contadores históricos. La entrega actual es el [Centro de Control de Fase 9](specs/SPEC_FASE_9_CENTRO_CONTROL.md); sus gates no se infieren de los resultados de Fase 8.
+Las fases anteriores conservan sus propios contadores históricos. La entrega actual amplía el [Centro de Control de Fase 9](specs/SPEC_FASE_9_CENTRO_CONTROL.md); sus gates no se infieren de cierres anteriores.
+
+## Fase 9 | Suite Core HR comercial (CERRADA)
+
+- [x] Bloque 1: [SDD de la ampliación](specs/SPEC_FASE_9_SUITE_CORE_COMERCIAL.md), modelo de cinco objetos, permisos, contratos, empaquetado y criterios de aceptación.
+- [x] Bloque 2 en fuente: navegación ejecutiva y aislamiento de pestañas, switches apagados por defecto y vistas condicionales de portal, expediente y configuración. Control local: 19 entradas y cuatro pestañas opcionales exclusivas.
+- [x] Bloque 3 en fuente y compilado: disciplina confidencial con Files; solicitudes propias/delegadas con resolución y auditoría; políticas, PDF, acuses y KPI; constancia/responsiva descargables y enviables al correo del expediente.
+- [x] Bloque 4 en fuente y compilado: gestión de cuatro roles RH con autoprotección, CRUD de bandas operativas, precedencia sobre CMDT y consola organizada.
+- [x] Bloque 5 en fuente: InstallHandler sin demo, 24 bandas MX y [guía de empaquetado Managed 2GP](GUIA_EMPAQUETADO_2GP.md). No se creó una versión ni se accedió a un Dev Hub.
+- [x] Bloque 6: pruebas funcionales y de mínimos privilegios; seed idempotente; BAT 01, 02, 03 y 05 dos veces en `ScrathPracticas`; cobertura individual >=85 %, actualización de arquitectura y cierre con evidencia propia.
+
+Evidencia intermedia: el primer despliegue rechazó un literal booleano localizado en la regla de publicación. Tras sustituirlo por un indicador numérico mantenido en servidor, BAT 01 devolvió `Succeeded` 1731/1731. Con el plan del seed incluido, la primera secuencia completa creó y verificó los datos de presentación y la segunda pasada no hizo escrituras.
+
+**Cierre de la revisión final (2026-12-22):** BAT 01 `Succeeded` **1732/1732**; BAT 02 código **0**; BAT 03 **173/173** aprobadas. **60 clases HR** con mínimo individual **88 %**, **20 triggers** con mínimo **100 %** y cobertura org-wide **85 %**. BAT 05 dos veces, código **0** y `Presentacion verificada sin escrituras.` en ambas. La [arquitectura](ARQUITECTURA.md) describe los límites de acceso; la [especificación cerrada](specs/SPEC_FASE_9_SUITE_CORE_COMERCIAL.md) separa estos resultados de las operaciones 2GP no ejecutadas.
 
 ## Base documental
 

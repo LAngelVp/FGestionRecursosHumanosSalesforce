@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <applicationVisibilities>
         <application>HR_People</application>
@@ -81,6 +81,13 @@
     <classAccesses><apexClass>HR_ControlCenterService</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>HR_RoleAdminService</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>HR_OrgCatalogService</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_ServiceRequestService</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_CompanyPolicyService</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_CoreDocuments</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_EmploymentLetterPDFController</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_AssetReceiptPDFController</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_UserRoleAdminService</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_VacationRuleService</apexClass><enabled>true</enabled></classAccesses>
     <customPermissions>
         <enabled>true</enabled>
         <name>HR_Approve_Leave</name>
@@ -1286,6 +1293,42 @@
     <fieldPermissions><editable>false</editable><field>HR_Kiosk_Device__c.HR_Last_Seen__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>HR_Kiosk_Device__c.HR_Token_Hash__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>HR_Kiosk_Device__c.HR_Share_Level__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Enable_Attendance_Module__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Config__c.HR_Enable_Payroll_Module__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Asset_Assignment__c.HR_Commercial_Value__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Asset_Assignment__c.HR_Condition__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Disciplinary_Action__c.HR_Action_Type__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Disciplinary_Action__c.HR_Reported_By__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Disciplinary_Action__c.HR_Description__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Disciplinary_Action__c.HR_Policy_Clause__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Disciplinary_Action__c.HR_Witnesses__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Disciplinary_Action__c.HR_Resolution__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Disciplinary_Action__c.HR_Status__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Service_Request__c.HR_Requested_By__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Service_Request__c.HR_Request_Type__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Service_Request__c.HR_Details__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Service_Request__c.HR_Proposed_Value__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Service_Request__c.HR_Status__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Service_Request__c.HR_Resolution_Notes__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Service_Request__c.HR_Resolved_By__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Service_Request__c.HR_Resolved_Date__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Company_Policy__c.HR_Version__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Company_Policy__c.HR_Category__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Company_Policy__c.HR_Publish_Date__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Company_Policy__c.HR_Is_Mandatory__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Company_Policy__c.HR_Is_Active__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Company_Policy__c.HR_Summary__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Policy_Ack__c.HR_Employee__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Ack__c.HR_Key__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Ack__c.HR_Accepted_At__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Ack__c.HR_Accepted_By__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Ack__c.HR_Method__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Vacation_Policy_Rule__c.HR_Country_Code__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Vacation_Policy_Rule__c.HR_Min_Years__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Vacation_Policy_Rule__c.HR_Max_Years__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Vacation_Policy_Rule__c.HR_Entitled_Days__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Vacation_Policy_Rule__c.HR_Is_Active__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Vacation_Policy_Rule__c.HR_Key__c</field><readable>true</readable></fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Administración de RH</label>
     <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Kiosk_Attempt__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
@@ -1515,6 +1558,11 @@
     <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Recurring_Deduction__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Contract_Alert__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Kiosk_Device__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Disciplinary_Action__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Service_Request__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Company_Policy__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Policy_Ack__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Vacation_Policy_Rule__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <pageAccesses>
         <apexPage>HR_PayrollReceiptPDF</apexPage>
         <enabled>true</enabled>
@@ -1523,6 +1571,8 @@
         <apexPage>HR_LeaveRequestPDF</apexPage>
         <enabled>true</enabled>
     </pageAccesses>
+    <pageAccesses><apexPage>HR_EmploymentLetterPDF</apexPage><enabled>true</enabled></pageAccesses>
+    <pageAccesses><apexPage>HR_AssetReceiptPDF</apexPage><enabled>true</enabled></pageAccesses>
     <tabSettings>
         <tab>HR_Directory</tab>
         <visibility>Visible</visibility>
@@ -1549,14 +1599,6 @@
     </tabSettings>
     <tabSettings>
         <tab>HR_SelfService</tab>
-        <visibility>Visible</visibility>
-    </tabSettings>
-    <tabSettings>
-        <tab>HR_Payroll</tab>
-        <visibility>Visible</visibility>
-    </tabSettings>
-    <tabSettings>
-        <tab>HR_Payroll_Period__c</tab>
         <visibility>Visible</visibility>
     </tabSettings>
     <tabSettings>
@@ -1592,13 +1634,11 @@
         <visibility>Visible</visibility>
     </tabSettings>
     <tabSettings>
-        <tab>HR_Kiosk</tab>
-        <visibility>Visible</visibility>
-    </tabSettings>
-    <tabSettings>
         <tab>HR_Quick_ATS</tab>
         <visibility>Visible</visibility>
     </tabSettings>
 <tabSettings><tab>HR_Settings</tab><visibility>Visible</visibility></tabSettings>
-    <tabSettings><tab>HR_Attendance_Matrix</tab><visibility>Visible</visibility></tabSettings>
+    <tabSettings><tab>HR_Core_Requests</tab><visibility>Visible</visibility></tabSettings>
+    <tabSettings><tab>HR_Asset_Assignment__c</tab><visibility>Visible</visibility></tabSettings>
+    <tabSettings><tab>HR_Core_Policies</tab><visibility>Visible</visibility></tabSettings>
     </PermissionSet>

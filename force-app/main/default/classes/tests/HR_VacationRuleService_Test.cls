@@ -1,0 +1,13 @@
+@isTest private with sharing class HR_VacationRuleService_Test {
+    private static HR_Vacation_Policy_Rule__c rule(Integer low,Integer high,Integer days){return new HR_Vacation_Policy_Rule__c(HR_Min_Years__c=low,HR_Max_Years__c=high,HR_Entitled_Days__c=days,HR_Is_Active__c=true);}
+    private static Decimal days(String nation,Integer years){return HR_VacationService.entitlement(HR_VacationRuleService.bands(new Set<String>{nation}).get(nation),years);}
+    @isTest static void usesOperationalTableWithoutMixingAndRetainsAccruedBalance(){String nation=HR_VacationRuleService.primary();Assert.areEqual(12,days(nation,1));HR_Employee__c employee=HR_TestDataFactory.activeEmployee(UserInfo.getUserId(),null,UserInfo.getUserId());
+        HR_VacationRuleService.saveRules(nation,new List<HR_Vacation_Policy_Rule__c>{rule(1,2,17)});Assert.areEqual(17,days(nation,1));Assert.areEqual(17,days(nation,2));
+        try{days(nation,3);Assert.fail();}catch(HR_Exception invalid){Assert.isNotNull(invalid.getMessage());}
+        Test.startTest();HR_AccrualService.anniversaries(new List<Id>{employee.Id});Assert.areEqual(17,HR_VacationService.available());HR_Vacation_Policy_Rule__c edit=(HR_Vacation_Policy_Rule__c)HR_VacationRuleService.rules(nation)[0];
+        edit.HR_Entitled_Days__c=18;HR_VacationRuleService.saveRules(nation,new List<HR_Vacation_Policy_Rule__c>{edit});HR_AccrualService.anniversaries(new List<Id>{employee.Id});Assert.areEqual(17,HR_VacationService.available());Assert.areEqual(18,days(nation,1));
+        try{HR_VacationRuleService.saveRules(nation,new List<HR_Vacation_Policy_Rule__c>{rule(2,4,20)});Assert.fail();}catch(AuraHandledException invalid){Assert.isNotNull(invalid.getMessage());}
+        Assert.areEqual(1,HR_VacationRuleService.rules(nation).size());HR_VacationRuleService.removeRule(nation,edit.Id);Assert.areEqual(12,days(nation,1));Test.stopTest();}
+    @isTest static void rejectsInvalidRangeAndUnauthorizedMaintenance(){String nation=HR_VacationRuleService.primary();try{HR_VacationRuleService.saveRules(nation,new List<HR_Vacation_Policy_Rule__c>{rule(3,2,12)});Assert.fail();}catch(AuraHandledException invalid){Assert.isNotNull(invalid.getMessage());}Assert.isTrue(HR_VacationRuleService.rules(nation).isEmpty());}
+    @isTest static void standardUserHasNoMaintenancePermission(){User actor=HR_TestDataFactory.minimumUser();HR_TestDataFactory.grantPersona(actor,'HR_Gerente_PS');System.runAs(actor){try{HR_VacationRuleService.rules('MX');Assert.fail();}catch(AuraHandledException denied){Assert.isNotNull(denied.getMessage());}}}
+}

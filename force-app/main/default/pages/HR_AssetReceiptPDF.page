@@ -1,0 +1,7 @@
+<apex:page controller="HR_AssetReceiptPDFController" renderAs="pdf" showHeader="false" sidebar="false" cache="false">
+    <h1>{!$Label.HR_CORE_HDR_RECEIPT}</h1><h2><apex:outputText value="{!company.HR_Company_Legal_Name__c}"/></h2>
+    <p>{!$Label.HR_CORE_LBL_EMPLOYEE}: <apex:outputText value="{!employee.HR_First_Name__c} {!employee.HR_Last_Name__c}"/></p><p>{!$Label.HR_CORE_MSG_RECEIPT}</p>
+    <table cellpadding="5" border="1" cellspacing="0"><thead><tr><th>{!$Label.HR_CORE_LBL_ASSET}</th><th>{!$Label.HR_CORE_LBL_SERIAL}</th><th>{!$Label.HR_CORE_LBL_VALUE}</th><th>{!$Label.HR_CORE_LBL_CONDITION}</th></tr></thead>
+        <tbody><apex:repeat value="{!assets}" var="asset"><tr><td><apex:outputField value="{!asset.Name}"/></td><td><apex:outputField value="{!asset.HR_Serial_Number__c}"/></td><td><apex:outputField value="{!asset.HR_Commercial_Value__c}"/></td><td><apex:outputField value="{!asset.HR_Condition__c}"/></td></tr></apex:repeat></tbody></table>
+    <br/><br/><p>________________________________</p><p>{!$Label.HR_CORE_LBL_SIGNATURE}</p>
+</apex:page>

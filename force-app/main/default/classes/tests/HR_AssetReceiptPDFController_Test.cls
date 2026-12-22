@@ -1,0 +1,7 @@
+@isTest private with sharing class HR_AssetReceiptPDFController_Test {
+    @isTest static void listsOnlyCurrentlyAssignedEquipment(){List<HR_Employee__c> staff=HR_TestDataFactory.coreStaff(2,null);String assigned=HR_OffboardingService.rule('asset');
+        HR_Asset_Assignment__c kept=new HR_Asset_Assignment__c(Name='Portátil',HR_Employee__c=staff[0].Id,HR_Assigned_Date__c=Date.today(),HR_Status__c=assigned,HR_Serial_Number__c='S-TEST',HR_Condition__c='Buena',HR_Commercial_Value__c=1000);
+        HR_Asset_Assignment__c returned=kept.clone(false,false,false,false);returned.HR_Status__c='Devuelto';returned.HR_Return_Date__c=Date.today();HR_Asset_Assignment__c foreign=kept.clone(false,false,false,false);foreign.HR_Employee__c=staff[1].Id;
+        HR_TestDataFactory.persist(new List<SObject>{kept,returned,foreign});Test.setCurrentPage(Page.HR_AssetReceiptPDF);ApexPages.currentPage().getParameters().put('id',String.valueOf(staff[0].Id));Test.startTest();HR_AssetReceiptPDFController pdf=new HR_AssetReceiptPDFController();Test.stopTest();
+        Assert.areEqual(staff[0].Id,pdf.employee.Id);Assert.areEqual(1,pdf.assets.size());Assert.areEqual(kept.Id,pdf.assets[0].Id);Assert.areEqual(kept.HR_Commercial_Value__c,pdf.assets[0].HR_Commercial_Value__c);Assert.areEqual(kept.HR_Serial_Number__c,pdf.assets[0].HR_Serial_Number__c);Assert.areEqual(kept.HR_Condition__c,pdf.assets[0].HR_Condition__c);}
+}

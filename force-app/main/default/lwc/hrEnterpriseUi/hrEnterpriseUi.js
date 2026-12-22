@@ -1,6 +1,8 @@
 import Dialog from 'c/hrEnterpriseDialog';
 import { labels } from './labels';
 export { labels };
+export { core } from './coreLabels';
+export const employeeOptions = rows => (rows||[]).map(row=>({value:row.Id,label:[row.HR_First_Name__c,row.HR_Last_Name__c].filter(Boolean).join(' ')||row.Name}));
 export const openDialog = (heading, properties) => Dialog.open({ size: 'medium', label: heading, heading, ...properties });
 export const fieldNames = list => list.split(' ').map(key => key === 'Name' ? key : `HR_${key}__c`);
 export const col = (label, fieldName, type = 'text') => ({ label, fieldName, type });

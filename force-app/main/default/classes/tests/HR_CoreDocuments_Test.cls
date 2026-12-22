@@ -1,0 +1,16 @@
+@isTest private with sharing class HR_CoreDocuments_Test {
+    @isTest static void approvedLetterDownloadsPrivatelyAndSendsOnlyToEmployee(){
+        List<HR_Employee__c> staff=HR_TestDataFactory.coreStaff(2,null);Id employee=staff[0].Id;
+        Id request=HR_ServiceRequestService.submit(employee,HR_ServiceRequestService.state('letter'),'Constancia de prueba',null);HR_CoreDocuments.testPdf=HR_TestDataFactory.corePdf();
+        try{HR_CoreDocuments.issue(employee,request,'letter',false,true);Assert.fail();}catch(AuraHandledException invalid){Assert.areEqual(System.Label.HR_CORE_ERR_DATA,invalid.getMessage());}
+        HR_ServiceRequestService.resolve(request,'yes',null);Test.startTest();String result=HR_CoreDocuments.issue(employee,request,'letter',true,false);String path=HR_ConfigService.getText('PdfDownloadPath');Assert.isTrue(result.startsWith(path));Id versionId=(Id)result.substring(path.length());
+        List<SObject> files=HR_TestDataFactory.byIds(ContentVersion.SObjectType,new Set<Id>{versionId},new List<Schema.SObjectField>{ContentVersion.SharingPrivacy,ContentVersion.VersionData});Assert.areEqual('P',files[0].get('SharingPrivacy'));Assert.areEqual(EncodingUtil.base64Encode(HR_CoreDocuments.testPdf),EncodingUtil.base64Encode((Blob)files[0].get('VersionData')));
+        Assert.isNull(HR_CoreDocuments.issue(employee,request,'letter',false,true));Assert.isNull(HR_CoreDocuments.issue(employee,null,'assets',false,true));Assert.areEqual(2,Limits.getEmailInvocations());Test.stopTest();
+        Integer logged=0;for(SObject item:HR_DynamicSelector.executeQuery('AuditByAction',new Map<String,Object>{'keys'=>new Set<String>{String.valueOf(employee)},'action'=>HR_ConfigService.getText('AuditCreate')})){String detail=((HR_Audit_Log__c)item).HR_Field_Changes_JSON__c;if(detail!=null&&detail.contains('"document"')){logged++;Assert.isFalse(detail.contains('@'));}}Assert.areEqual(3,logged);
+        try{HR_CoreDocuments.issue(staff[1].Id,request,'letter',false,true);Assert.fail();}catch(AuraHandledException invalid){Assert.areEqual(System.Label.HR_CORE_ERR_DATA,invalid.getMessage());}
+        HR_Operations.save(new HR_Employee__c(Id=employee,HR_Email__c=null),System.Label.HR_CORE_ERR_DATA);try{HR_CoreDocuments.issue(employee,null,'assets',false,true);Assert.fail();}catch(AuraHandledException denied){Assert.areEqual(System.Label.HR_CORE_ERR_MAIL,denied.getMessage());}
+    }
+    @isTest static void teamScopeAndSalaryFlsAreNotClientOptions(){User leader=HR_TestDataFactory.minimumUser();HR_TestDataFactory.grantPersona(leader,'HR_Gerente_PS');List<HR_Employee__c> staff;System.runAs(new User(Id=UserInfo.getUserId())){staff=HR_TestDataFactory.coreStaff(3,leader.Id);}
+        System.runAs(leader){try{HR_CoreDocuments.issue(staff[1].Id,null,'letter',true,false);Assert.fail();}catch(AuraHandledException denied){Assert.areEqual(System.Label.HR_CORE_ERR_ACCESS,denied.getMessage());}
+            try{HR_CoreDocuments.issue(staff[2].Id,null,'assets',false,false);Assert.fail();}catch(AuraHandledException denied){Assert.isNotNull(denied.getMessage());}Assert.areEqual(0,Limits.getEmailInvocations());}}
+}

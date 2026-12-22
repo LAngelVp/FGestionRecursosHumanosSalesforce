@@ -3,6 +3,9 @@ import { refreshApex } from '@salesforce/apex';
 import identity from '@salesforce/apex/HR_Operations.identity';
 import balanceSummary from '@salesforce/apex/HR_VacationService.balanceSummary';
 import myPayslips from '@salesforce/apex/HR_Operations.myPayslips';
+import moduleFlags from '@salesforce/apex/HR_PolicyService.moduleFlags';
+import helpdesk from '@salesforce/label/c.HR_CORE_HDR_REQUESTS';
+import policies from '@salesforce/label/c.HR_CORE_HDR_POLICIES';
 import { labels,openDialog,fieldNames,col } from 'c/hrEnterpriseUi';
 import mine from '@salesforce/apex/HR_VacationService.mine';
 import inbox from '@salesforce/apex/HR_VacationService.inbox';
@@ -39,11 +42,13 @@ import noIdentity from '@salesforce/label/c.HR_GEN_ERR_IDENTITY';
 import loading from '@salesforce/label/c.HR_EMP_MSG_LOADING';
 
 export default class HrSelfServicePortal extends LightningElement {
-    labels = { ...labels,title, self, attendance, vacation, team, balance, submit, empty, denied, noIdentity, loading };
+    labels = { ...labels,title, self, attendance, vacation, team, balance, submit, empty, denied, noIdentity, loading,helpdesk,policies };
     fields = { kind, start, end, comments };
     employeeObject = staff; employeeFields = fieldNames('First_Name Last_Name Employee_Code Department Position Manager Shift Work_Modality Hire_Date Tenure_Days'); leaveObject = leaveObject;
     fileColumns=[col(labels.HR_EMP_LBL_NUMBER,'title'),{label:labels.HR_GEN_BTN_PDF,type:'url',fieldName:'url',typeAttributes:{label:labels.HR_GEN_BTN_PDF,target:'_blank'}}];
-    @wire(myPayslips) files;
+    modules={}; files={};
+    @wire(moduleFlags) flags({data}){this.modules=data||{};this.files={};if(this.modules.payroll)this.loadFiles();}
+    async loadFiles(){try{const data=await myPayslips();if(this.modules.payroll)this.files={data};}catch(error){if(this.modules.payroll)this.files={error};}}
     @wire(beneficiaries) teamMembers;
     @wire(fileSettings) fileConfig;
     selectedEmployee;get options(){return (this.teamMembers.data||[]).map(row=>({value:row.Id,label:[row.HR_First_Name__c,row.HR_Last_Name__c].filter(Boolean).join(' ')||row.Name}));}selectEmployee(event){this.selectedEmployee=event.detail.value;}

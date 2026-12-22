@@ -38,9 +38,31 @@ class ExecutiveFixture {
             if(!units.isEmpty()){stop('UNITS');}if(!jobs.isEmpty()){stop('JOBS');}if(!people.isEmpty()){stop('STAFF');}if(!shifts.isEmpty()){stop('SHIFTS');}
             if(!courses.isEmpty()){stop('COURSES');}if(!vacancies.isEmpty()){stop('VACANCIES');}if(!candidates.isEmpty()){stop('CANDIDATES');}if(!periods.isEmpty()){stop('PERIOD');}
             Savepoint checkpoint=Database.setSavepoint();try{createRows();readHeads();verifyRows();}catch(Exception failure){Database.rollback(checkpoint);throw failure;}finally{Database.releaseSavepoint(checkpoint);}
-            System.debug(LoggingLevel.INFO,'RH6_ACCEPTED_CREATED');
-        }else{verifyRows();require(Limits.getDmlStatements()==before);if(HR_PolicyService.ensureBase()){System.debug(LoggingLevel.INFO,'RH7_ACCEPTED_POLICY');}else{require(Limits.getDmlStatements()==before);System.debug(LoggingLevel.INFO,'RH6_ACCEPTED_UNCHANGED');}return;}
-        HR_PolicyService.ensureBase();require(HR_PolicyService.policy('PolicyTimes',null).Id!=null);
+        }else{verifyRows();require(Limits.getDmlStatements()==before);}
+        Boolean legacyBase=HR_PolicyService.ensureBase();Boolean commercial=coreRows();require(HR_PolicyService.policy('PolicyTimes',null).Id!=null);
+        if(!exists || commercial){System.debug(LoggingLevel.INFO,'RH6_ACCEPTED_CREATED');}
+        else if(legacyBase){System.debug(LoggingLevel.INFO,'RH7_ACCEPTED_POLICY');}
+        else{require(Limits.getDmlStatements()==before);System.debug(LoggingLevel.INFO,'RH6_ACCEPTED_UNCHANGED');}
+    }
+    Boolean coreRows(){
+        Integer prior=Limits.getDmlStatements();HR_InstallHandler.initialize(null);String nation=HR_VacationRuleService.primary();
+        Map<String,HR_Vacation_Policy_Rule__c> bands=new Map<String,HR_Vacation_Policy_Rule__c>();for(SObject item:HR_VacationRuleService.rules(nation)){HR_Vacation_Policy_Rule__c rule=(HR_Vacation_Policy_Rule__c)item;bands.put(rule.HR_Key__c,rule);}
+        for(HR_Vacation_Policy__mdt item:HR_Vacation_Policy__mdt.getAll().values()){if(item.Country_Code__c==nation && item.Is_Active__c){HR_Vacation_Policy_Rule__c rule=bands.get(nation+':'+String.valueOf(item.Min_Years__c.intValue()));require(rule!=null && rule.HR_Is_Active__c && rule.HR_Max_Years__c==item.Max_Years__c && rule.HR_Entitled_Days__c==item.Entitled_Days__c);}}
+        String firstPolicy=prefix+'-POL-01',secondPolicy=prefix+'-POL-02';Set<String> names=new Set<String>{firstPolicy,secondPolicy};
+        Map<String,Id> policies=new Map<String,Id>();for(SObject item:find('CorePolicyNames','names',names)){HR_Company_Policy__c policy=(HR_Company_Policy__c)item;require(!policies.containsKey(policy.Name) && policy.HR_Summary__c==sample && policy.HR_Version__c=='1' && policy.HR_Is_Active__c);policies.put(policy.Name,policy.Id);}
+        if(policies.size()!=names.size()){List<SObject> files=find('DemoMedia','keys',new Set<String>{'HR_DemoCV'});require(files.size()==1);String data=EncodingUtil.base64Encode(((StaticResource)files[0]).Body);
+            if(!policies.containsKey(firstPolicy)){policies.put(firstPolicy,HR_CompanyPolicyService.publish(firstPolicy,'1','Reglamento_Interior',true,sample,firstPolicy+'.pdf',data));}
+            if(!policies.containsKey(secondPolicy)){policies.put(secondPolicy,HR_CompanyPolicyService.publish(secondPolicy,'1','Privacidad',true,sample,secondPolicy+'.pdf',data));}}
+        require(HR_CompanyPolicyService.documents(policies.get(firstPolicy)).size()==1 && HR_CompanyPolicyService.documents(policies.get(secondPolicy)).size()==1);
+        Map<String,Id> staff=new Map<String,Id>();for(SObject item:people){staff.put(((HR_Employee__c)item).HR_Employee_Code__c,item.Id);}
+        Id firstEmployee=staff.get(employeeKeys[1]),secondEmployee=staff.get(employeeKeys[2]);String openKey=prefix+'-SR-01',letterKey=prefix+'-SR-02';Map<String,HR_Service_Request__c> casesFound=new Map<String,HR_Service_Request__c>();
+        for(SObject item:HR_ServiceRequestService.window('CoreRequests',new Map<String,Object>{'ids'=>new Set<Id>{firstEmployee,secondEmployee}})){HR_Service_Request__c entry=(HR_Service_Request__c)item;if(entry.HR_Details__c==openKey || entry.HR_Details__c==letterKey){require(!casesFound.containsKey(entry.HR_Details__c));casesFound.put(entry.HR_Details__c,entry);}}
+        String letter=HR_ServiceRequestService.state('letter');Id openId=casesFound.containsKey(openKey)?casesFound.get(openKey).Id:HR_ServiceRequestService.submit(firstEmployee,'Consulta_RH',openKey,null);
+        Id letterId;if(!casesFound.containsKey(letterKey)){letterId=HR_ServiceRequestService.submit(secondEmployee,letter,letterKey,null);HR_ServiceRequestService.resolve(letterId,'yes',sample);}else{letterId=casesFound.get(letterKey).Id;}
+        HR_Service_Request__c opened=HR_ServiceRequestService.byId(openId,false),approved=HR_ServiceRequestService.byId(letterId,false);
+        require(opened.HR_Employee__c==firstEmployee && opened.HR_Request_Type__c=='Consulta_RH' && opened.HR_Status__c==HR_ServiceRequestService.state('open'));
+        require(approved.HR_Employee__c==secondEmployee && approved.HR_Request_Type__c==letter && approved.HR_Status__c==HR_ServiceRequestService.state('yes') && approved.HR_Resolved_Date__c!=null);
+        return Limits.getDmlStatements()>prior;
     }
     void createRows(){
         System.debug(LoggingLevel.INFO,'RH6_STAGE_STRUCTURE');String zoneName=cfg('DemoTZ'),domain=cfg('DemoDomain');Integer radius=HR_PayrollData.amount('DemoRadius');

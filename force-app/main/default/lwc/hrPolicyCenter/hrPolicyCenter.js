@@ -1,0 +1,39 @@
+import {LightningElement,wire} from 'lwc';
+import {refreshApex} from '@salesforce/apex';
+import {NavigationMixin} from 'lightning/navigation';
+import admin from '@salesforce/customPermission/HR_Manage_Enterprise';
+import object from '@salesforce/schema/HR_Company_Policy__c';
+import policies from '@salesforce/apex/HR_CompanyPolicyService.policies';
+import publish from '@salesforce/apex/HR_CompanyPolicyService.publish';
+import accept from '@salesforce/apex/HR_CompanyPolicyService.accept';
+import compliance from '@salesforce/apex/HR_CompanyPolicyService.compliance';
+import documents from '@salesforce/apex/HR_CompanyPolicyService.documents';
+import beneficiaries from '@salesforce/apex/HR_VacationService.beneficiaries';
+import identity from '@salesforce/apex/HR_Operations.identity';
+import settings from '@salesforce/apex/HR_EmployeeFiles.settings';
+import pinLabel from '@salesforce/label/c.HR_ASI_LBL_PIN';
+import pinError from '@salesforce/label/c.HR_ASI_ERR_PIN';
+import {core,employeeOptions,fieldNames,openDialog} from 'c/hrEnterpriseUi';
+
+export default class HrPolicyCenter extends NavigationMixin(LightningElement){
+    labels={...core,pinLabel};admin=admin;object=object;selected;employeeId;pin='';busy=false;error='';message='';
+    fields=fieldNames('Name Version Category Publish_Date Is_Mandatory Summary');
+    @wire(policies) list;@wire(beneficiaries) staff;@wire(identity) self;@wire(settings) limits;
+    @wire(documents,{policyId:'$selected'}) files;get adminPolicy(){return admin?this.selected:undefined;}
+    @wire(compliance,{policyId:'$adminPolicy'}) kpi;
+    get choices(){return (this.list.data||[]).map(row=>({value:row.Id,label:row.Name+' · '+row.HR_Version__c}));}
+    get people(){return employeeOptions(this.staff.data);}get target(){return this.employeeId||this.self.data?.Id;}
+    get delegated(){return this.target&&this.target!==this.self.data?.Id;}get disabled(){return this.busy||!this.target||(this.delegated&&!this.pin);}
+    get fault(){return this.error||((this.list.error||this.files.error||this.kpi.error)?core.ERR_ACCESS:'');}
+    select(event){this.selected=event.detail.value;this.message='';this.error='';this.pin='';}
+    person(event){this.employeeId=event.detail.value;this.pin='';this.message='';this.error='';}secret(event){this.pin=event.target.value;}
+    preview(event){this[NavigationMixin.Navigate]({type:'standard__namedPage',attributes:{pageName:'filePreview'},state:{selectedRecordId:event.currentTarget.dataset.id}});}
+    async create(){if(this.busy)return;this.busy=true;this.error='';try{
+        const result=await openDialog(core.BTN_PUBLISH,{objectName:object.objectApiName,fields:fieldNames('Name Version Category Is_Mandatory Summary'),requiredFields:fieldNames('Name Version Category'),attachmentMax:this.limits.data?.max,fileTypes:'.pdf',proofLabel:core.LBL_ATTACHMENT,
+            command:(data,unused,selection,file)=>{if(!file)throw Error(core.LBL_ATTACHMENT);return publish({title:data.Name,version:data.HR_Version__c,category:data.HR_Category__c,mandatory:data.HR_Is_Mandatory__c,summary:data.HR_Summary__c||null,fileName:file.name,fileData:file.data});}});
+        if(result?.saved){await refreshApex(this.list);this.selected=result.id;this.message=core.MSG_SAVED;}
+    }catch(failure){this.error=failure?.body?.message||core.ERR_DATA;}finally{this.busy=false;}}
+    async acknowledge(){if(this.disabled)return;this.busy=true;this.message='';this.error='';const pin=this.pin;this.pin='';try{
+        const id=await accept({policyId:this.selected,employeeId:this.target,pin});if(!id){this.error=pinError;return;}this.message=core.MSG_SAVED;if(admin)await refreshApex(this.kpi);
+    }catch(failure){this.error=failure?.body?.message||core.ERR_DATA;}finally{this.busy=false;}}
+}

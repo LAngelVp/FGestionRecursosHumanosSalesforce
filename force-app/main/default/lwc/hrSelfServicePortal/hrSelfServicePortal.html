@@ -5,11 +5,13 @@
                 <lightning-tab label={labels.self}>
                     <template lwc:if={person.data}><lightning-record-form record-id={person.data.Id} object-api-name={employeeObject} fields={employeeFields} mode="readonly"></lightning-record-form></template>
                     <template lwc:elseif={person.error}><p role="alert">{labels.noIdentity}</p></template>
-                    <h2 class="slds-text-heading_small slds-m-vertical_small">{labels.HR_EMP_HDR_MY_PDF}</h2>
+                    <template lwc:if={modules.payroll}><h2 class="slds-text-heading_small slds-m-vertical_small">{labels.HR_EMP_HDR_MY_PDF}</h2>
                     <p lwc:if={files.error} role="alert">{labels.denied}</p><lightning-datatable lwc:elseif={hasFiles} key-field="Id" data={files.data} columns={fileColumns} hide-checkbox-column></lightning-datatable>
-                    <p lwc:elseif={files.data} class="slds-text-body_small">{labels.HR_NOM_LBL_RECEIPTS}: 0</p>
+                    <p lwc:elseif={files.data} class="slds-text-body_small">{labels.HR_NOM_LBL_RECEIPTS}: 0</p></template>
                 </lightning-tab>
-                <lightning-tab label={labels.attendance}><c-hr-attendance-clock></c-hr-attendance-clock></lightning-tab>
+                <lightning-tab lwc:if={modules.attendance} label={labels.attendance}><c-hr-attendance-clock></c-hr-attendance-clock></lightning-tab>
+                <lightning-tab label={labels.helpdesk}><c-hr-service-requests></c-hr-service-requests></lightning-tab>
+                <lightning-tab label={labels.policies}><c-hr-policy-center></c-hr-policy-center></lightning-tab>
                 <lightning-tab label={labels.vacation}>
                     <c-hr-team-attendance section="leaves"></c-hr-team-attendance>
                     <template lwc:if={credit.error}><p role="alert">{labels.noIdentity}</p></template>

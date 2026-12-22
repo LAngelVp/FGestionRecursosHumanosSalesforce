@@ -1,0 +1,3 @@
+<template><section class="slds-p-vertical_medium" aria-busy={busy}><lightning-button icon-name="utility:add" label={labels.BTN_RULE} onclick={add} disabled={busy}></lightning-button>
+    <lightning-datatable key-field="Id" data={list.data} columns={columns} draft-values={drafts} onsave={save} onrowaction={remove} hide-checkbox-column></lightning-datatable>
+    <p role="alert" class="slds-text-color_error">{fault}</p></section></template>

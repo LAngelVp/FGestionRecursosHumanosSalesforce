@@ -1,0 +1,10 @@
+@isTest private with sharing class HR_EmploymentLetterPDFController_Test {
+    @isTest static void rendersBrandEmploymentAndOptInSalary(){HR_Employee__c person=HR_TestDataFactory.coreStaff(1,null)[0];HR_Department__c unit=HR_TestDataFactory.department('Unidad de prueba');HR_TestDataFactory.persist(new List<SObject>{unit});HR_Position__c job=HR_TestDataFactory.position(unit.Id);HR_TestDataFactory.persist(new List<SObject>{job});
+        HR_Branch__c site=HR_TestDataFactory.branch('CORE-BRAND');HR_Operations.save(new HR_Employee__c(Id=person.Id,HR_Position__c=job.Id,HR_Department__c=unit.Id,HR_Branch__c=site.Id),System.Label.HR_CORE_ERR_DATA);
+        HR_PolicyService.ensureBase();
+        HR_PolicyService.savePolicy(HR_VacationRuleService.primary(),new HR_Policy_Config__c(HR_Company_Legal_Name__c='Empresa de prueba',HR_Employer_Registration__c='REG',HR_Company_Address__c='Domicilio de prueba',HR_Company_Tax_ID__c='RFC-TEST'));
+        Test.setCurrentPage(Page.HR_EmploymentLetterPDF);ApexPages.currentPage().getParameters().put('id',String.valueOf(person.Id));Test.startTest();HR_EmploymentLetterPDFController pdf=new HR_EmploymentLetterPDFController();Assert.isFalse(pdf.includeSalary);Assert.isNull(pdf.salary);
+        Assert.areEqual(job.Name,pdf.position);Assert.areEqual(unit.Name,pdf.department);Assert.areEqual(person.HR_Hire_Date__c,pdf.employee.HR_Hire_Date__c);Assert.areEqual('Empresa de prueba',pdf.company.HR_Company_Legal_Name__c);Assert.areEqual('RFC-TEST',pdf.company.HR_Company_Tax_ID__c);Assert.areEqual('REG',pdf.company.HR_Employer_Registration__c);
+        ApexPages.currentPage().getParameters().put('salary','true');pdf=new HR_EmploymentLetterPDFController();Assert.areEqual(person.HR_Current_Salary__c,pdf.salary);Test.stopTest();}
+    @isTest static void refusesNonEmployeeIdentifiers(){Test.setCurrentPage(Page.HR_EmploymentLetterPDF);ApexPages.currentPage().getParameters().put('id',String.valueOf(UserInfo.getUserId()));try{new HR_EmploymentLetterPDFController();Assert.fail();}catch(AuraHandledException denied){Assert.areEqual(System.Label.HR_CORE_ERR_ACCESS,denied.getMessage());}}
+}

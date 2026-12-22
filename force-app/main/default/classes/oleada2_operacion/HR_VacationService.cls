@@ -1,5 +1,9 @@
 public with sharing class HR_VacationService {
     private static String cfg(String key) { return HR_ConfigService.getText(key); }
+    public static Decimal entitlement(List<HR_Vacation_Policy_Rule__c> bands,Integer years){
+        Decimal days;if(bands!=null){for(HR_Vacation_Policy_Rule__c band:bands){if(band.HR_Min_Years__c<=years && years<=band.HR_Max_Years__c){if(days!=null){throw HR_Exception.invalidConfig();}days=band.HR_Entitled_Days__c;}}}
+        if(days==null || days<=0){throw HR_Exception.invalidConfig();}return days;
+    }
 
     private static HR_Vacation_Balance__c balance(Id employeeId, Date day, Boolean lockIt) {
         Map<String,Object> bindings = new Map<String,Object>{'key' => HR_Operations.key(employeeId, day.year())};

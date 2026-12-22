@@ -7,7 +7,7 @@ import metrics from '@salesforce/apex/HR_TeamOperations.metrics';
 import latestContract from '@salesforce/apex/HR_TeamOperations.latestContract';
 import salaries from '@salesforce/apex/HR_TeamOperations.salaries';
 import receipt from '@salesforce/apex/HR_TeamOperations.requestReceipt';
-import {labels} from 'c/hrEnterpriseUi';
+import {labels,core} from 'c/hrEnterpriseUi';
 import details from '@salesforce/label/c.HR_ORG_LBL_DETAILS';
 import staff from '@salesforce/label/c.HR_ORG_LBL_ACTIVE_STAFF';
 import departments from '@salesforce/label/c.HR_ORG_LBL_DEPARTMENTS';
@@ -25,7 +25,7 @@ import adminAccess from '@salesforce/customPermission/HR_Manage_Enterprise';
 const config={Branch:['standard:location','Code Is_Active Geofence_Radius_Meters Geo_Location Timezone','Address City State Country Phone Manager'],Department:['standard:groups','Code Branch Manager','Annual_Budget Cost_Center Department_Type Description Is_Active Parent_Department'],Position:['standard:employee','Code Level Department Headcount_Budget','Min_Salary Max_Salary Requirements Description Employment_Type Work_Modality Is_Active'],Shift:['standard:operating_hours','Start_Time End_Time Tolerance_Minutes','Work_Days'],Employee:['standard:employee','Status Branch Shift Position','First_Name Last_Name Employee_Code Email Hire_Date Department Manager Work_Modality Current_Salary Payment_Frequency'],Contract:['standard:contract','Status Approval_Status Proposed_Salary Base_Salary','Employee Start_Date End_Date Contract_Type Notes Signed_Date']};
 const names=text=>text.split(' ').map(value=>`HR_${value}__c`);
 export default class HrRecordWorkspace extends NavigationMixin(LightningElement){
-    @api recordId;@api kind;editing=false;busy=false;labels={...labels,details,staff,departments,jobs,band,profile,history,viewContract,send,lifecycle,financeLabel};get canSeeCredits(){return this.employee&&Boolean(payrollAccess||adminAccess);}
+    @api recordId;@api kind;@api showPayroll=false;@api showAttendance=false;@api showDiscipline=false;editing=false;busy=false;labels={...labels,...core,details,staff,departments,jobs,band,profile,history,viewContract,send,lifecycle,financeLabel};get canSeeCredits(){return this.employee&&this.showPayroll&&Boolean(payrollAccess||adminAccess);}
     get definition(){return config[this.kind]||['standard:record','',''];}get object(){return this.kind?`HR_${this.kind}__c`:undefined;}get icon(){return this.definition[0];}get nameField(){return this.object?[this.object+'.Name']:undefined;}
     get optional(){return this.object?[...names(this.definition[1]),...names(this.definition[2])].map(field=>this.object+'.'+field):undefined;}
     @wire(getRecord,{recordId:'$recordId',fields:'$nameField',optionalFields:'$optional'}) record;@wire(getObjectInfo,{objectApiName:'$object'}) info;

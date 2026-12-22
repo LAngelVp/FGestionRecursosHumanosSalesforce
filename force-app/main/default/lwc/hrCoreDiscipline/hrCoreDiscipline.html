@@ -1,0 +1,7 @@
+<template><section class="slds-p-around_medium"><p lwc:if={records.error} role="alert">{labels.ERR_ACCESS}</p>
+    <lightning-button lwc:if={canCreate} icon-name="utility:add" label={labels.BTN_DISCIPLINE} onclick={edit} disabled={busy}></lightning-button>
+    <lightning-combobox label={labels.HDR_DISCIPLINE} value={current} options={choices} onchange={select}></lightning-combobox>
+    <template lwc:if={current}><lightning-record-view-form object-api-name={object} record-id={current}><template for:each={fields} for:item="field"><lightning-output-field key={field} field-name={field}></lightning-output-field></template></lightning-record-view-form>
+        <lightning-button lwc:if={canEdit} name="edit" label={labels.HR_GEN_BTN_EDIT} icon-name="utility:edit" onclick={edit} disabled={busy}></lightning-button>
+        <lightning-file-upload lwc:if={canEdit} label={labels.LBL_EVIDENCE} record-id={current} multiple></lightning-file-upload><lightning-button icon-name="utility:files" label={labels.LBL_EVIDENCE} onclick={files}></lightning-button></template>
+</section></template>

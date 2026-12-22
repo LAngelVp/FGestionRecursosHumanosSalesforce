@@ -1,0 +1,15 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Core HR: verificar release en ScrathPracticas",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"scripts/bat/verify_release.cjs"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

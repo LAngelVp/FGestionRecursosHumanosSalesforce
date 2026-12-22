@@ -1,5 +1,6 @@
 import { LightningElement } from 'lwc';
-import load from '@salesforce/apex/HR_PolicyService.load';
+import load from '@salesforce/apex/HR_PolicyService.loadCommercial';
+import flags from '@salesforce/apex/HR_PolicyService.moduleFlags';
 import savePolicy from '@salesforce/apex/HR_PolicyService.savePolicy';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import title from '@salesforce/label/c.HR_ORG_HDR_POLICY';
@@ -19,7 +20,9 @@ import policy from '@salesforce/schema/HR_Policy_Config__c';
 import calendar from '@salesforce/apex/HR_CommercialAttendance.calendar';
 import holidayTitle from '@salesforce/label/c.HR_ASI_HDR_HOLIDAYS';
 import newHoliday from '@salesforce/label/c.HR_ASI_BTN_HOLIDAY';
-import {openDialog,fieldNames,labels as common} from 'c/hrEnterpriseUi';
+import {openDialog,fieldNames,labels as common,core} from 'c/hrEnterpriseUi';
+import attendanceAccess from '@salesforce/customPermission/HR_Use_Attendance_Module';
+import payrollAccess from '@salesforce/customPermission/HR_Use_Payroll_Module';
 import {refreshApex} from '@salesforce/apex';
 import expiry from '@salesforce/apex/HR_ContractExpiryBatch.launch';
 import expiryLabel from '@salesforce/label/c.HR_EMP_BTN_EXPIRY';
@@ -29,7 +32,7 @@ import roles from '@salesforce/label/c.HR_ORG_HDR_ROLES';
 import catalogs from '@salesforce/label/c.HR_ORG_HDR_CATALOGS';
 
 export default class HrAdminSettings extends LightningElement {
-    labels={title,save,closeDay,mailSchedule,mailProcess,holidayTitle,newHoliday,expiryLabel,devicesLabel,startup,roles,catalogs,...common}; object=policy; country=''; record; busy=false; error='';
+    labels={title,save,closeDay,mailSchedule,mailProcess,holidayTitle,newHoliday,expiryLabel,devicesLabel,startup,roles,catalogs,...common,...core}; object=policy; country;primary;record;busy=false;error='';
     refreshHealth(){return this.template.querySelector('c-hr-control-center')?.refreshHealth();}
     initialized(){this.read(this.country);}
     @wire(calendar,{nation:'$country'}) holidays;
@@ -37,9 +40,14 @@ export default class HrAdminSettings extends LightningElement {
     async close(event){if(this.busy)return;this.busy=true;try{await ({close:closeNow,mailSchedule:scheduleMail,mailProcess:processMail,expiry}[event.target.name])();this.dispatchEvent(new ShowToastEvent({title:scheduled,variant:'success'}));}catch(failure){this.error=failure?.body?.message||invalid;}finally{this.busy=false;}}
     @wire(getObjectInfo,{objectApiName:policy}) info;
     get countryLabel(){return this.info.data?.fields.HR_Country__c.label;}
-    get fields(){return ['Company_Legal_Name','Company_Tax_ID','Employer_Registration','Company_Address','Expiry_Days','Overtime_Factor','Tolerance_Minutes','Absence_Cutoff_Minutes','Max_Lunch_Minutes','Tardies_Per_Absence','Absence_Penalty_Type','Absence_Penalty_Value','Department_Stage','HR_Stage','HR_User','Director_Stage','Director_User','Notify_Internal','Notify_Email','Geo_Enabled','Max_Pin_Failures'].map(key=>{const name=`HR_${key}__c`;return {name,value:this.record?.[name]};});}
+    get attendance(){return Boolean(attendanceAccess&&this.baseAttendance);}get payroll(){return Boolean(payrollAccess&&this.basePayroll);}
+    baseAttendance=false;basePayroll=false;
+    @wire(flags) moduleState;
+    get sections(){const groups=[['brand',core.HDR_BRAND,'Company_Legal_Name Company_Tax_ID Employer_Registration Company_Address'],['roles',roles],['rules',core.HDR_RULES],['holidays',holidayTitle],['approvals',core.HDR_APPROVAL,'Department_Stage HR_Stage HR_User Director_Stage Director_User Expiry_Days Notify_Internal Notify_Email'],['modules',core.HDR_MODULES,[...(this.country===this.primary?['Enable_Attendance_Module','Enable_Payroll_Module']:[]),...(this.attendance?['Tolerance_Minutes','Absence_Cutoff_Minutes','Max_Lunch_Minutes','Geo_Enabled','Max_Pin_Failures','Tardies_Per_Absence']:[]),...(this.payroll?['Overtime_Factor','Absence_Penalty_Type','Absence_Penalty_Value']:[])].join(' ')]];
+        return groups.map(([key,label,fields])=>({key,label,[key]:true,editable:Boolean(fields&&this.record),fields:fields?fieldNames(fields).map(name=>({name,value:this.record?.[name]})):[]}));}
     connectedCallback(){this.read('');}
-    async read(nation){this.busy=true;this.error='';try{this.record=await load({nation});this.country=this.record.HR_Country__c;}catch(failure){this.error=failure?.body?.message||invalid;this.record=null;}finally{this.busy=false;}}
+    rememberModules(){if(this.country===this.primary){this.baseAttendance=this.record?.HR_Enable_Attendance_Module__c===true;this.basePayroll=this.record?.HR_Enable_Payroll_Module__c===true;}}
+    async read(nation){this.busy=true;this.error='';try{this.record=await load({nation});this.country=this.record.HR_Country__c;if(!this.primary)this.primary=this.country;this.rememberModules();}catch(failure){this.error=failure?.body?.message||invalid;this.record=null;}finally{this.busy=false;}}
     switchCountry(event){const nation=event.target.value?.trim().toUpperCase();if(nation!==this.country)this.read(nation);}
-    async submit(event){event.preventDefault();if(this.busy)return;this.busy=true;this.error='';const values=event.detail.fields;try{const id=await savePolicy({nation:this.country,values});this.record={...this.record,...values,Id:id};this.dispatchEvent(new ShowToastEvent({title:saved,variant:'success'}));}catch(failure){this.error=failure?.body?.message||invalid;}finally{this.busy=false;}}
+    async submit(event){event.preventDefault();if(this.busy)return;this.busy=true;this.error='';const values=event.detail.fields;try{const id=await savePolicy({nation:this.country,values});this.record={...this.record,...values,Id:id};this.rememberModules();if('HR_Enable_Attendance_Module__c' in values||'HR_Enable_Payroll_Module__c' in values)await refreshApex(this.moduleState);this.dispatchEvent(new ShowToastEvent({title:saved,variant:'success'}));}catch(failure){this.error=failure?.body?.message||invalid;}finally{this.busy=false;}}
 }

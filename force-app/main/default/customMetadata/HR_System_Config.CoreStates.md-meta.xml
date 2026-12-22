@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<label>CoreStates</label>
+<protected>false</protected>
+    <values><field>Config_Key__c</field><value xsi:type="xsd:string">CoreStates</value></values>
+    <values><field>Config_Value__c</field><value xsi:type="xsd:string">{"open":"Abierta","review":"En_Revision","yes":"Aprobada","no":"Rechazada","letter":"Constancia_Laboral","address":"Cambio_Domicilio","contact":"Cambio_Telefono_Correo","own":"Usuario_SF","delegate":"Delegado_Lider_PIN"}</value></values>
+    <values><field>Module__c</field><value xsi:type="xsd:string">Core</value></values>
+    <values><field>Is_Active__c</field><value xsi:type="xsd:boolean">true</value></values>
+</CustomMetadata>

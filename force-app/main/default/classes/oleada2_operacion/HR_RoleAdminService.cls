@@ -5,17 +5,22 @@ public with sharing class HR_RoleAdminService {
     private static AuraHandledException invalid(){return HR_Operations.problem(System.Label.HR_ORG_ERR_ROLE);}
     private static String kind(Boolean guest){String configured=(String)HR_PolicyService.settings('CCPlatform').get(guest?'guest':'internal');if(configured!=(guest?IdentityKind.Guest.name():IdentityKind.Standard.name())){throw invalid();}return configured;}
     private static Boolean isGuestSet(String name){return name==Managed.HR_Kiosk_Guest_PS.name();}
-    private static Map<String,PermissionSet> managed(){
-        Map<String,Object> catalogue=HR_PolicyService.settings('CCRoles');Set<String> names=new Set<String>();for(Managed value:Managed.values()){names.add(value.name());}
+    private static Map<String,PermissionSet> managed(Boolean core){
+        Map<String,Object> catalogue=HR_PolicyService.settings(core?'CoreRoles':'CCRoles');Set<String> names=new Set<String>();
+        if(core){names.addAll(new Set<String>{Managed.HR_Admin_PS.name(),Managed.HR_Gerente_PS.name(),Managed.HR_Empleado_PS.name(),'HR_Legal_Confidential_PS'});}else{for(Managed value:Managed.values()){names.add(value.name());}}
         Set<String> configured=new Set<String>();for(Object value:catalogue.values()){configured.add((String)value);}if(names!=configured || names.size()!=catalogue.size()){throw invalid();}
-        Map<String,PermissionSet> result=new Map<String,PermissionSet>();List<SObject> rows=HR_DynamicSelector.executeQuery('CCManagedSets',new Map<String,Object>{'names'=>names,'owned'=>false,'ns'=>null});
+        Schema.DescribeSObjectResult schema=HR_Employee__c.SObjectType.getDescribe();String prefix=schema.getName().removeEnd(schema.getLocalName()).removeEnd('__');
+        Map<String,PermissionSet> result=new Map<String,PermissionSet>();List<SObject> rows=HR_DynamicSelector.executeQuery('CCManagedSets',new Map<String,Object>{'names'=>names,'owned'=>false,'ns'=>String.isBlank(prefix)?null:prefix});
         Map<String,PermissionSet> byName=new Map<String,PermissionSet>();for(SObject item:rows){PermissionSet role=(PermissionSet)item;byName.put(role.Name,role);}for(String key:catalogue.keySet()){PermissionSet role=byName.get((String)catalogue.get(key));if(role==null){throw invalid();}result.put(key,role);}return result;
     }
     private static List<SObject> assignments(Set<Id> users,Set<Id> sets){return HR_PayrollData.window('CCAssignments',new Map<String,Object>{'users'=>users,'sets'=>sets,'empty'=>null});}
     private static String pattern(String search){if(String.isBlank(search)){return null;}if(search.length()>User.Name.getDescribe().getLength()){throw invalid();}return '%'+search.trim().replace('\\','\\\\').replace('%','\\%').replace('_','\\_')+'%';}
     @AuraEnabled(cacheable=true) public static Map<String,Object> searchUsers(String search,Id afterId,Boolean guests){
+        return searchCatalogue(search,afterId,guests,false);
+    }
+    public static Map<String,Object> searchCatalogue(String search,Id afterId,Boolean guests,Boolean core){
         authorize();Boolean guest=guests==true;if(afterId!=null && afterId.getSObjectType()!=User.SObjectType){throw invalid();}
-        Map<String,PermissionSet> roles=managed();List<Map<String,Object>> options=new List<Map<String,Object>>();Map<Id,String> keys=new Map<Id,String>();List<String> ordered=new List<String>(roles.keySet());ordered.sort();
+        Map<String,PermissionSet> roles=managed(core);List<Map<String,Object>> options=new List<Map<String,Object>>();Map<Id,String> keys=new Map<Id,String>();List<String> ordered=new List<String>(roles.keySet());ordered.sort();
         for(String key:ordered){PermissionSet setRow=roles.get(key);if(isGuestSet(setRow.Name)==guest){keys.put(setRow.Id,key);options.add(new Map<String,Object>{'key'=>key,'label'=>setRow.Label});}}
         List<SObject> rows=HR_DynamicSelector.executeQuery('CCUsers',new Map<String,Object>{'active'=>true,'kinds'=>new Set<String>{kind(guest)},'needle'=>pattern(search),'cursor'=>afterId});
         Integer limitValue=HR_ConfigService.queryLimit(HR_Query_Config__mdt.getInstance('CCUsers').Query_Limit__c);if(limitValue<2){throw invalid();}Boolean more=rows.size()==limitValue;if(more){rows.remove(rows.size()-1);}
@@ -35,8 +40,11 @@ public with sharing class HR_RoleAdminService {
         throw invalid();
     }
     @AuraEnabled public static Boolean setRole(Id userId,String roleKey,Boolean enabled){
+        return changeCatalogue(userId,roleKey,enabled,false);
+    }
+    public static Boolean changeCatalogue(Id userId,String roleKey,Boolean enabled,Boolean core){
         authorize();if(userId==null || userId.getSObjectType()!=User.SObjectType || enabled==null){throw invalid();}
-        PermissionSet role=managed().get(roleKey);if(role==null){throw invalid();}if(!enabled && userId==UserInfo.getUserId() && role.Name==Managed.HR_Admin_PS.name()){throw HR_Operations.problem(System.Label.HR_ORG_ERR_SELF_ROLE);}
+        PermissionSet role=managed(core).get(roleKey);if(role==null){throw invalid();}if(!enabled && userId==UserInfo.getUserId() && role.Name==Managed.HR_Admin_PS.name()){throw HR_Operations.problem(System.Label.HR_ORG_ERR_SELF_ROLE);}
         List<SObject> people=HR_DynamicSelector.executeQuery('CCTargetUser',new Map<String,Object>{'target'=>userId,'active'=>true});if(people.isEmpty() || ((User)people[0]).UserType!=kind(isGuestSet(role.Name))){throw invalid();}
         List<SObject> found=assignments(new Set<Id>{userId},new Set<Id>{role.Id});if(found.size()>1){throw invalid();}PermissionSetAssignment existing=found.isEmpty()?null:(PermissionSetAssignment)found[0];
         if((enabled && existing!=null && existing.IsActive) || (!enabled && existing==null)){return false;}

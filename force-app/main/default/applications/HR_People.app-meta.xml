@@ -6,7 +6,6 @@
     <label>Recursos humanos</label>
     <navType>Standard</navType>
     <tabs>HR_SelfService</tabs>
-    <tabs>HR_Kiosk</tabs>
     <tabs>HR_Directory</tabs>
     <tabs>HR_Organization</tabs>
     <tabs>HR_Branch__c</tabs>
@@ -14,11 +13,10 @@
     <tabs>HR_Position__c</tabs>
     <tabs>HR_Employee__c</tabs>
     <tabs>HR_Contract__c</tabs>
-    <tabs>HR_Shift__c</tabs>
-    <tabs>HR_Payroll</tabs>
-    <tabs>HR_Payroll_Period__c</tabs>
+    <tabs>HR_Asset_Assignment__c</tabs>
+    <tabs>HR_Core_Requests</tabs>
+    <tabs>HR_Core_Policies</tabs>
     <tabs>HR_Job_Requisition__c</tabs>
-    <tabs>HR_Quick_ATS</tabs>
     <tabs>HR_Candidate__c</tabs>
     <tabs>HR_Application__c</tabs>
     <tabs>HR_Performance</tabs>
@@ -26,6 +24,5 @@
     <tabs>standard-report</tabs>
     <tabs>standard-Dashboard</tabs>
     <tabs>HR_Settings</tabs>
-    <tabs>HR_Attendance_Matrix</tabs>
     <uiType>Lightning</uiType>
 </CustomApplication>

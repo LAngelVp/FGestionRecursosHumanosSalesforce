@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>HR_Category__c</fullName>
+<label>Categoría</label>
+<type>Picklist</type><valueSet><restricted>true</restricted><valueSetDefinition><sorted>false</sorted><value><fullName>Reglamento_Interior</fullName><default>true</default><label>Reglamento Interior</label></value><value><fullName>Seguridad_Higiene</fullName><default>false</default><label>Seguridad Higiene</label></value><value><fullName>Privacidad</fullName><default>false</default><label>Privacidad</label></value><value><fullName>Teletrabajo_NOM037</fullName><default>false</default><label>Teletrabajo NOM037</label></value><value><fullName>Codigo_Etica</fullName><default>false</default><label>Codigo Etica</label></value></valueSetDefinition></valueSet>
+</CustomField>

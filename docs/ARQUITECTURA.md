@@ -1,5 +1,22 @@
 # Arquitectura técnica del HRIS
 
+## Suite comercial para líderes con licencia
+
+La [ampliación Core HR](specs/SPEC_FASE_9_SUITE_CORE_COMERCIAL.md) separa **identidad del operador** (`User`) de **persona beneficiaria** (`HR_Employee__c`). Un expediente no necesita usuario, turno ni periodo de nómina. La app tiene 19 entradas; las cuatro pestañas opcionales siguen instaladas fuera de la barra. Cada módulo exige switch de la política primaria más custom permission del set opcional. Al no haber configuración se muestran sólo funciones Core. El historial de ausencias no requiere consultar marcajes ni recibos. Ocultar pestañas no elimina asignaciones, jobs preexistentes ni datos históricos del cliente.
+
+| Frontera | Control efectivo |
+|---|---|
+| Acta y evidencia | Maestro empleado privado, detalle `ControlledByParent`, CRUD de Admin RH o Legal sin borrado. El expediente monta la sección tras Describe/LDS. Files se vincula al acta; no se crea una distribución pública. |
+| Helpdesk | El servicio valida empleado activo y alcance propio/equipo antes del alta. RH resuelve bajo bloqueo; empleado, resolución y auditoría se confirman juntos. El trigger impide DML de transición fuera del servicio. El log de cambios conserva nombres de campos, no el domicilio, teléfono o correo. |
+| Políticas y acuses | Cabecera privada, publicación con PDF en la misma transacción; regla de sólo lectura para personal interno con CRUD. El trigger deriva un nivel numérico de publicación sin FLS de escritura, independiente del idioma de la org. El acuse hereda la política, fija actor, fecha y método en servidor y usa una clave única política/empleado. El KPI cuenta personas activas distintas y rechaza ventanas truncadas. |
+| Cartas | Dos controladores VF con sharing, datos de empresa en política, consultas en USER_MODE y salario opcional bajo FLS. La descarga genera una versión privada para el actor; el envío recalcula destinatario desde el expediente. La evidencia distingue tipo de documento y canal, sin adjuntos ni direcciones. |
+| Administración | `HR_UserRoleAdminService` reutiliza paginación, DML de setup y protección de autorrevocación; el catálogo Core contiene únicamente Admin, Gerente, Empleado y Legal. La auditoría posterior de asignaciones no mezcla setup DML con DML de negocio. |
+| Vacaciones | Bandas operativas por país y aniversario; con alguna activa el país no mezcla CMDT para rellenar huecos. Edición en lote y bloqueo de cabecera por país para validar solapes. La tabla de arranque MX sale de CMDT; no se recalculan saldos ya concedidos. |
+
+El [postinstalador y la distribución 2GP](GUIA_EMPAQUETADO_2GP.md) no asignan licencias ni generan demo. Las operaciones sobre `ScrathPracticas` son despliegues de fuentes; aun un `Test.testInstall` satisfactorio no certifica una instalación real con namespace en un suscriptor. El [registro por gate](PROGRESS.md) es la fuente de evidencia de esta entrega.
+
+Revisión comercial cerrada el 2026-12-22: 1732/1732 componentes desplegados, 173/173 pruebas aprobadas, mínimo individual 88 % entre 60 clases HR y 20 triggers al 100 %. Los dos BAT de seed de la revisión final verificaron la población sin escribir. No se modificaron otros destinos ni se publicó una versión gestionada.
+
 ## Capas y límites
 
 Lightning/SLDS, Files, Flow y Visualforce consumen servicios de aplicación. Los servicios no aceptan fragmentos SOQL ni nombres de clases de clientes. El selector recibe la clave de una consulta mantenida en CMDT y valores bind. El dispatcher selecciona handlers activos por evento, los ordena e invoca interfaces conocidas. Los triggers solo reenvían el contexto. Ninguna configuración extensible sustituye CRUD, FLS o sharing.

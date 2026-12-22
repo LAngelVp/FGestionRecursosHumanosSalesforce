@@ -64,6 +64,14 @@ public with sharing class HR_TestDataFactory implements HR_ITriggerHandler {
     public static HR_Department__c department(String name) {
         return new HR_Department__c(Name = name);
     }
+    public static List<HR_Employee__c> coreStaff(Integer count,Id leader){
+        List<HR_Employee__c> staff=employees(count);for(Integer index=0;index<count;index++){
+            HR_Employee__c person=staff[index];person.HR_Status__c=HR_ConfigService.getText('ActiveEmployee');person.HR_User__c=index==0?leader:null;
+            person.OwnerId=leader==null?UserInfo.getUserId():leader;person.HR_Email__c='core.'+index+'@example.invalid';}
+        persist(staff);if(count>1){HR_Operations.save(new HR_Employee__c(Id=staff[1].Id,HR_Manager__c=staff[0].Id),System.Label.HR_CORE_ERR_DATA);}return staff;
+    }
+    public static Blob corePdf(){return Blob.valueOf('%PDF-1.4\n%%EOF');}
+    public static Id corePolicy(){return HR_CompanyPolicyService.publish('Documento de prueba','1','Privacidad',true,'Resumen de prueba','prueba.pdf',EncodingUtil.base64Encode(corePdf()));}
     public static HR_Branch__c branch(String code){HR_Branch__c site=new HR_Branch__c(Name=code,HR_Code__c=code,HR_Geo_Location__Latitude__s=19.43,HR_Geo_Location__Longitude__s=-99.13,HR_Geofence_Radius_Meters__c=200,HR_Timezone__c='America/Mexico_City');persist(new List<SObject>{site});return site;}
 
     public static HR_Contract__c contract(Id employee) {

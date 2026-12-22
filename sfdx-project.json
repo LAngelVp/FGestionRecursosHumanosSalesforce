@@ -2,6 +2,7 @@
   "packageDirectories": [
     {
       "path": "force-app",
+      "postInstallScript": "HR_InstallHandler",
       "default": true
     }
   ],

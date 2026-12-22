@@ -1,0 +1,13 @@
+<apex:page controller="HR_EmploymentLetterPDFController" renderAs="pdf" showHeader="false" sidebar="false" cache="false">
+    <h1>{!$Label.HR_CORE_HDR_LETTER}</h1>
+    <h2><apex:outputText value="{!company.HR_Company_Legal_Name__c}"/></h2>
+    <p>{!$Label.HR_NOM_LBL_RFC}: <apex:outputText value="{!company.HR_Company_Tax_ID__c}"/><br/>
+       {!$Label.HR_NOM_LBL_IMSS}: <apex:outputText value="{!company.HR_Employer_Registration__c}"/><br/>
+       {!$Label.HR_NOM_LBL_ADDRESS}: <apex:outputText value="{!company.HR_Company_Address__c}"/></p>
+    <p>{!$Label.HR_CORE_MSG_LETTER}</p>
+    <table cellpadding="5"><tr><th>{!$Label.HR_CORE_LBL_EMPLOYEE}</th><td><apex:outputText value="{!employee.HR_First_Name__c} {!employee.HR_Last_Name__c}"/></td></tr>
+        <tr><th>{!$Label.HR_CORE_LBL_POSITION}</th><td><apex:outputText value="{!position}"/></td></tr>
+        <tr><th>{!$Label.HR_CORE_LBL_DEPARTMENT}</th><td><apex:outputText value="{!department}"/></td></tr>
+        <tr><th>{!$Label.HR_CORE_LBL_HIRE}</th><td><apex:outputField value="{!employee.HR_Hire_Date__c}"/></td></tr></table>
+    <apex:outputPanel rendered="{!includeSalary}">{!$Label.HR_CORE_LBL_SALARY}: <apex:outputText value="{0,number,currency}"><apex:param value="{!salary}"/></apex:outputText></apex:outputPanel>
+</apex:page>

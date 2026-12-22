@@ -1,6 +1,6 @@
 import {LightningElement,api,wire} from 'lwc';
 import {refreshApex} from '@salesforce/apex';
-import dashboard from '@salesforce/apex/HR_TeamOperations.dashboard';
+import dashboard from '@salesforce/apex/HR_TeamOperations.commercialDashboard';
 import sendLeave from '@salesforce/apex/HR_TeamOperations.sendLeave';
 import receipt from '@salesforce/apex/HR_TeamOperations.requestReceipt';
 import {ShowToastEvent} from 'lightning/platformShowToastEvent';
@@ -24,8 +24,8 @@ export default class HrTeamAttendance extends LightningElement {
     @api employeeId=null;@api section='all'; period=null;busy=false;labels={...labels,missing,excess,lunchOut,lunchIn,month,tardies,last,sendLabel,receiptLabel,day,net,monthLabel};
     @wire(dashboard,{employeeId:'$employeeId',monthStart:'$period'}) state;
     @api refresh(){return refreshApex(this.state);}
-    get summary(){return this.section==='summary'||this.section==='all';}get table(){return this.section==='marks'||this.section==='all';}get leaves(){return this.section==='leaves'||this.section==='all';}
-    get metrics(){const data=this.state.data||{};return [[labels.HR_VAC_LBL_BALANCE,data.balance],[month,data.days],[tardies,data.tardies],[last,data.lastReceipt]].map(([label,value])=>({label,value:value??'—'}));}
+    get summary(){return this.section==='summary'||this.section==='all';}get table(){return this.state.data?.attendance&&(this.section==='marks'||this.section==='all');}get leaves(){return this.section==='leaves'||this.section==='all';}
+    get metrics(){const data=this.state.data||{};return [[labels.HR_VAC_LBL_BALANCE,data.balance],...(data.attendance?[[month,data.days],[tardies,data.tardies]]:[]),...(data.payroll?[[last,data.lastReceipt]]:[])].map(([label,value])=>({label,value:value??'—'}));}
     get rows(){const data=this.state.data;if(!data)return [];const t=data.tokens,colors={[t.ontime]:'good',[t.tolerance]:'warning',[t.late]:'late',[t.absent]:'bad',[t.missing]:'bad',[t.vacation]:'info',[t.remote]:'info',[t.excused]:'info'};return data.marks.map(row=>({...row,style:'slds-badge '+(colors[row.HR_Status__c]||''),status:(row.HR_Status__c||missing).replaceAll('_',' '),marks:['HR_Check_In__c','HR_Lunch_Out__c','HR_Lunch_In__c','HR_Check_Out__c'].map(key=>({key,at:row[key]}))}));}
     get requests(){const data=this.state.data;return (data?.leaves||[]).map(row=>({...row,approved:row.HR_Status__c===data.approved,url:data.pdf+row.Id}));}
     changeMonth(event){this.period=event.target.value||null;}

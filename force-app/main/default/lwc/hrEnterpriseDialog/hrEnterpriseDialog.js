@@ -12,7 +12,7 @@ export default class HrEnterpriseDialog extends LightningModal {
     @api command; @api prompt; @api promptType; @api initialPrompt; @api tableRows; @api tableColumns; @api dateRange;
     @api requiredFields = []; @api disabledFields = []; @api errorLabel;
     @api selection; @api options; @api selectionLabel;
-    @api defaults={};@api attachmentMax;proofLabel=proofLabel;file;fileInvalid=false;
+    @api defaults={};@api attachmentMax;@api proofLabel=proofLabel;@api fileTypes='.pdf,.png,.jpg,.jpeg';file;fileInvalid=false;
     cancelLabel = cancelLabel; saveLabel = saveLabel; daysLabel = daysLabel;
     busy = false; error = ''; days; answer;
     dates = {};

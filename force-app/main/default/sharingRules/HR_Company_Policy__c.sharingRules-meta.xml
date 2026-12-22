@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+<sharingCriteriaRules><fullName>HR_Published_Internal</fullName><accessLevel>Read</accessLevel><label>Políticas vigentes para personal interno</label><sharedTo><allInternalUsers/></sharedTo><criteriaItems><field>HR_Publication_Level__c</field><operation>equals</operation><value>1</value></criteriaItems></sharingCriteriaRules>
+</SharingRules>
