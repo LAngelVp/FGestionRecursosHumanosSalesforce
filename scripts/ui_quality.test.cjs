@@ -96,21 +96,27 @@ test('policy receipt is scoped to the current selection and late replies never r
     const denied=view.readReceipts();pending[2].reject(Error());await denied;assert.equal(view.receipt,undefined);assert.equal(view.readError,'denied');assert.equal(view.disabled,true);
 });
 
+const importLimits={rows:10000,batch:100,bytes:4000000,pageBytes:150000,preview:50,columns:1024,headerLength:255,sampleLength:48};
+const importField=(apiName,label,aliases=[],props={})=>({apiName,label,aliases,semantic:apiName.replace(/^HR_/,'').replace(/__c$/,''),dataType:'STRING',maxLength:80,required:true,...props});
+const branchFields=[importField('HR_Code__c','Código de sucursal',['code','codigo'],{externalKey:true}),importField('Name','Nombre',['name']),importField('HR_Country__c','País',['country']),importField('HR_City__c','Ciudad',['city'],{required:false})];
+const loadCsv=()=>load('hrBulkImporter','csv.js',{...domain});
 test('packaged SheetJS reads CSV text faithfully; hierarchy planning and formula-safe results',()=>{
     const resource=path.join(base,'staticresources','SheetJS.resource'),source=execFileSync(process.env.PYTHON||'python',['-B','-c','import sys,zipfile;sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read("xlsx.full.min.js"))',resource],{maxBuffer:3000000,encoding:'utf8'});
-    const globals={};vm.runInNewContext(source,globals);const engine=globals.XLSX,csv=load('hrBulkImporter','csv.js');
-    const fields=['code','name','country'],rows=csv.readCsv(engine,'\ufeffcode,name,country\r\n0002,"Centre, \"\"Nord\"\"\nParis",FR',fields,5,'csv');
-    assert.equal(rows[0].values.code,'0002');assert.equal(rows[0].values.name,'Centre, "Nord"\nParis');assert.throws(()=>csv.readCsv(engine,'code,country\nAA,MX',fields,5,'csv'));
+    const globals={};vm.runInNewContext(source,globals);const engine=globals.XLSX,csv=loadCsv();
+    const {headers,entries}=csv.readCsv(engine,'\ufeffcode,name,country\r\n0002,"Centre, \"\"Nord\"\"\nParis",FR',importLimits,'csv');assert.deepEqual([...headers],['code','name','country']);
+    assert.equal(entries[0].values.code,'0002');assert.equal(entries[0].values.name,'Centre, "Nord"\nParis');assert.throws(()=>csv.readCsv(engine,'Código,codigo\nAA,MX',importLimits,'csv'));
+    const external=csv.readCsv(engine,'folio;nomina;Extra\r\n0001;Ana;otro',importLimits,'csv');assert.equal(external.entries[0].values.folio,'0001');
     const employee=(code,manager,line)=>({line,values:{code,manager,first:'Li',last:'Jean-Luc',email:code+'@example.invalid',tax:'CA-'+code,hired:'2025-03-01',branch:'BR',department:'DP',position:'PO'}});
     const staff=[employee('CH','BOSS',2),employee('BOSS','',3),employee('XX','YY',4),employee('YY','XX',5),employee('CH','',6)];
-    const batches=csv.planRows(staff,'employees',domain.validation,{parent:'parent',duplicate:'duplicate'},2);
+    const fields=[importField('HR_Employee_Code__c','Código',['code'],{externalKey:true}),importField('HR_Manager__c','Jefe',['manager'],{required:false,referenceMode:'code'}),importField('HR_Email__c','Correo',['email'],{dataType:'EMAIL'}),importField('HR_Tax_ID__c','Fiscal',['tax'])];
+    const mapping=csv.autoMap(Object.keys(staff[0].values),fields);const batches=csv.planRows(staff,fields,mapping,'HR_Manager__c',{parent:'parent',duplicate:'duplicate',invalid:'invalid'},{...importLimits,batch:2});
     assert.deepEqual(batches.slice(0,2).map(batch=>batch[0].code),['BOSS','CH']);assert.deepEqual(staff.slice(2).map(row=>row.invalid),['parent','parent','duplicate']);
     assert.match(csv.csvOutput([['code','result'],['=1+1','invalid']]),/'=1\+1/);
 });
 
 function bulkImporter(bindings){
-    const Importer=load('hrBulkImporter',undefined,{LightningElement:class{},admin:true,core:{ERR_DATA:'invalid'},...domain,...load('hrBulkImporter','csv.js'),...bindings});
-    return ()=>Object.assign(new Importer(),{config:{data:{schemas:{branches:'code,name,country'},limits:{batch:100,bytes:1024,rows:100,preview:50}}}});
+    const Importer=load('hrBulkImporter',undefined,{LightningElement:class{},admin:true,core:{ERR_DATA:'invalid'},...domain,...loadCsv(),...bindings});
+    return ()=>Object.assign(new Importer(),{config:{data:{entityKey:'branch',fields:branchFields,hierarchyField:null,limits:importLimits}}});
 }
 
 test('template and results download on the first click without SheetJS',async()=>{
@@ -118,13 +124,14 @@ test('template and results download on the first click without SheetJS',async()=
     const make=bulkImporter({window:{get XLSX(){globalReads++;}},loadScript:()=>{loads++;return Promise.resolve();},line:'Fila',code:'Código',result:'Resultado',
         URL:{createObjectURL(blob){blobs.push(blob);return 'blob:test-'+blobs.length;},revokeObjectURL(url){revoked.push(url);}},setTimeout:callback=>cleanup.push(callback)});
     const view=make(),link={click(){downloads.push([this.download,this.href]);}};view.template={querySelector:selector=>selector==='[data-download]'?link:null};
-    view.rows=[{line:2,code:' \t=1+1',status:'Revisar "código",\r\nsegunda línea'}];
+    view.rows=[{line:2,code:'private-source-value',status:'Revisar "código",\r\nsegunda línea'}];
+    view.exportFile({currentTarget:{name:'template'}});view.changeMode({detail:{value:'required'}});
     for(const name of ['template','results']){const event={currentTarget:{name}};view.exportFile(event);event.currentTarget=null;}
-    assert.deepEqual(downloads,[['branches.csv','blob:test-1'],['branches-result.csv','blob:test-2']]);
+    assert.deepEqual(downloads,[['branch.csv','blob:test-1'],['branch.csv','blob:test-2'],['branch-result.csv','blob:test-3']]);
     assert.equal(loads,0);assert.equal(globalReads,0);assert.equal(view.error,'');
     const content=await Promise.all(blobs.map(async blob=>Buffer.from(await blob.arrayBuffer()).toString('utf8')));
-    assert.deepEqual(content,['\uFEFFcode,name,country','\uFEFFFila,Código,Resultado\r\n2,\' \t=1+1,"Revisar ""código"",\r\nsegunda línea"']);
-    cleanup.forEach(callback=>callback());assert.deepEqual(revoked,['blob:test-1','blob:test-2']);
+    assert.deepEqual(content,['\uFEFFCódigo de sucursal,Nombre,País,Ciudad','\uFEFFCódigo de sucursal,Nombre,País','\uFEFFFila,Resultado\r\n2,"Revisar ""código"",\r\nsegunda línea"']);
+    cleanup.forEach(callback=>callback());assert.deepEqual(revoked,['blob:test-1','blob:test-2','blob:test-3']);
 });
 
 test('CSV uploads wait for one shared SheetJS load before reading the file',async()=>{
@@ -136,7 +143,8 @@ test('CSV uploads wait for one shared SheetJS load before reading the file',asyn
     const first=make(),second=make(),uploads=[first.choose(event),second.choose(event)];
     assert.equal(fileReads,0);assert.equal(globalReads,0);assert.equal(previews,0);
     engine={read:()=>({SheetNames:['csv'],Sheets:{csv:{}}}),utils:{sheet_to_json:()=>[['code','name','country'],['0002','Li','CA']]}};
-    finish();await Promise.all(uploads);assert.equal(loads,1);assert.equal(fileReads,2);assert.equal(previews,2);
+    finish();await Promise.all(uploads);assert.equal(loads,1);assert.equal(fileReads,2);assert.equal(previews,0);
+    await Promise.all([first.prevalidate(),second.prevalidate()]);assert.equal(previews,2);
     for(const view of [first,second]){assert.equal(view.error,'');assert.equal(view.rows[0].code,'0002');}
 });
 
@@ -147,7 +155,8 @@ test('a failed or incomplete SheetJS load does not poison later uploads',async()
     await view.choose(event);assert.equal(view.error,'invalid');assert.equal(view.busy,false);assert.equal(fileReads,0);
     await view.choose(event);assert.equal(view.error,'invalid');assert.equal(view.busy,false);assert.equal(fileReads,0);
     browser.XLSX={read:()=>({SheetNames:['csv'],Sheets:{csv:{}}}),utils:{sheet_to_json:()=>[['code','name','country'],['0002','Li','CA']]}};
-    await view.choose(event);assert.equal(view.error,'');assert.equal(view.rows[0].code,'0002');assert.equal(fileReads,1);assert.equal(loads,3);
+    await view.choose(event);assert.equal(view.error,'');assert.equal(view.entries[0].values.code,'0002');assert.equal(view.rows.length,0);
+    await view.prevalidate();assert.equal(view.rows[0].code,'0002');assert.equal(fileReads,1);assert.equal(loads,3);
 });
 
 test('report every visible control, skip disabled/hidden, focus first; clear errors on correction',()=>{
@@ -205,4 +214,43 @@ test('additional approver accepts exactly one identity, and rejection needs a re
     }
     const view=new Klass();view.template={querySelectorAll:()=>[control('note','Corto',{dataset:{rule:'note'}})]};const before=sends;await view.command({currentTarget:{name:'reject'}});assert.equal(sends,before);
     view.template={querySelectorAll:()=>[control('note','a'.repeat(1001),{dataset:{rule:'note'}})]};await view.command({currentTarget:{name:'submit'}});assert.equal(sends,before);assert.ok(domain.issue(0,domain.rules.salary));
+});
+
+test('visual mapping resolves API names, Spanish labels and aliases, and flags missing or duplicate destinations',()=>{
+    const csv=loadCsv(),fields=[...branchFields,importField('HR_Street__c','Calle',['via'],{required:false}),importField('Other__c','Otra calle',['via'],{required:false})];
+    const mapping=csv.autoMap(['CÓDIGO','nombre','pais','HR_City__c','via','desconocido'],fields);assert.equal(mapping['CÓDIGO'],'HR_Code__c');assert.equal(mapping.pais,'HR_Country__c');assert.equal(mapping.HR_City__c,'HR_City__c');assert.equal(mapping.via,'');assert.equal(mapping.desconocido,'');
+    let state=csv.mappingState(fields,mapping);assert.equal(state.missing.length,0);assert.equal(state.duplicate,false);mapping.pais='Name';state=csv.mappingState(fields,mapping);assert.equal(state.missing[0].apiName,'HR_Country__c');assert.equal(state.duplicate,true);
+    mapping.desconocido='HR_Street__c';assert.deepEqual(csv.sentValues({values:{desconocido:'Calle Uno',via:'secreto ignorado'}},mapping),{desconocido:'Calle Uno'});
+});
+
+test('mapping screen gates Apex, masks samples and exports only row numbers and outcomes',async()=>{
+    const calls=[],writes=[],progress=[],blobs=[];
+    const fields=[importField('HR_Employee_Code__c','Código',['clave'],{externalKey:true}),importField('HR_First_Name__c','Nombre',['first']),
+        importField('HR_Current_Salary__c','Sueldo',['salario'],{required:false,sensitive:true,dataType:'CURRENCY',precision:16,scale:2})];
+    const engine={read:()=>({SheetNames:['csv'],Sheets:{csv:{}}}),utils:{sheet_to_json:()=>[['Clave','Nombres NOI','SALARIO','Extra'],['AA01','Li','4362.71','no-exportar'],['AA02','','7354.26','no-exportar']]}};
+    const make=bulkImporter({window:{XLSX:engine},loadScript:async()=>{},validateContainer:()=>true,hidden:'oculto',processed:'Procesada',
+        preview:async args=>{calls.push(args);return [{ok:Boolean(JSON.parse(args.payload)[0].Clave)}];},begin:async args=>{assert.deepEqual(args,{kind:'employee',total:2});return 'run';},
+        applyBatch:async args=>{writes.push(args);progress.push(view.percent);return [{ok:Boolean(JSON.parse(args.payload)[0].Clave)}];},
+        URL:{createObjectURL(blob){blobs.push(blob);return 'blob:test';},revokeObjectURL(){}},setTimeout:callback=>callback()});
+    const view=make();view.template={querySelector:()=>({click(){}})};view.select({currentTarget:{value:'employee'}});assert.equal(view.schema,null);
+    view.config={data:{entityKey:'employee',fields,hierarchyField:null,limits:{...importLimits,batch:1}}};
+    await view.choose({currentTarget:{files:[{size:99,name:'personal.csv',text:async()=>'personal'}]}});assert.equal(calls.length,0);
+    const set=(header,target)=>view.assign({currentTarget:{dataset:{header}},detail:{value:target}});
+    assert.equal(view.mapRows.find(row=>row.header==='SALARIO').sample,'oculto');assert.equal(view.mapRows.find(row=>row.header==='Extra').sample,'oculto');
+    assert.equal(view.cannotPreview,true);await view.prevalidate();assert.equal(calls.length,0);
+    set('Nombres NOI','HR_Employee_Code__c');assert.equal(view.conflict,true);await view.prevalidate();assert.equal(calls.length,0);
+    set('Nombres NOI','HR_First_Name__c');assert.equal(view.cannotPreview,false);assert.equal(view.mapRows.find(row=>row.header==='Nombres NOI').sample,'Li');
+    await view.prevalidate();assert.equal(calls.length,2);assert.equal(view.rows.length,2);assert.equal(view.cannotApply,false);
+    set('SALARIO','');assert.equal(view.rows.length,0);assert.equal(view.cannotApply,true);set('SALARIO','HR_Current_Salary__c');await view.prevalidate();
+    await view.commit();assert.equal(view.complete,true);assert.equal(view.percent,100);assert.deepEqual(progress,[0,50]);assert.equal(view.entries.length,0);
+    assert.deepEqual(writes.map(item=>item.columnMapping),[...Array(2)].map(()=>({'Clave':'HR_Employee_Code__c','Nombres NOI':'HR_First_Name__c',SALARIO:'HR_Current_Salary__c'})));
+    assert.deepEqual(JSON.parse(writes[0].payload),[{Clave:'AA01','Nombres NOI':'Li',SALARIO:'4362.71'}]);assert.deepEqual(JSON.parse(writes[1].payload),[{}]);
+    view.exportFile({currentTarget:{name:'results'}});const report=await blobs[0].text();assert.match(report,/Procesada/);assert.doesNotMatch(report,/4362\.71|7354\.26|no-exportar|AA01|AA02/);
+});
+
+test('an interrupted mapped import resumes its pending batch without changing its id or layout',async()=>{
+    let attempts=0,begun=0;const batches=[];const make=bulkImporter({validateContainer:()=>true,begin:async()=>{begun++;return 'session';},applyBatch:async args=>{batches.push(args);if(attempts++===0)return [{ok:false,error:'rejected'}];if(attempts===2)throw Error('interrupted');return [{ok:false,error:'invalid'}];}});
+    const view=make();view.mapping={folio:'HR_Code__c'};view.rows=[{line:2,values:{folio:'AA'},error:'',previewError:''},{line:3,values:{},previewError:'invalid',error:'invalid'}];view.batches=view.rows.map(row=>[row]);
+    await view.commit();assert.equal(view.runId,'session');assert.equal(view.resume,1);assert.equal(view.complete,false);assert.equal(view.cannotApply,false);
+    view.select({currentTarget:{value:'employee'}});assert.equal(view.entityKey,'branch');await view.commit();assert.equal(begun,1);assert.equal(view.complete,true);assert.deepEqual(batches[1],batches[2]);
 });

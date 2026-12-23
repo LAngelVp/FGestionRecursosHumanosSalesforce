@@ -1,7 +1,7 @@
 import Dialog from 'c/hrEnterpriseDialog';
 import { labels } from './labels';
 import {validation} from './hrValidationRules';
-export {fieldRule,rules,inputProps,controlProps,messages,normalize,issue,recordErrors,validateContainer,describeInputs,readInputs,validFile} from './hrValidationRules';
+export {fieldRule,rules,inputProps,controlProps,messages,normalize,issue,recordErrors,validateContainer,describeInputs,readInputs,validFile,foldImport,importIssue} from './hrValidationRules';
 export { labels };
 export { core } from './coreLabels';
 export const employeeOptions = rows => (rows||[]).map(row=>({value:row.Id,label:[row.HR_First_Name__c,row.HR_Last_Name__c].filter(Boolean).join(' ')||row.Name}));

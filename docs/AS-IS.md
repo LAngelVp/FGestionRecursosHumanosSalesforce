@@ -39,10 +39,10 @@ Raíz `force-app/main/default`, API 68. Se cuenta cada definición, no la carpet
 | Tipos CMDT | 6 | Configuración, consultas, handlers, reglas fiscales, vacaciones e integraciones. |
 | Custom settings | 1 | Setting protegido; total de definiciones de objeto: 50. `ContentVersion` es estándar, no otra cabecera personalizada. |
 | Campos XML | 426 | 383 de negocio, 40 CMDT, 1 del setting y 2 en `ContentVersion`. |
-| Registros CMDT | 505 | 245 de consulta, 158 de configuración, 72 rutas de runtime, 26 de vacaciones, 2 de nómina y 2 de integración. |
-| Custom Labels | 513 | Valores de la colección; no se cuenta el contenedor. |
-| Clases Apex | 135 | 63 ejecutables, 4 interfaces y 68 fuentes de pruebas (67 suites y una fábrica). |
-| Métodos de prueba Apex | 144 | Métodos locales anotados; no incluye `@testSetup`. No equivale al total de `RunLocalTests` de la org. |
+| Registros CMDT | 514 | 248 de consulta, 164 de configuración, 72 rutas de runtime, 26 de vacaciones, 2 de nómina y 2 de integración. |
+| Custom Labels | 535 | Valores de la colección; no se cuenta el contenedor. |
+| Clases Apex | 136 | 64 ejecutables, 4 interfaces y 68 fuentes de pruebas (67 suites y una fábrica). |
+| Métodos de prueba Apex | 150 | Métodos locales anotados; no incluye `@testSetup`. No equivale al total de `RunLocalTests` de la org. |
 | Triggers | 21 | Un archivo por objeto con trigger. |
 | Bundles LWC | 39 | 38 consumidores y `hrDesignSystem`, biblioteca CSS sin pantalla; 37 plantillas HTML. |
 | Flows | 5 | Alta ATS, devengo, decisión de vacaciones, decisión contractual y cupo. |

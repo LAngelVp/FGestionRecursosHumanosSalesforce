@@ -12,6 +12,13 @@ public with sharing class HR_DynamicSelector {
         return readPlan(HR_Query_Config__mdt.getInstance(queryDevName), bindParams, true);
     }
 
+    public static List<SObject> referenceIds(Schema.SObjectType target,Set<Id> ids){
+        if(ids.isEmpty()){return new List<SObject>();}HR_Query_Config__mdt source=HR_Query_Config__mdt.getInstance('BulkReferenceIds');
+        if(target==null||source==null||source.Fields_CSV__c!='Id'||source.Where_Clause__c!='Id IN :ids'||String.isNotBlank(source.Optional_Filters__c)||String.isNotBlank(source.Order_By__c)){throw invalidQuery();}
+        for(Id entry:ids){if(entry==null||entry.getSObjectType()!=target){throw invalidQuery();}}
+        HR_Query_Config__mdt plan=source.clone(false,false,false,false);plan.Object_API_Name__c=target.getDescribe().getName();return executePlan(plan,new Map<String,Object>{'ids'=>ids});
+    }
+
     private static HR_Exception invalidQuery() {
         return new HR_Exception(System.Label.HR_GEN_ERR_INVALID_QUERY);
     }

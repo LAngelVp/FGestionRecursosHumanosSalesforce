@@ -1,1 +1,8 @@
 @import 'c/hrDesignSystem';
+
+.entity-options { display: flex; flex-wrap: wrap; gap: var(--slds-g-spacing-2, 0.5rem); }
+.map-table { table-layout: fixed; width: 100%; }
+.map-table th, .map-table td { overflow-wrap: anywhere; }
+@media (min-width: 48em) {
+	.map-table th:last-child { width: 40%; }
+}

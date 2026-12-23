@@ -1,11 +1,43 @@
-<template><section class="hr-stack" aria-busy={busy}>
-    <lightning-progress-indicator current-step={kind} type="base"><template for:each={steps} for:item="stage"><lightning-progress-step key={stage.value} value={stage.value} label={stage.label}></lightning-progress-step></template></lightning-progress-indicator>
-    <header class="hr-section-heading"><h2>{heading}</h2><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.template} icon-name="utility:download" name="template" onclick={exportFile} disabled={locked}></lightning-button></header>
-    <lightning-input type="file" accept=".csv" label={labels.file} onchange={choose} disabled={lockFile}></lightning-input>
-    <p role="status" aria-live="polite">{fileName} {totals}</p><p role="alert" class="slds-text-color_error">{fault}</p>
-    <div lwc:if={rows.length} class="hr-table-frame"><table class="slds-table slds-table_bordered slds-table_cell-buffer"><thead><tr><th scope="col">{labels.line}</th><th scope="col">{labels.code}</th><th scope="col">{labels.result}</th></tr></thead><tbody><template for:each={visibleRows} for:item="row"><tr key={row.line}><th scope="row">{row.line}</th><td>{row.code}</td><td>{row.status}</td></tr></template></tbody></table></div>
-    <div class="hr-action-bar"><lightning-button-group class="slds-var-m-vertical_small slds-var-m-horizontal_x-small"><lightning-button-icon icon-name="utility:chevronleft" title={labels.previous} alternative-text={labels.previous} disabled={firstPage} onclick={priorPage}></lightning-button-icon><lightning-button-icon icon-name="utility:chevronright" title={labels.next} alternative-text={labels.next} disabled={lastPage} onclick={nextPage}></lightning-button-icon></lightning-button-group>
-        <lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.download} name="results" icon-name="utility:download" disabled={noDownload} onclick={exportFile}></lightning-button>
-        <lightning-button class="hr-primary slds-var-m-vertical_small slds-var-m-horizontal_x-small" variant="brand" label={labels.apply} disabled={cannotApply} onclick={commit}></lightning-button></div>
-    <footer class="hr-action-bar"><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.previous} disabled={first} onclick={back}></lightning-button><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.next} disabled={last} onclick={forward}></lightning-button></footer><a class="slds-hide" data-download tabindex="-1" aria-hidden="true"></a>
-</section></template>
+<template>
+    <section class="hr-stack" aria-busy={busy}>
+        <fieldset class="slds-form-element">
+            <legend class="slds-form-element__legend slds-form-element__label">{labels.selectEntity}</legend>
+            <div class="slds-form-element__control entity-options">
+                <span for:each={entityOptions} for:item="option" key={option.value} class="slds-radio_button-group">
+                    <span class="slds-button slds-radio_button"><input type="radio" name="import-entity" id={option.value} value={option.value} checked={option.selected} onchange={select} disabled={entityLocked}/><label class="slds-radio_button__label" for={option.value}><span class="slds-radio_faux">{option.label}</span></label></span>
+                </span>
+            </div>
+        </fieldset>
+        <template lwc:if={schema}>
+            <header class="hr-section-heading"><h2>{schema.label}</h2><dl class="hr-inline-actions">
+                <div class="hr-meta-line"><dt>{labels.required}</dt><dd class="slds-badge">{requiredFields.length}</dd></div>
+                <div class="hr-meta-line"><dt>{labels.optional}</dt><dd class="slds-badge">{optionalCount}</dd></div>
+            </dl></header>
+            <div class="hr-toolbar"><lightning-radio-group name="template-mode" type="button" label={labels.templateMode} options={modes} value={mode} onchange={changeMode} disabled={locked}></lightning-radio-group>
+                <lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={templateAction} icon-name="utility:download" name="template" onclick={exportFile} disabled={locked}></lightning-button>
+                <lightning-input type="file" accept=".csv" label={labels.file} onchange={choose} disabled={lockFile}></lightning-input>
+            </div>
+        </template>
+        <p lwc:if={fault} role="alert" class="slds-text-color_error">{fault}</p>
+        <section lwc:if={hasMapping} class="hr-stack" aria-label={labels.mapTitle}>
+            <header class="hr-section-heading"><h3>{labels.mapTitle}</h3><span class="hr-meta">{fileName}</span></header>
+            <div class="hr-inline-actions" role="status" aria-live="polite" aria-atomic="true"><span for:each={requiredBadges} for:item="badge" key={badge.key} class={badge.style}>{badge.label}</span></div>
+            <p lwc:if={conflict} role="alert" class="slds-text-color_error">{labels.targetClash}</p>
+            <div class="hr-table-frame"><table class="slds-table slds-table_bordered slds-table_cell-buffer slds-max-medium-table_stacked map-table" aria-label={labels.mapTitle}>
+                <thead><tr><th scope="col">{labels.columnLabel}</th><th scope="col">{labels.sample}</th><th scope="col">{labels.destination}</th></tr></thead>
+                <tbody><tr for:each={mapRows} for:item="item" key={item.header}><th scope="row" data-label={labels.columnLabel} class="slds-cell-wrap">{item.header}</th><td data-label={labels.sample} class="slds-cell-wrap">{item.sample}</td><td data-label={labels.destination}><lightning-combobox label={item.inputLabel} variant="label-hidden" placeholder={labels.ignored} data-header={item.header} value={item.target} options={options} dropdown-alignment="auto" disabled={mappingLocked} onchange={assign}></lightning-combobox></td></tr></tbody>
+            </table></div>
+            <div class="hr-action-bar"><lightning-button-group lwc:if={showMapPager} class="slds-var-m-vertical_small slds-var-m-horizontal_x-small"><lightning-button-icon icon-name="utility:chevronleft" title={labels.previous} alternative-text={labels.previous} disabled={firstMap} onclick={priorMap}></lightning-button-icon><lightning-button-icon icon-name="utility:chevronright" title={labels.next} alternative-text={labels.next} disabled={lastMap} onclick={nextMap}></lightning-button-icon></lightning-button-group>
+                <lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" variant="brand-outline" label={labels.validate} icon-name="utility:check" disabled={cannotPreview} onclick={prevalidate}></lightning-button></div>
+        </section>
+        <section lwc:if={rows.length} class="hr-stack" aria-label={labels.result}>
+            <header class="hr-section-heading"><h3>{labels.result}</h3><p role="status" aria-live="polite">{totals}</p></header>
+            <div class="hr-table-frame"><table class="slds-table slds-table_bordered slds-table_cell-buffer" aria-label={labels.result}><thead><tr><th scope="col">{labels.line}</th><th scope="col">{labels.result}</th></tr></thead><tbody><tr for:each={visibleRows} for:item="row" key={row.line}><th scope="row">{row.line}</th><td class="slds-cell-wrap">{row.status}</td></tr></tbody></table></div>
+            <div lwc:if={runId}><span class="slds-form-element__label">{labels.progress}</span><lightning-progress-bar value={percent} aria-label={labels.progress}></lightning-progress-bar></div>
+            <div class="hr-action-bar"><lightning-button-group lwc:if={showRowPager} class="slds-var-m-vertical_small slds-var-m-horizontal_x-small"><lightning-button-icon icon-name="utility:chevronleft" title={labels.previous} alternative-text={labels.previous} disabled={firstPage} onclick={priorPage}></lightning-button-icon><lightning-button-icon icon-name="utility:chevronright" title={labels.next} alternative-text={labels.next} disabled={lastPage} onclick={nextPage}></lightning-button-icon></lightning-button-group>
+                <lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.download} name="results" icon-name="utility:download" disabled={noDownload} onclick={exportFile}></lightning-button>
+                <lightning-button class="hr-primary slds-var-m-vertical_small slds-var-m-horizontal_x-small" variant="brand" label={labels.apply} disabled={cannotApply} onclick={commit}></lightning-button></div>
+        </section>
+        <a class="slds-hide" data-download tabindex="-1" aria-hidden="true"></a>
+    </section>
+</template>

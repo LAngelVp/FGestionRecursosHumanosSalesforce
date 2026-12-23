@@ -64,6 +64,7 @@ for (const job of jobs) {
         for(const name of [...classes,...triggers])assert.ok(coverage.has(name),`Sin cobertura: ${name}`);
         console.log('Pruebas:',text.match(/Tests Ran\s+(\d+)/)?.[1],'; org:',text.match(/Org Wide Coverage\s+(\d+%)/)?.[1],'; clases:',classes.length,'mínimo',Math.min(...classes.map(name=>coverage.get(name))),'; triggers:',triggers.length,'mínimo',Math.min(...triggers.map(name=>coverage.get(name))));
         for(const name of classes)assert.ok(coverage.get(name)>=85,`${name}: ${coverage.get(name)}%`);
+        const importer=coverage.get('HR_BulkImportService');assert.ok(importer>=90,`HR_BulkImportService: ${importer}%`);console.log(`HR_BulkImportService: ${importer}%`);
     }
     if(job==='05'){const marker=text.split(/\r?\n/).map(line=>line.trim()).filter(line=>['Presentacion verificada; politica base creada.','Presentacion creada y verificada.','Presentacion verificada sin escrituras.'].includes(line));assert.deepEqual(marker,['Presentacion verificada sin escrituras.']);console.log(marker[0]);}
 }

@@ -147,3 +147,30 @@ export function validateContainer(root,{metadata={},values={},country=values.HR_
 }
 
 export const validation={fieldRule,countrySpecific,rules,inputProps,messages,normalize,issue,recordErrors,validateContainer};
+
+export const foldImport=value=>String(value??'').trim().normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+export function importIssue(field,value,country){
+    const text=String(value??'').trim();if(!text)return field.required?required:'';
+    if(field.externalKey||field.referenceMode==='code')return issue(text,rules.code);
+    if(field.referenceMode==='id')return /^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$/.test(text)?'':format;
+    const type=field.dataType;
+    if(type==='BOOLEAN')return ['true','false','1','0','si','no','yes'].includes(foldImport(text))?'':format;
+    if(type==='PICKLIST'||type==='MULTIPICKLIST'){
+        const values=type==='MULTIPICKLIST'?text.split(';'):[text],used=new Set();for(const part of values){const key=foldImport(part),options=field.picklistValues.filter(item=>[item.value,item.label].some(choice=>foldImport(choice)===key));if(options.length!==1||used.has(options[0].value))return format;used.add(options[0].value);}return '';
+    }
+    if(type==='DATE')return issue(text,rules.date);
+    if(type==='DATETIME')return !issue(text.slice(0,10),rules.date)&&/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-](?:0\d|1[0-3]):[0-5]\d|[+-]14:00)$/.test(text)?'':format;
+    if(['INTEGER','DOUBLE','CURRENCY','PERCENT'].includes(type)){
+        if(!/^[+-]?\d+(?:\.\d+)?$/.test(text))return format;
+        const [whole,fraction='']=text.replace(/^[+-]/,'').split('.'),number=Number(text);
+        if(!Number.isFinite(number)||fraction.length>field.scale||field.precision>0&&whole.replace(/^0+/,'').length>field.precision-field.scale)return format;
+        if(type==='PERCENT'&&(number<0||number>100)||type==='CURRENCY'&&number<0||field.semantic==='Geofence_Radius_Meters'&&number<=0||field.semantic==='Headcount_Budget'&&number<0)return format;
+        if(field.apiName.endsWith('__Latitude__s')&&Math.abs(number)>90||field.apiName.endsWith('__Longitude__s')&&Math.abs(number)>180)return format;
+        return '';
+    }
+    if(field.maxLength>0&&text.length>field.maxLength)return msg(length,0,field.maxLength);
+    const kind=fieldKinds[field.semantic]||({RFC:'rfc',CP:'postal'})[field.semantic];
+    if(regionalKinds.has(kind)&&!country)return !issue(text,rules[kind])||!issue(text,rules.internationalId)?'':format;
+    const semantic=localRule(kind,country)||({EMAIL:rules.email,PHONE:rules.phone,URL:rules.url})[type];
+    return semantic?issue(text,semantic):'';
+}

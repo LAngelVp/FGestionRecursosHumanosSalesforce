@@ -52,6 +52,18 @@ public with sharing class HR_TestDataFactory implements HR_ITriggerHandler {
         return new HR_Payroll_Rule__mdt(Fixed_Fee__c = fee);
     }
 
+    public static User limitedImportAdmin(){
+        User actor=minimumUser();grantPersona(actor,'HR_Empleado_PS');
+        PermissionSet limited=new PermissionSet(Name='HR_Import_Limited_Test',Label='Importación limitada de prueba');persist(new List<SObject>{limited});
+        HR_Query_Config__mdt plan=new HR_Query_Config__mdt(Object_API_Name__c=CustomPermission.SObjectType.getDescribe().getName(),Fields_CSV__c='Id',Where_Clause__c='DeveloperName = :name AND NamespacePrefix = :ns',Query_Limit__c=HR_ConfigService.getDefaultQueryLimit(),Is_Active__c=true);
+        List<SObject> permitted=HR_DynamicSelector.executePlan(plan,new Map<String,Object>{'name'=>'HR_Manage_Enterprise','ns'=>HR_NamespaceUtil.namespace()});Assert.areEqual(1,permitted.size());
+        persist(new List<SObject>{new SetupEntityAccess(ParentId=limited.Id,SetupEntityId=permitted[0].Id)});
+        List<SObject> objects=new List<SObject>();for(Schema.SObjectType token:HR_BulkImportSchema.TYPES.values()){Boolean employee=token==HR_Employee__c.SObjectType;objects.add(new ObjectPermissions(ParentId=limited.Id,SobjectType=token.getDescribe().getName(),PermissionsRead=true,PermissionsCreate=employee,PermissionsEdit=employee));}persist(objects);
+        List<SObject> fields=new List<SObject>();for(Schema.SObjectField field:new List<Schema.SObjectField>{HR_Employee__c.HR_Employee_Code__c,HR_Employee__c.HR_First_Name__c,HR_Employee__c.HR_Last_Name__c,HR_Employee__c.HR_Tax_ID__c,HR_Employee__c.HR_Email__c,HR_Employee__c.HR_Hire_Date__c,HR_Employee__c.HR_Branch__c,HR_Employee__c.HR_Department__c,HR_Employee__c.HR_Position__c,HR_Employee__c.HR_Current_Salary__c}){
+            if(field.getDescribe().isPermissionable()){String employee=HR_Employee__c.SObjectType.getDescribe().getName();fields.add(new FieldPermissions(ParentId=limited.Id,SobjectType=employee,Field=employee+'.'+field.getDescribe().getName(),PermissionsRead=true,PermissionsEdit=field!=HR_Employee__c.HR_Current_Salary__c));}}
+        persist(fields);persist(new List<SObject>{new PermissionSetAssignment(AssigneeId=actor.Id,PermissionSetId=limited.Id)});return actor;
+    }
+
     public static List<HR_Employee__c> employees(Integer count) {
         List<HR_Employee__c> rows = new List<HR_Employee__c>();
         for (Integer index = 0; index < count; index++) {

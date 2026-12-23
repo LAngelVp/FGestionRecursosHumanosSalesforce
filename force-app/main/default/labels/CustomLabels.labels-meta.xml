@@ -513,4 +513,26 @@
     <labels><fullName>HR_ORG_LBL_IMPORT_RESULT</fullName><language>es</language><protected>false</protected><shortDescription>Resultado de fila</shortDescription><value>Resultado</value></labels>
     <labels><fullName>HR_ORG_MSG_IMPORT_SUMMARY</fullName><language>es</language><protected>false</protected><shortDescription>Resultado del archivo</shortDescription><value>{0} filas en total; {1} válidas; {2} con error.</value></labels>
     <labels><fullName>HR_UX_LBL_ACTION_TARGET</fullName><language>es</language><protected>false</protected><shortDescription>Acción y destinatario</shortDescription><value>{0}: {1}</value></labels>
+    <labels><fullName>HR_ORG_LBL_IMPORT_ENTITIES</fullName><language>es</language><protected>false</protected><shortDescription>Entidades de importación</shortDescription><value>1. Sucursales|2. Departamentos|3. Puestos|4. Empleados</value></labels>
+    <labels><fullName>HR_ORG_LBL_IMPORT_ENTITY</fullName><language>es</language><protected>false</protected><shortDescription>Entidad de carga</shortDescription><value>Entidad a importar</value></labels>
+    <labels><fullName>HR_ORG_LBL_TEMPLATE_MODE</fullName><language>es</language><protected>false</protected><shortDescription>Contenido de plantilla</shortDescription><value>Columnas de la plantilla</value></labels>
+    <labels><fullName>HR_ORG_LBL_TEMPLATE_FULL</fullName><language>es</language><protected>false</protected><shortDescription>Plantilla completa</shortDescription><value>Plantilla completa</value></labels>
+    <labels><fullName>HR_ORG_LBL_TEMPLATE_REQUIRED</fullName><language>es</language><protected>false</protected><shortDescription>Plantilla mínima</shortDescription><value>Solo obligatorios</value></labels>
+    <labels><fullName>HR_ORG_LBL_MAP_REQUIRED</fullName><language>es</language><protected>false</protected><shortDescription>Obligatorios</shortDescription><value>Campos obligatorios</value></labels>
+    <labels><fullName>HR_ORG_LBL_MAP_OPTIONAL</fullName><language>es</language><protected>false</protected><shortDescription>Opcionales</shortDescription><value>Campos opcionales</value></labels>
+    <labels><fullName>HR_ORG_LBL_MAP_REFERENCE</fullName><language>es</language><protected>false</protected><shortDescription>Relación por código</shortDescription><value>Relación por código externo</value></labels>
+    <labels><fullName>HR_ORG_LBL_MAP_ID</fullName><language>es</language><protected>false</protected><shortDescription>Relación por Id</shortDescription><value>Relación por Id de Salesforce</value></labels>
+    <labels><fullName>HR_ORG_HDR_IMPORT_MAPPING</fullName><language>es</language><protected>false</protected><shortDescription>Mapa del CSV</shortDescription><value>Mapeo de columnas</value></labels>
+    <labels><fullName>HR_ORG_LBL_CSV_COLUMN</fullName><language>es</language><protected>false</protected><shortDescription>Columna origen</shortDescription><value>Columna del CSV</value></labels>
+    <labels><fullName>HR_ORG_LBL_CSV_SAMPLE</fullName><language>es</language><protected>false</protected><shortDescription>Muestra</shortDescription><value>Muestra de la primera fila</value></labels>
+    <labels><fullName>HR_ORG_LBL_CSV_TARGET</fullName><language>es</language><protected>false</protected><shortDescription>Campo destino</shortDescription><value>Campo de destino</value></labels>
+    <labels><fullName>HR_ORG_LBL_MAP_IGNORE</fullName><language>es</language><protected>false</protected><shortDescription>Ignorar</shortDescription><value>-- Ignorar columna --</value></labels>
+    <labels><fullName>HR_ORG_LBL_MAP_HIDDEN</fullName><language>es</language><protected>false</protected><shortDescription>Muestra oculta</shortDescription><value>Muestra oculta</value></labels>
+    <labels><fullName>HR_ORG_LBL_MAP_ASSIGNED</fullName><language>es</language><protected>false</protected><shortDescription>Asignado</shortDescription><value>asignado</value></labels>
+    <labels><fullName>HR_ORG_LBL_MAP_MISSING</fullName><language>es</language><protected>false</protected><shortDescription>Pendiente</shortDescription><value>pendiente de asignación única</value></labels>
+    <labels><fullName>HR_ORG_ERR_MAP_DUPLICATE</fullName><language>es</language><protected>false</protected><shortDescription>Destino duplicado</shortDescription><value>Asigna cada campo de destino a una sola columna del CSV.</value></labels>
+    <labels><fullName>HR_ORG_BTN_IMPORT_PREVIEW</fullName><language>es</language><protected>false</protected><shortDescription>Prevalidar</shortDescription><value>Prevalidar archivo</value></labels>
+    <labels><fullName>HR_ORG_LBL_IMPORT_PROGRESS</fullName><language>es</language><protected>false</protected><shortDescription>Progreso</shortDescription><value>Progreso de importación</value></labels>
+    <labels><fullName>HR_ORG_BTN_FULL_TEMPLATE</fullName><language>es</language><protected>false</protected><shortDescription>Descarga completa</shortDescription><value>Descargar plantilla completa</value></labels>
+    <labels><fullName>HR_ORG_BTN_REQUIRED_TEMPLATE</fullName><language>es</language><protected>false</protected><shortDescription>Descarga mínima</shortDescription><value>Descargar solo obligatorios</value></labels>
 </CustomLabels>

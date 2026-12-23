@@ -4,6 +4,14 @@ Destino exclusivo: `ScrathPracticas`. Un archivo presente no equivale a un compo
 
 Las fases anteriores conservan sus propios contadores históricos. El cierre de calidad sigue a la Suite Core HR comercial publicada en `022ee2af395c725c5efa4fbc0fcc4399fcb9f44b`. Sus gates se ejecutan sobre una revisión nueva.
 
+## Importador dinámico por esquema
+
+El [mapeador de columnas](FLUJO_OPERACION.md#recorrido-operativo) permite elegir la entidad, descargar una plantilla completa o mínima y asignar encabezados propios a campos editables según FLS. La prevalidación detecta obligatorios faltantes y destinos duplicados; la descarga de resultados contiene solo fila y resultado. En el cierre local pasaron **23/23 pruebas UI** y la auditoría SLDS (37 plantillas, 16 tablas enmarcadas y 74 controles).
+
+Ensayo de volumen ya realizado en `ScrathPracticas`: **200 empleados, 62 campos entre las cuatro entidades**, 2 lotes y 4 páginas. El tramo medido consumió **48 consultas SOQL, 20 sentencias DML y 2006 ms de CPU Apex**. La comprobación posterior encontró **0 residuos `PERF-VOL-`**, incluida la papelera. No se repitió el ensayo para este cierre.
+
+Release final en `ScrathPracticas`: **1877/1877** componentes, permisos código **0** y **193/193** pruebas Apex. Cobertura: **98 %** en `HR_BulkImportService`, mínimo **90 %** en las 64 clases HR, 21 triggers al **100 %** y org **86 %**. Ambas pasadas del seed finalizaron sin escrituras. No fue necesaria una purga de versiones de Flow.
+
 ## Fase 12 | Preparación 2GP y accesibilidad (CERRADA)
 
 Base Fase 11 publicada: `00b82779ce10cc4f67780d1b016662926db3713f`. La [especificación final](specs/SPEC_FASE_12_PREPARACION_2GP.md) documenta resolución de nombres, límites del selector, aislamiento de la distribución y pruebas de instalación/upgrade. La raíz productiva temporal excluyó 79 fixtures y conservó 1540 archivos fuente. No se accedió a Dev Hub ni a un suscriptor.
