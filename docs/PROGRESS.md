@@ -4,6 +4,12 @@ Destino exclusivo: `ScrathPracticas`. Un archivo presente no equivale a un compo
 
 Las fases anteriores conservan sus propios contadores históricos. El cierre de calidad sigue a la Suite Core HR comercial publicada en `022ee2af395c725c5efa4fbc0fcc4399fcb9f44b`. Sus gates se ejecutan sobre una revisión nueva.
 
+## Fase 11 | Importador y volumen (CERRADA)
+
+Base Fase 10 publicada: `c76988ee67ace921c5a4028f1d3daf1917187359`. La [especificación del importador](specs/SPEC_FASE_11_IMPORTADOR_ESCALABILIDAD.md) detalla importación administrativa con resultados por fila, auditoría idempotente y directorio/organigrama por cursor. Carga real aislada de 200 empleados: 2 lotes, 4 páginas, 26 SOQL, 20 sentencias DML, 604 filas DML y 736 ms de CPU Apex; sin residuos en la comprobación independiente. No certifica 10 000 empleados concurrentes.
+
+BAT 01 **1842/1842**, permisos **0**, BAT 03 **184/184**, 62 clases HR con mínimo **90 %**, 21 triggers **100 %**, org **86 %**. Ambos seeds sin escrituras. UI **15/15**, SLDS y docs en verde.
+
 ## Fase 10 | Prepiloto (CERRADA)
 
 Base publicada `610ec8cac0f65251b2decdb32df3518dfe3a665d`. El checkout y `ScrathPracticas` contienen avances de PIN 6–8, reglas por país, remitente organizativo, tablero Core, disciplina/Files y revalidación de constancias. La [especificación de Fase 10](specs/SPEC_FASE_10_PRE_PILOTO.md) distingue las revisiones de permisos:

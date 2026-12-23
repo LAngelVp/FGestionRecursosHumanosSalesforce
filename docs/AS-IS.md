@@ -1,6 +1,6 @@
 # AS-IS: Core HR comercial en Salesforce
 
-**Corte: Fase 10, verificada en `ScrathPracticas`.** La unidad de operación es el expediente `HR_Employee__c`, que puede existir sin `User`. El líder con licencia actúa con su propia identidad; el empleado no recibe una sesión prestada. La [prueba de privacidad de acuses](specs/SPEC_FASE_10_PRE_PILOTO.md) comprobó la revocación en el servicio y en la lectura directa tras el traslado.
+**Corte: Fase 11, verificada en `ScrathPracticas`.** La unidad de operación es el expediente `HR_Employee__c`, que puede existir sin `User`. El líder con licencia actúa con su propia identidad; el empleado no recibe una sesión prestada. La [prueba de privacidad de acuses](specs/SPEC_FASE_10_PRE_PILOTO.md) comprobó la revocación en el servicio y en la lectura directa tras el traslado.
 
 ```mermaid
 flowchart LR
@@ -35,16 +35,16 @@ Raíz `force-app/main/default`, API 68. Se cuenta cada definición, no la carpet
 
 | Métrica en fuente | Cantidad | Qué incluye |
 |---|---:|---|
-| Objetos de negocio | 41 | 17 privados, 22 controlados por maestro y 2 de lectura interna (`HR_Holiday__c`, `HR_Policy_Config__c`). |
+| Objetos de negocio | 43 | 18 privados, 23 controlados por maestro y 2 de lectura interna (`HR_Holiday__c`, `HR_Policy_Config__c`). Incluye dos objetos internos de seguimiento de la importación. |
 | Tipos CMDT | 6 | Configuración, consultas, handlers, reglas fiscales, vacaciones e integraciones. |
-| Custom settings | 1 | Setting protegido; total de definiciones de objeto: 48. `ContentVersion` es estándar, no otra cabecera personalizada. |
-| Campos XML | 423 | 380 de negocio, 40 CMDT, 1 del setting y 2 en `ContentVersion`. |
-| Registros CMDT | 493 | 235 de consulta, 156 de configuración, 72 rutas de runtime, 26 de vacaciones, 2 de nómina y 2 de integración. |
-| Custom Labels | 500 | Valores de la colección; no se cuenta el contenedor. |
-| Clases Apex | 131 | 61 ejecutables, 4 interfaces y 66 fuentes de pruebas (65 suites y una fábrica). |
-| Métodos de prueba Apex | 138 | Métodos locales anotados; no incluye `@testSetup`. No equivale al total de `RunLocalTests` de la org. |
+| Custom settings | 1 | Setting protegido; total de definiciones de objeto: 50. `ContentVersion` es estándar, no otra cabecera personalizada. |
+| Campos XML | 426 | 383 de negocio, 40 CMDT, 1 del setting y 2 en `ContentVersion`. |
+| Registros CMDT | 505 | 245 de consulta, 158 de configuración, 72 rutas de runtime, 26 de vacaciones, 2 de nómina y 2 de integración. |
+| Custom Labels | 512 | Valores de la colección; no se cuenta el contenedor. |
+| Clases Apex | 133 | 62 ejecutables, 4 interfaces y 67 fuentes de pruebas (66 suites y una fábrica). |
+| Métodos de prueba Apex | 141 | Métodos locales anotados; no incluye `@testSetup`. No equivale al total de `RunLocalTests` de la org. |
 | Triggers | 21 | Un archivo por objeto con trigger. |
-| Bundles LWC | 38 | 37 consumidores y `hrDesignSystem`, biblioteca CSS sin pantalla. Se conservan 36 plantillas HTML, incluida la celda, y el utilitario JS sin plantilla. |
+| Bundles LWC | 39 | 38 consumidores y `hrDesignSystem`, biblioteca CSS sin pantalla; 37 plantillas HTML. |
 | Flows | 5 | Alta ATS, devengo, decisión de vacaciones, decisión contractual y cupo. |
 | Permission sets | 8 | Cuatro roles Core más nómina, kiosko, fachada Guest y webhook; 9 custom permissions. |
 | Páginas Visualforce PDF | 4 | Constancia, responsiva, aprobación de vacaciones y recibo de nómina. |
@@ -57,4 +57,4 @@ Raíz `force-app/main/default`, API 68. Se cuenta cada definición, no la carpet
 
 La [regresión de Fase 9](specs/SPEC_FASE_9_SUITE_CORE_COMERCIAL.md) verificó 1732/1732 componentes, 173 pruebas de org y mínimo individual 88 %. El [registro del pulido](PROGRESS.md) acredita su propia revisión. El auditor de plantillas y las pruebas Node validan estructura, límites y manejadores con datos sintéticos, no una captura visual de Lightning ni todos los lectores de pantalla.
 
-No se han acreditado una beta 2GP con namespace, una instalación real en org virgen, entrega de correo externo, importación masiva de clientes, carga concurrente a escala ni homologación fiscal/bancaria. Antes de migrar, conciliar identidades y saldos, definir retención de Files y validar licenciamiento. No cargar expedientes reales en `ScrathPracticas`. Véanse el [roadmap](TO-BE.md), el [flujo operativo](FLUJO_OPERACION.md) y el [expediente de revisión externa](EXPEDIENTE_REVISION_EXTERNA.md).
+La importación y la paginación se midieron con datos sintéticos, no con registros de clientes. No se han acreditado una beta 2GP con namespace, una instalación real en org virgen, entrega de correo externo, carga concurrente a escala ni homologación fiscal/bancaria. Antes de migrar, conciliar identidades y saldos, definir retención de Files y validar licenciamiento. No cargar expedientes reales en `ScrathPracticas`. Véanse el [roadmap](TO-BE.md), el [flujo operativo](FLUJO_OPERACION.md) y el [expediente de revisión externa](EXPEDIENTE_REVISION_EXTERNA.md).

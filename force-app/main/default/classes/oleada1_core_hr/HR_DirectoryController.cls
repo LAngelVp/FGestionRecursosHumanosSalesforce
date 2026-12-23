@@ -16,6 +16,18 @@ public with sharing class HR_DirectoryController {
     public static List<Map<String,Object>> directory(String text, Id departmentId, Id positionId, String status, Boolean hierarchy) {
         String needle = String.isBlank(text) ? null : '%' + text.trim().replace('\\','\\\\').replace('%','\\%').replace('_','\\_') + '%';
         List<SObject> employees = read('EnterpriseDirectory',new Map<String,Object>{'needle'=>needle,'dept'=>departmentId,'position'=>positionId,'stage'=>String.isBlank(status)?null:status});
+        return decorate(employees,hierarchy);
+    }
+    @AuraEnabled(cacheable=true) public static Map<String,Object> page(String text,Id departmentId,Id positionId,String status,Boolean byLevel,Id managerId,Id afterId){
+        if((afterId!=null&&afterId.getSObjectType()!=HR_Employee__c.SObjectType)||(managerId!=null&&managerId.getSObjectType()!=HR_Employee__c.SObjectType)){throw HR_Operations.problem(System.Label.HR_EMP_ERR_DIRECTORY);}
+        String needle=String.isBlank(text)?null:'%'+text.trim().replace('\\','\\\\').replace('%','\\%').replace('_','\\_')+'%';
+        String plan=byLevel==true?'DirectoryLevel':'DirectoryPage';
+        List<SObject> rows=read(plan,new Map<String,Object>{'needle'=>needle,'dept'=>departmentId,'position'=>positionId,'stage'=>String.isBlank(status)?null:status,'manager'=>managerId,'cursor'=>afterId});
+        Integer ceiling=HR_ConfigService.queryLimit(HR_Query_Config__mdt.getInstance(plan).Query_Limit__c);if(ceiling<2){throw HR_Exception.invalidConfig();}
+        Boolean more=rows.size()==ceiling;if(more){rows.remove(rows.size()-1);}Id cursor=more&&!rows.isEmpty()?rows[rows.size()-1].Id:null;
+        return new Map<String,Object>{'rows'=>decorate(rows,false),'afterId'=>cursor};
+    }
+    private static List<Map<String,Object>> decorate(List<SObject> employees,Boolean hierarchy){
         Set<Id> departments=new Set<Id>(), positions=new Set<Id>(), managers=new Set<Id>(), employeesIds=new Set<Id>();
         for (SObject entry : employees) {
             HR_Employee__c employee=(HR_Employee__c)entry;

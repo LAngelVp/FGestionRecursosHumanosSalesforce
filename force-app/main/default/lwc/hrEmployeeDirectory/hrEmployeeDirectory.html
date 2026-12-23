@@ -15,5 +15,6 @@
             <p lwc:elseif={result.data} class="hr-empty">{labels.HR_EMP_MSG_EMPTY}</p>
             <template lwc:else><lightning-spinner alternative-text={labels.HR_EMP_MSG_LOADING} size="small"></lightning-spinner></template>
         </div>
+        <div class="hr-action-bar"><lightning-button-group class="slds-var-m-vertical_small slds-var-m-horizontal_x-small"><lightning-button-icon icon-name="utility:chevronleft" title={previousLabel} alternative-text={previousLabel} disabled={firstPage} onclick={previous}></lightning-button-icon><lightning-button-icon icon-name="utility:chevronright" title={nextLabel} alternative-text={nextLabel} disabled={lastPage} onclick={next}></lightning-button-icon></lightning-button-group></div>
     </section>
 </template>

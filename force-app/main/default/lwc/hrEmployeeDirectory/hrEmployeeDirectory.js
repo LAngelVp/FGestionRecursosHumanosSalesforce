@@ -1,6 +1,8 @@
 import { LightningElement, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
-import directory from '@salesforce/apex/HR_DirectoryController.directory';
+import directory from '@salesforce/apex/HR_DirectoryController.page';
+import previousLabel from '@salesforce/label/c.HR_ORG_BTN_PREV';
+import nextLabel from '@salesforce/label/c.HR_ORG_BTN_NEXT';
 import filters from '@salesforce/apex/HR_DirectoryController.filters';
 import { refreshApex } from '@salesforce/apex';
 import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
@@ -13,6 +15,9 @@ import employee from '@salesforce/schema/HR_Employee__c';
 
 export default class HrEmployeeDirectory extends NavigationMixin(LightningElement) {
     controls=controlProps;
+    cursors=[null];previousLabel=previousLabel;nextLabel=nextLabel;
+    get cursor(){return this.cursors[this.cursors.length-1];}get firstPage(){return this.cursors.length===1;}get lastPage(){return !this.result.data?.afterId;}
+    previous(){if(!this.firstPage)this.cursors=this.cursors.slice(0,-1);}next(){const id=this.result.data?.afterId;if(id&&id!==this.cursor)this.cursors=[...this.cursors,id];}
     labels = labels; canManage = Boolean(canManage); positionObject = position.objectApiName;
     departmentObject = department.objectApiName;
     columns = [photoColumn,col(labels.HR_EMP_LBL_CODE,'code'), fullNameColumn, col(labels.HR_EMP_LBL_DEPARTMENT,'department'),
@@ -28,15 +33,15 @@ export default class HrEmployeeDirectory extends NavigationMixin(LightningElemen
     get jobs(){return [{label:labels.HR_GEN_LBL_ALL,value:''},...(this.lookups.data?.jobs||[]).filter(r=>!this.departmentId||r.HR_Department__c===this.departmentId).map(r=>({label:r.Name,value:r.Id}))];}
     @wire(getPicklistValues,{recordTypeId:'$info.data.defaultRecordTypeId',fieldApiName:statusField}) stages;
     get options() { return [{label:labels.HR_GEN_LBL_ALL,value:''}, ...(this.stages.data?.values || [])]; }
-    @wire(directory, { text: '$surname', departmentId: '$departmentId', positionId:'$positionId', status:'$status', hierarchy:false }) result;
-    get rows() { return (this.result.data || []).map(row=>({...row,modality:row.modality ? choice(row.modality) : ''})); }
+    @wire(directory, { text: '$surname', departmentId: '$departmentId', positionId:'$positionId', status:'$status', byLevel:false, managerId:null,afterId:'$cursor' }) result;
+    get rows() { return (this.result.data?.rows || []).map(row=>({...row,modality:row.modality ? choice(row.modality) : ''})); }
 
-    get hasRows() { return Boolean(this.result.data?.length); }
+    get hasRows() { return Boolean(this.result.data?.rows.length); }
     changeSurname(event) { this.draft = event.target.value; }
-    changeDepartment(event) { if(!validateContainer(event.currentTarget))return;this.departmentId = event.detail.recordId || event.detail.value || null; this.positionId=null; }
-    changePosition(event) { if(validateContainer(event.currentTarget))this.positionId = event.detail.recordId || event.detail.value || null; }
-    changeStatus(event) { if(validateContainer(event.currentTarget))this.status = event.detail.value; }
-    submitSearch(event) { event.preventDefault(); if(validateContainer(event.currentTarget))this.surname = this.draft.trim(); }
+    changeDepartment(event) { if(!validateContainer(event.currentTarget))return;this.cursors=[null];this.departmentId = event.detail.recordId || event.detail.value || null; this.positionId=null; }
+    changePosition(event) { if(validateContainer(event.currentTarget)){this.cursors=[null];this.positionId = event.detail.recordId || event.detail.value || null;} }
+    changeStatus(event) { if(validateContainer(event.currentTarget)){this.cursors=[null];this.status = event.detail.value;} }
+    submitSearch(event) { event.preventDefault(); if(validateContainer(event.currentTarget)){this.cursors=[null];this.surname = this.draft.trim();} }
     async create() { await this.edit(null, 'new'); }
     async edit(recordId, mode) {
         if (!this.canManage) return;

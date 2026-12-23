@@ -4,6 +4,8 @@
 
 ## Resumen ejecutivo
 
+**Fase 11:** `hrBulkImporter` en Configuración RH usa plantillas CSV y claves externas. `HR_Import_Run__c` conserva avance y último resultado; `HR_Import_Code__c` detecta códigos repetidos entre lotes. La prueba real de 200 empleados y sus límites se documentan en la [especificación de volumen](specs/SPEC_FASE_11_IMPORTADOR_ESCALABILIDAD.md).
+
 **Alcance de este expediente:** las cifras de la base original describen las Fases 0 a 9. Consultar el [inventario del checkout](AS-IS.md) y la [evidencia de prepiloto](specs/SPEC_FASE_10_PRE_PILOTO.md) para el modelo posterior. `HR_Employee_Policy_Ack__c` ya es privado: incluso conservando el acceso al expediente, el gerente ajeno y el antiguo gerente obtuvieron cero acuses directamente en `USER_MODE`. El archivo administrativo se conservó.
 
 Producto nativo Lightning, API 68, Fases 0 a 9. `User` identifica al actor con licencia; el personal operativo puede existir sólo como `HR_Employee__c`. El líder opera sobre beneficiarios permitidos, nunca inicia sesión como ellos. Puede gestionar ciertas solicitudes y obtener acuses delegados; el PIN deja evidencia de la operación, no acredita firma electrónica cualificada ni habilita una sesión Salesforce. No se presupone que toda función ESS esté disponible a un empleado sin licencia. El alta, los contratos, el helpdesk y los documentos Core no requieren checador ni nómina.

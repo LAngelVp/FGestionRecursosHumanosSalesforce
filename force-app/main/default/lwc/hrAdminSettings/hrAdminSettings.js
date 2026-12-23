@@ -33,6 +33,8 @@ import devicesLabel from '@salesforce/label/c.HR_ASI_HDR_DEVICES';
 import startup from '@salesforce/label/c.HR_ORG_HDR_STARTUP';
 import roles from '@salesforce/label/c.HR_ORG_HDR_ROLES';
 import catalogs from '@salesforce/label/c.HR_ORG_HDR_CATALOGS';
+import manage from '@salesforce/customPermission/HR_Manage_Enterprise';
+import importTitle from '@salesforce/label/c.HR_ORG_HDR_IMPORT';
 
 export default class HrAdminSettings extends LightningElement {
     labels={title,save,closeDay,mailSchedule,mailProcess,holidayTitle,newHoliday,expiryLabel,devicesLabel,startup,roles,catalogs,...common,...core}; object=policy; country;primary;record;busy=false;error='';
@@ -51,7 +53,7 @@ export default class HrAdminSettings extends LightningElement {
     controls=controlProps;
     @wire(flags) moduleState;
     get sections(){const groups=[['brand',core.HDR_BRAND,'Company_Legal_Name Company_Tax_ID Employer_Registration Company_Address Sender_Email'],['roles',roles],['rules',core.HDR_RULES],['holidays',holidayTitle],['approvals',core.HDR_APPROVAL,'Department_Stage HR_Stage HR_User Director_Stage Director_User Expiry_Days Notify_Internal Notify_Email'],['modules',core.HDR_MODULES,[...(this.country===this.primary?['Enable_Attendance_Module','Enable_Payroll_Module']:[]),...(this.attendance?['Tolerance_Minutes','Absence_Cutoff_Minutes','Max_Lunch_Minutes','Geo_Enabled','Max_Pin_Failures','Tardies_Per_Absence']:[]),...(this.payroll?['Overtime_Factor','Absence_Penalty_Type','Absence_Penalty_Value']:[])].join(' ')]];
-        return groups.map(([key,label,fields])=>{
+        if(manage)groups.push(['bulk',importTitle]);return groups.map(([key,label,fields])=>{
             const editable=Boolean(fields&&this.record&&this.info.data),settings=key==='modules'||key==='approvals';
             const inputs=fields?describeInputs(fieldNames(fields),this.info.data?.fields,this.record||{},[],Boolean(this.record?.Id),this.country):[];
             return {key,label,[key]:true,editable,policyForm:editable||key==='approvals'||(key==='modules'&&(this.attendance||this.payroll)),gridClass:settings?'hr-settings-grid':'hr-form-grid',

@@ -1,5 +1,12 @@
 @isTest
 private with sharing class HR_DirectoryController_Test {
+    @isTest static void pagesTwoHundredWithoutDuplicatesAndBoundsQueries(){
+        List<HR_Employee__c> staff=HR_TestDataFactory.employees(HR_TestDataFactory.BULK_SIZE);HR_TestDataFactory.persist(staff);
+        Set<Id> ids=new Set<Id>();Id cursor;Test.startTest();Integer before=Limits.getQueries();
+        do{Map<String,Object> result=HR_DirectoryController.page(null,null,null,null,false,null,cursor);List<Map<String,Object>> rows=(List<Map<String,Object>>)result.get('rows');
+            Assert.isTrue(rows.size()<HR_Query_Config__mdt.getInstance('DirectoryPage').Query_Limit__c);for(Map<String,Object> row:rows){Assert.isTrue(ids.add((Id)row.get('Id')));}cursor=(Id)result.get('afterId');}while(cursor!=null);
+        Assert.areEqual(staff.size(),ids.size());Assert.isTrue(Limits.getQueries()-before<=8);Assert.isTrue(((List<Map<String,Object>>)HR_DirectoryController.page(null,null,null,null,true,staff[0].Id,null).get('rows')).isEmpty());Test.stopTest();
+    }
     @isTest static void combinesFourSearchFieldsWithDepartmentPositionAndStage() {
         HR_Department__c unit=HR_TestDataFactory.department('Centro de prueba');HR_TestDataFactory.persist(new List<SObject>{unit});
         HR_Position__c job=HR_TestDataFactory.position(unit.Id);HR_TestDataFactory.persist(new List<SObject>{job});

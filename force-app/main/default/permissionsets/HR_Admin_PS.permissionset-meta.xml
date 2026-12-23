@@ -83,6 +83,7 @@
     <classAccesses><apexClass>HR_OrgCatalogService</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>HR_ServiceRequestService</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>HR_CompanyPolicyService</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>HR_BulkImportService</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>HR_CoreDocuments</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>HR_EmploymentLetterPDFController</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>HR_AssetReceiptPDFController</apexClass><enabled>true</enabled></classAccesses>
@@ -1334,8 +1335,12 @@
     <fieldPermissions><editable>false</editable><field>HR_Employee_Policy_Ack__c.HR_Accepted_By__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>false</editable><field>HR_Employee_Policy_Ack__c.HR_Accepted_At__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>false</editable><field>HR_Employee_Policy_Ack__c.HR_Method__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Import_Run__c.HR_State__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>HR_Import_Code__c.HR_Key__c</field><readable>true</readable></fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Administración de RH</label>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Import_Run__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Import_Code__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Kiosk_Attempt__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <objectPermissions>
         <allowCreate>true</allowCreate>

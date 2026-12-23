@@ -23,6 +23,7 @@
                 </lightning-record-edit-form>
                 <div lwc:if={section.brand} class="slds-var-m-top_small"><p role="status" aria-live="polite">{senderLabel}</p><p role="alert" class="slds-text-color_error">{senderError}</p></div>
                 <c-hr-role-admin lwc:if={section.roles}></c-hr-role-admin><c-hr-vacation-rules lwc:if={section.rules} country={country}></c-hr-vacation-rules>
+                <c-hr-bulk-importer lwc:if={section.bulk}></c-hr-bulk-importer>
                 <template lwc:if={section.holidays}>
                     <header class="hr-section-heading"><h2>{labels.holidayTitle}</h2><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" icon-name="utility:add" label={labels.newHoliday} onclick={holiday}></lightning-button></header>
                     <ul class="hr-list"><li for:each={holidays.data} for:item="item" key={item.Id} class="hr-list-row"><div class="hr-row-main"><strong>{item.Name}</strong><lightning-formatted-date-time class="hr-meta" value={item.HR_Date__c} time-zone="UTC"></lightning-formatted-date-time></div><lightning-button-icon class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" icon-name="utility:edit" alternative-text={labels.HR_GEN_BTN_EDIT} title={labels.HR_GEN_BTN_EDIT} data-id={item.Id} onclick={holiday}></lightning-button-icon></li></ul>

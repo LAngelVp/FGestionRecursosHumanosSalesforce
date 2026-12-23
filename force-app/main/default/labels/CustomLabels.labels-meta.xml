@@ -500,4 +500,16 @@
     <labels><fullName>HR_ORG_LBL_VERIFIED_SENDER</fullName><language>es</language><protected>false</protected><shortDescription>Remitente verificado</shortDescription><value>Org-Wide Email verificado</value></labels>
     <labels><fullName>HR_ORG_LBL_DEFAULT_SENDER</fullName><language>es</language><protected>false</protected><shortDescription>Remitente por defecto</shortDescription><value>Remitente por defecto</value></labels>
     <labels><fullName>HR_ORG_LBL_ACK_DATE</fullName><language>es</language><protected>false</protected><shortDescription>Fecha del acuse</shortDescription><value>Fecha de aceptación de la política</value></labels>
+    <labels><fullName>HR_ORG_LBL_DIRECT_TEAM</fullName><language>es</language><protected>false</protected><shortDescription>Equipo directo</shortDescription><value>Ver equipo directo</value></labels>
+    <labels><fullName>HR_ORG_ERR_IMPORT_PARENT</fullName><language>es</language><protected>false</protected><shortDescription>Referencia de importación</shortDescription><value>La referencia no existe, no es visible o no pertenece a la estructura indicada.</value></labels>
+    <labels><fullName>HR_ORG_HDR_IMPORT</fullName><language>es</language><protected>false</protected><shortDescription>Importador CSV</shortDescription><value>Importación masiva</value></labels>
+    <labels><fullName>HR_ORG_BTN_TEMPLATE</fullName><language>es</language><protected>false</protected><shortDescription>Plantilla CSV</shortDescription><value>Descargar plantilla</value></labels>
+    <labels><fullName>HR_ORG_BTN_IMPORT</fullName><language>es</language><protected>false</protected><shortDescription>Aplicar CSV</shortDescription><value>Importar filas válidas</value></labels>
+    <labels><fullName>HR_ORG_BTN_RESULTS</fullName><language>es</language><protected>false</protected><shortDescription>Resultados CSV</shortDescription><value>Descargar resultados</value></labels>
+    <labels><fullName>HR_ORG_LBL_CSV_FILE</fullName><language>es</language><protected>false</protected><shortDescription>Archivo CSV</shortDescription><value>Archivo CSV</value></labels>
+    <labels><fullName>HR_ORG_LBL_IMPORT_LINE</fullName><language>es</language><protected>false</protected><shortDescription>Fila del CSV</shortDescription><value>Fila</value></labels>
+    <labels><fullName>HR_ORG_LBL_IMPORT_VALID</fullName><language>es</language><protected>false</protected><shortDescription>Fila válida</shortDescription><value>Válida</value></labels>
+    <labels><fullName>HR_ORG_LBL_IMPORT_APPLIED</fullName><language>es</language><protected>false</protected><shortDescription>Fila procesada</shortDescription><value>Procesada</value></labels>
+    <labels><fullName>HR_ORG_LBL_IMPORT_RESULT</fullName><language>es</language><protected>false</protected><shortDescription>Resultado de fila</shortDescription><value>Resultado</value></labels>
+    <labels><fullName>HR_ORG_MSG_IMPORT_SUMMARY</fullName><language>es</language><protected>false</protected><shortDescription>Resultado del archivo</shortDescription><value>{0} filas en total; {1} válidas; {2} con error.</value></labels>
 </CustomLabels>

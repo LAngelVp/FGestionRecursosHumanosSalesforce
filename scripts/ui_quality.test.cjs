@@ -96,6 +96,18 @@ test('policy receipt is scoped to the current selection and late replies never r
     const denied=view.readReceipts();pending[2].reject(Error());await denied;assert.equal(view.receipt,undefined);assert.equal(view.readError,'denied');assert.equal(view.disabled,true);
 });
 
+test('packaged SheetJS reads CSV text faithfully; hierarchy planning and formula-safe results',()=>{
+    const resource=path.join(base,'staticresources','SheetJS.resource'),source=execFileSync(process.env.PYTHON||'python',['-B','-c','import sys,zipfile;sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read("xlsx.full.min.js"))',resource],{maxBuffer:3000000,encoding:'utf8'});
+    const globals={};vm.runInNewContext(source,globals);const engine=globals.XLSX,csv=load('hrBulkImporter','csv.js');
+    const fields=['code','name','country'],rows=csv.readCsv(engine,'\ufeffcode,name,country\r\n0002,"Centre, \"\"Nord\"\"\nParis",FR',fields,5,'csv');
+    assert.equal(rows[0].values.code,'0002');assert.equal(rows[0].values.name,'Centre, "Nord"\nParis');assert.throws(()=>csv.readCsv(engine,'code,country\nAA,MX',fields,5,'csv'));
+    const employee=(code,manager,line)=>({line,values:{code,manager,first:'Li',last:'Jean-Luc',email:code+'@example.invalid',tax:'CA-'+code,hired:'2025-03-01',branch:'BR',department:'DP',position:'PO'}});
+    const staff=[employee('CH','BOSS',2),employee('BOSS','',3),employee('XX','YY',4),employee('YY','XX',5),employee('CH','',6)];
+    const batches=csv.planRows(staff,'employees',domain.validation,{parent:'parent',duplicate:'duplicate'},2);
+    assert.deepEqual(batches.slice(0,2).map(batch=>batch[0].code),['BOSS','CH']);assert.deepEqual(staff.slice(2).map(row=>row.invalid),['parent','parent','duplicate']);
+    assert.match(csv.csvOutput(engine,[['code','result'],['=1+1','invalid']]),/'=1\+1/);
+});
+
 test('report every visible control, skip disabled/hidden, focus first; clear errors on correction',()=>{
     const first=control('email','invalid',{dataset:{rule:'email'}}),second=control('note','short',{dataset:{rule:'reason'}}),hidden=control('hidden','',{required:true,closest:()=>({})}),off=control('off','',{required:true,disabled:true});const template={querySelectorAll:()=>[first,second,hidden,off]};assert.equal(domain.validateContainer(template),false);assert.deepEqual([first.reported,second.reported,hidden.reported,off.reported],[1,1,0,0]);assert.deepEqual([first.focused,second.focused],[1,0]);first.value='a@b.mx';second.value='Motivo de prueba';assert.ok(domain.validateContainer(template));assert.equal(first.message,'');
 });
