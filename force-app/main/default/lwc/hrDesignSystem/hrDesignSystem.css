@@ -7,7 +7,7 @@
     --hr-muted: #64748b;
     --hr-line: rgba(15, 23, 42, 0.08);
     --hr-soft-line: rgba(15, 23, 42, 0.06);
-    --hr-accent: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0284c7 100%);
+    --hr-accent: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #03628c 100%);
     --hr-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
     --hr-shadow-raised: 0 8px 24px rgba(15, 23, 42, 0.10);
     --hr-radius: 14px;
@@ -72,6 +72,14 @@
 .hr-hero-copy { flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }
 .hr-hero h1, .hr-hero h2, .hr-title { margin: 0; font-size: 1.375rem; line-height: 1.25; font-weight: 650; letter-spacing: 0; overflow-wrap: anywhere; }
 .hr-hero-label { font-size: 0.8125rem; color: #e4f2ff; }
+.hr-hero lightning-badge, .hr-hero .slds-badge, .hr-hero .slds-pill {
+    --slds-c-badge-color-background: #f1f5f9;
+    --slds-c-badge-text-color: #172f46;
+    --slds-c-pill-color-background: #f1f5f9;
+    color: #172f46;
+    background-color: #f1f5f9;
+}
+.hr-hero :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
 .hr-hero-icon, .hr-avatar-ring { display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .hr-hero-icon { width: 2.75rem; height: 2.75rem; border: 1px solid rgba(255,255,255,0.42); border-radius: var(--hr-radius-control); }
 .hr-avatar-ring { padding: 3px; border: 1px solid rgba(255,255,255,0.72); border-radius: var(--hr-pill); }

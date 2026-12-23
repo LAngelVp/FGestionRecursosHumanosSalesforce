@@ -27,6 +27,7 @@ function checkInventory(parsed){
     const table=parsed.get(path.join(docs,'AS-IS.md')).tokens.find(t=>t.type==='table'&&t.header[0].text==='Métrica en fuente');assert.ok(table,'Falta inventario AS-IS');const actual=Object.fromEntries(table.rows.map(row=>[row[0].text,Number(row[1].text)]));assert.deepEqual(actual,counts);
     const external=parsed.get(path.join(docs,'EXPEDIENTE_REVISION_EXTERNA.md')).source;
     for(const name of [...objects,...bundles])assert.ok(external.includes('`'+name+'`'),`Falta en expediente: ${name}`);
+    const staged=JSON.parse(execFileSync(process.env.PYTHON||'python',['-B','scripts/metadata/production_source.py'],{cwd:root,encoding:'utf8'}));assert.ok(staged.archivosFuente>0&&staged.fixturesExcluidos>0);console.log(`Raíz 2GP sin demo: ${staged.archivosFuente} archivos de fuente, ${staged.fixturesExcluidos} fixtures excluidos.`);
 }
 function tools(){
     const vs=path.join(process.env.ProgramFiles||'','Microsoft VS Code');const suffix='resources/app/extensions/mermaid-markdown-features/markdown-preview-out';

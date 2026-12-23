@@ -32,6 +32,10 @@ El semáforo comprueba filas visibles al operador. **Pendiente** indica que no e
 
 ## Recorrido operativo
 
+**Carga inicial por CSV.** En Configuración RH → Importación masiva, el administrador descarga y carga por orden las plantillas de sucursales, departamentos, puestos y empleados. Mantener encabezados y códigos externos como texto. Revisar la tabla antes de importar y descargar el resultado por fila al terminar. Las referencias deben existir o, para un jefe incluido en el mismo archivo, quedar válidas en un nivel anterior. El servicio rechaza conflictos sin revelar otros expedientes; una fila inválida no invalida todo el archivo. Usar el directorio por páginas y el organigrama por nivel para comprobar la estructura. Los resultados pueden contener códigos de personal: guardarlos según la política del cliente.
+
+**Correo y acceso.** En Empresa y branding, informar el remitente opcional por país y revisar el indicador. La dirección debe estar verificada y disponible para el actor; el envío tiene como destinatario el expediente, no una dirección elegida en la pantalla. Esc cancela el modal y limpia el PIN; Tab conserva el recorrido nativo. En Formación, al cerrar asistentes se vuelve al control de apertura. No dar por recibida una carta sólo porque Messaging la aceptó.
+
 El origen de cada paso es un registro Salesforce, no una copia en una hoja de cálculo. La [spec de Fase 5](specs/SPEC_FASE_5_UX_EMPRESARIAL.md) conserva la evidencia histórica de ese flujo.
 
 ```mermaid
@@ -44,8 +48,8 @@ flowchart LR
     C -.-> Clock[Asistencia opcional]
     Clock -.-> N[Nómina opcional]
     C --> T[Evaluación y formación]
-    N --> P[People Analytics]
-    V --> P
+    N --> Optional[Informes opcionales]
+    V --> P[People Analytics Core]
     A --> P
     T --> S[Seguimiento individual]
 ```
@@ -57,7 +61,7 @@ flowchart LR
 5. **Operar sin licencia de empleado.** En Autoservicio, el líder elige al beneficiario, completa tipo, rango y justificante cuando corresponda; revisa el paso y confirma con el PIN individual. La aprobación final vuelve a comprobar saldo bajo bloqueo. Rechazar exige motivo y no consume días. La visibilidad del equipo requiere sharing además de permisos.
 6. **Liquidar sólo con el add-on de nómina.** Abrir periodo y calcular con las reglas de país/ejercicio. Se consideran marcajes cerrados y vacaciones aprobadas sin contar dos veces el mismo día. El Batch produce recibos y conceptos; un proceso separado genera el PDF privado. Los conectores de prácticas continúan desactivados: cerrar no paga ni timbra.
 7. **Desarrollar talento (Gerente, RH, Empleado).** El evaluador registra ciclo, objetivos, notas y plan para un empleado visible. RH publica el curso y cupo; el empleado se inscribe una vez, registra avance y termina la formación. Una nota de evaluación no produce un cambio salarial automático.
-8. **Revisar resultados (lectores autorizados).** Informes y panel usan las filas visibles al lector. Consultar rotación de cohorte, ausentismo sobre marcajes clasificados, coste por departamento al cálculo, antigüedad y tiempo de contratación. Los registros sin la fecha necesaria no equivalen a cero días.
+8. **Revisar resultados (lectores autorizados).** People Analytics RH muestra plantilla activa por departamento y sucursal, rotación, antigüedad, contratación, solicitudes y activos asignados con las filas del lector. Ausentismo y coste permanecen en informes opcionales independientes. Los registros sin la fecha necesaria no equivalen a cero días.
 
 ```mermaid
 sequenceDiagram

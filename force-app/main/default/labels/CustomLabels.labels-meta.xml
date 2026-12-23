@@ -512,4 +512,5 @@
     <labels><fullName>HR_ORG_LBL_IMPORT_APPLIED</fullName><language>es</language><protected>false</protected><shortDescription>Fila procesada</shortDescription><value>Procesada</value></labels>
     <labels><fullName>HR_ORG_LBL_IMPORT_RESULT</fullName><language>es</language><protected>false</protected><shortDescription>Resultado de fila</shortDescription><value>Resultado</value></labels>
     <labels><fullName>HR_ORG_MSG_IMPORT_SUMMARY</fullName><language>es</language><protected>false</protected><shortDescription>Resultado del archivo</shortDescription><value>{0} filas en total; {1} válidas; {2} con error.</value></labels>
+    <labels><fullName>HR_UX_LBL_ACTION_TARGET</fullName><language>es</language><protected>false</protected><shortDescription>Acción y destinatario</shortDescription><value>{0}: {1}</value></labels>
 </CustomLabels>

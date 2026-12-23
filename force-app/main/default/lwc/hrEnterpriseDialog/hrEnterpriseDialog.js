@@ -61,7 +61,8 @@ export default class HrEnterpriseDialog extends LightningModal {
     get secretPrompt() { return this.promptType === 'password'; }
     selectOption(event) { this.selection=event.detail.value; }
     get hasDays() { return this.days !== undefined; }
-    cancel() { if (!this.busy) this.close(); }
+    cancel() { if (!this.busy){if(this.secretPrompt)this.answer='';this.close();} }
+    keydown(event){if(event.key!=='Escape'||event.defaultPrevented||event.isComposing)return;event.preventDefault();event.stopPropagation();this.cancel();}
     answerChange(event) { this.answer = event.target.value; }
     changed(event) {
         const name=event.target.dataset.field;this.dirty.add(name);

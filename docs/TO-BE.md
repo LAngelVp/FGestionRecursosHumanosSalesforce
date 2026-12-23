@@ -14,20 +14,20 @@ flowchart LR
     Desk --> Audit
 ```
 
-## Fase 10: criterio de salida
+## Estado tras Fases 10–12
 
-| Prioridad | Entrega propuesta | Prueba de aceptación antes de venderla |
+| Prioridad | Entrega comprobada en prácticas | Evidencia aún necesaria en cliente |
 |---|---|---|
-| 1 | Importador CSV/Excel para sucursales, departamentos, puestos y empleados. Vista previa, mapeo, errores por fila y claves externas. | Ensayar alta, actualización, duplicados, jerarquía cíclica y reintento sin duplicar; permisos mínimos, volúmenes del cliente y trazas sin valores personales. No usar el seed como migración. |
-| 2 | Dashboard sólo Core: plantilla activa, altas/bajas, vacantes, antigüedad, acuses y solicitudes pendientes. | Conciliar denominador, fecha de corte y ámbito del lector con registros; probar una empresa sin un solo marcaje o periodo de nómina. |
-| 3 | Remitente corporativo verificado (`Org-Wide Email Address`), entregabilidad y operación de rebotes. | En entorno expresamente autorizado, render real de ambos PDF con identidad mínima; recepción en buzón controlado, remitente correcto, consentimiento y ausencia de destinatarios libres. |
-| 4 | Namespace, paquete Managed 2GP, instalación y upgrade reproducible. | Beta en org virgen representativa; postinstalador sin demo ni permisos masivos, resolución con namespace, primera asignación de RH, upgrade que conserva política y bandas. Seguir la [guía 2GP](GUIA_EMPAQUETADO_2GP.md). |
+| 1 | Cuatro plantillas CSV, prevalidación, resultados por fila, referencias por código y reintento idempotente. Volumen demostrado: 200 empleados en dos lotes. | Medir tamaño, concurrencia, datos y jerarquía reales del cliente; no prometer importación XLSX ni rendimiento de 10 000 a partir del ensayo. |
+| 2 | Dashboard solo Core, acuses privados y revocación en el mismo traslado. PIN 6–8 y validación fiscal por país. | Conciliar métricas, rol, retención y fecha de corte con el cliente; validar normativa y licencias locales. |
+| 3 | Remitente corporativo verificado cuando es visible; fallback al remitente predeterminado. | Ensayar recepción, dominio autenticado, perfiles permitidos, consentimiento y rebotes en buzón controlado. |
+| 4 | Resolución de namespace en selector/dispatcher, fuente separada de demo, instalación inicial y upgrade sin DML probados con `Test.testInstall`. | Crear beta autorizada en Dev Hub y probar instalación y upgrade reales en suscriptor. Completar auditoría asistiva de Lightning. Seguir la [guía 2GP](GUIA_EMPAQUETADO_2GP.md). |
 
 ## Evolución opcional
 
 ```mermaid
 flowchart TB
-    Core[Core HR verificado] --> F10[Importación, dashboard, correo y 2GP]
+    Core[Core HR verificado] --> F10[Privacidad, CSV y preparación 2GP verificadas]
     F10 --> Pilot[Piloto de cliente autorizado]
     Pilot --> Bio[Add-on checador y biométricos]
     Pilot --> Pay[Add-on nómina operativa]

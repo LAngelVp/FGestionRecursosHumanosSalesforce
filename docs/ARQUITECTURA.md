@@ -2,7 +2,7 @@
 
 ## Arquitectura vigente del cliente Lightning
 
-El [inventario actual medido](AS-IS.md) es la referencia cuantitativa: 40 objetos de negocio, 415 campos XML en todos los tipos, 129 clases Apex, 38 bundles LWC (37 consumidores y el módulo CSS nativo `hrDesignSystem`), 5 Flows, 8 permission sets, 466 registros CMDT y 497 Custom Labels. La revisión visual compiló en `ScrathPracticas`: 1759/1759 componentes y 173/173 pruebas de org aprobadas. Las tablas por oleada que siguen son fotografías históricas, no totales del producto actual.
+El [inventario actual medido](AS-IS.md) es la referencia cuantitativa: 43 objetos de negocio, 426 campos XML, 135 clases Apex, 39 bundles LWC (38 consumidores y `hrDesignSystem`), 5 Flows, 8 permission sets, 505 registros CMDT y 513 Custom Labels. Fase 12 desplegó 1845/1845 componentes y pasó 187/187 pruebas de org. Las tablas por oleada que siguen son fotografías históricas.
 
 ```mermaid
 flowchart LR
@@ -29,12 +29,16 @@ La [ampliación Core HR](specs/SPEC_FASE_9_SUITE_CORE_COMERCIAL.md) separa **ide
 |---|---|
 | Acta y evidencia | Maestro empleado privado, detalle `ControlledByParent`, CRUD de Admin RH o Legal sin borrado. El expediente monta la sección tras Describe/LDS. Files se vincula al acta; no se crea una distribución pública. |
 | Helpdesk | El servicio valida empleado activo y alcance propio/equipo antes del alta. RH resuelve bajo bloqueo; empleado, resolución y auditoría se confirman juntos. El trigger impide DML de transición fuera del servicio. El log de cambios conserva nombres de campos, no el domicilio, teléfono o correo. |
-| Políticas y acuses | Cabecera privada, publicación con PDF en la misma transacción; regla de sólo lectura para personal interno con CRUD. El trigger deriva un nivel numérico de publicación sin FLS de escritura, independiente del idioma de la org. El acuse hereda la política, fija actor, fecha y método en servidor y usa una clave única política/empleado. El KPI cuenta personas activas distintas y rechaza ventanas truncadas. |
+| Políticas y acuses | Política publicada de lectura interna, archivo de acuses administrativo y acuse operativo privado independiente. Lookup obligatorio, propietario de custodia y shares de lectura del motivo de equipo; el traslado recalcula en la misma transacción. El servicio de negocio usa `USER_MODE`. El mantenimiento privilegiado del sharing sólo admite proyecciones fijas y eventos efectivos del trigger. |
 | Cartas | Dos controladores VF con sharing, datos de empresa en política, consultas en USER_MODE y salario opcional bajo FLS. La descarga genera una versión privada para el actor; el envío recalcula destinatario desde el expediente. La evidencia distingue tipo de documento y canal, sin adjuntos ni direcciones. |
 | Administración | `HR_UserRoleAdminService` reutiliza paginación, DML de setup y protección de autorrevocación; el catálogo Core contiene únicamente Admin, Gerente, Empleado y Legal. La auditoría posterior de asignaciones no mezcla setup DML con DML de negocio. |
 | Vacaciones | Bandas operativas por país y aniversario; con alguna activa el país no mezcla CMDT para rellenar huecos. Edición en lote y bloqueo de cabecera por país para validar solapes. La tabla de arranque MX sale de CMDT; no se recalculan saldos ya concedidos. |
 
 El [postinstalador y la distribución 2GP](GUIA_EMPAQUETADO_2GP.md) no asignan licencias ni generan demo. Las operaciones sobre `ScrathPracticas` son despliegues de fuentes; aun un `Test.testInstall` satisfactorio no certifica una instalación real con namespace en un suscriptor. El [registro por gate](PROGRESS.md) es la fuente de evidencia de esta entrega.
+
+**Importación y volumen.** `HR_BulkImportService` valida claves, país, FLS y coherencia de relaciones con consultas de conjunto. La sesión privada serializa lotes y guarda el resultado anterior; una marca única detecta códigos repetidos fuera del lote. El cierre registra sólo totales. Directorio y organigrama proyectan como máximo una página por petición y no usan `OFFSET` profundo. El [ensayo de volumen](specs/SPEC_FASE_11_IMPORTADOR_ESCALABILIDAD.md) documenta el tamaño y los límites medidos.
+
+**Resolución dinámica.** `HR_NamespaceUtil` deriva la identidad del paquete por tipo/Describe. `HR_DynamicSelector` valida cada campo y destino de relación antes de emitir la proyección, filtros y orden con API names canónicos. Conserva parámetros bind, límite y `USER_MODE`, rechaza saltos polimórficos ambiguos y no evalúa SOQL enviado por el cliente. El dispatcher normaliza el prefijo del evento y no sustituye un handler ausente en un paquete por una clase homónima del suscriptor. La simulación del prefijo no requiere cambiar registros CMDT en la org.
 
 Revisión comercial cerrada el 2026-12-22: 1732/1732 componentes desplegados, 173/173 pruebas aprobadas, mínimo individual 88 % entre 60 clases HR y 20 triggers al 100 %. Los dos BAT de seed de la revisión final verificaron la población sin escribir. No se modificaron otros destinos ni se publicó una versión gestionada.
 

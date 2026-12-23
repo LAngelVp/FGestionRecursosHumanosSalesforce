@@ -4,6 +4,17 @@ Destino exclusivo: `ScrathPracticas`. Un archivo presente no equivale a un compo
 
 Las fases anteriores conservan sus propios contadores históricos. El cierre de calidad sigue a la Suite Core HR comercial publicada en `022ee2af395c725c5efa4fbc0fcc4399fcb9f44b`. Sus gates se ejecutan sobre una revisión nueva.
 
+## Fase 12 | Preparación 2GP y accesibilidad (CERRADA)
+
+Base Fase 11 publicada: `00b82779ce10cc4f67780d1b016662926db3713f`. La [especificación final](specs/SPEC_FASE_12_PREPARACION_2GP.md) documenta resolución de nombres, límites del selector, aislamiento de la distribución y pruebas de instalación/upgrade. La raíz productiva temporal excluyó 79 fixtures y conservó 1540 archivos fuente. No se accedió a Dev Hub ni a un suscriptor.
+
+| Release final | Evidencia en `ScrathPracticas` |
+|---|---|
+| Despliegue y permisos | **1845/1845** componentes y código **0** en BAT 02. |
+| Apex | **187/187**, mínimo **90 %** en **63** clases ejecutables HR; **21** triggers al **100 %**; org **86 %**. |
+| Seed | Dos pasadas consecutivas con código **0**, ambas sin escrituras. |
+| UI | **17/17**, 38 consumidores + biblioteca CSS, 37 plantillas, 15 tablas enmarcadas, 105 elementos de acción y 72 controles. |
+
 ## Fase 11 | Importador y volumen (CERRADA)
 
 Base Fase 10 publicada: `c76988ee67ace921c5a4028f1d3daf1917187359`. La [especificación del importador](specs/SPEC_FASE_11_IMPORTADOR_ESCALABILIDAD.md) detalla importación administrativa con resultados por fila, auditoría idempotente y directorio/organigrama por cursor. Carga real aislada de 200 empleados: 2 lotes, 4 páginas, 26 SOQL, 20 sentencias DML, 604 filas DML y 736 ms de CPU Apex; sin residuos en la comprobación independiente. No certifica 10 000 empleados concurrentes.

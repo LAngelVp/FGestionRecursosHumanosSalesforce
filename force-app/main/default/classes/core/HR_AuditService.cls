@@ -24,7 +24,7 @@ public with sharing class HR_AuditService {
         if (evidence.isEmpty()) {
             return;
         }
-        Schema.SObjectType target = testTarget == null ? Schema.getGlobalDescribe().get(HR_ConfigService.getText('AuditTarget')) : testTarget;
+        Schema.SObjectType target = testTarget == null ? HR_NamespaceUtil.objectType(HR_ConfigService.getText('AuditTarget')) : testTarget;
         for (SObject entry : evidence) {
             if (entry == null || entry.Id != null || entry.getSObjectType() != target) {
                 throw new HR_Exception(System.Label.HR_AUD_ERR_APPEND);

@@ -1,12 +1,12 @@
 <template>
-    <section class="hr-shell">
+    <section class="hr-shell" aria-label={labels.suite} aria-busy={busy}>
         <header class="hr-hero"><div class="hr-hero-main"><span class="hr-hero-icon"><lightning-icon icon-name="utility:knowledge_base" size="small" variant="inverse"></lightning-icon></span><h1>{labels.suite}</h1></div></header>
         <lightning-tabset>
             <lightning-tab label={labels.publicCatalog}>
                 <div class="hr-section">
                     <div class="hr-toolbar catalog-toolbar">
                         <lightning-input class="hr-search" data-rule="search" lwc:spread={controls.search} type="search" label={labels.HR_GEN_LBL_SEARCH} value={text} onchange={search}></lightning-input>
-                        <span lwc:if={courses.data} class="hr-tally slds-badge"><span class="slds-assistive-text">{labels.publicCatalog}</span><lightning-formatted-number value={published.length}></lightning-formatted-number></span>
+                        <span lwc:if={courses.data} class="hr-tally slds-badge" role="status" aria-live="polite" aria-atomic="true"><span class="slds-assistive-text">{labels.publicCatalog}</span><lightning-formatted-number value={published.length}></lightning-formatted-number></span>
                     </div>
                     <p lwc:if={courses.error} role="alert">{labels.HR_CAP_ERR_ENROLL}</p>
                     <div lwc:elseif={hasCourses} class="hr-card-grid">
@@ -22,7 +22,7 @@
                             <div class="hr-capacity"><dl class="hr-meta-line"><dt class="hr-meta">{labels.capacity}</dt><dd>{row.available}</dd></dl>
                                 <div lwc:if={row.hasLimit} class="hr-meter slds-progress-bar" role="progressbar" aria-label={labels.capacity} aria-valuetext={row.available} aria-valuenow={row.fill} aria-valuemax="100" aria-valuemin="0"><span class="hr-meter-fill slds-progress-bar__value" style={row.fillStyle}></span></div>
                             </div>
-                            <footer class="hr-card-footer"><lightning-button class="hr-primary slds-var-m-vertical_small slds-var-m-horizontal_x-small" variant="brand" label={labels.HR_CAP_BTN_ENROLL} data-id={row.Id} disabled={row.disabled} onclick={join}></lightning-button></footer>
+                            <footer class="hr-card-footer"><lightning-button class="hr-primary slds-var-m-vertical_small slds-var-m-horizontal_x-small" variant="brand" label={labels.HR_CAP_BTN_ENROLL} aria-label={row.joinName} data-id={row.Id} disabled={row.disabled} onclick={join}></lightning-button></footer>
                         </article>
                     </div>
                     <p lwc:elseif={courses.data} class="hr-empty">{labels.HR_CAP_MSG_EMPTY}</p>
@@ -30,21 +30,21 @@
             </lightning-tab>
             <lightning-tab label={labels.HR_CAP_HDR_MINE}>
                 <p lwc:if={mine.error} role="alert">{labels.HR_CAP_ERR_ENROLL}</p>
-                <div lwc:else class="hr-table-frame"><lightning-datatable key-field="Id" columns={columns} data={memberships} onrowaction={progress} hide-checkbox-column><c-hr-avatar-types slot="customdatatypes"></c-hr-avatar-types></lightning-datatable></div>
+                <div lwc:else class="hr-table-frame"><lightning-datatable aria-label={labels.HR_CAP_HDR_MINE} key-field="Id" columns={columns} data={memberships} onrowaction={progress} hide-checkbox-column><c-hr-avatar-types slot="customdatatypes"></c-hr-avatar-types></lightning-datatable></div>
             </lightning-tab>
             <lightning-tab lwc:if={canManage} label={labels.admin}>
                 <section class="hr-section">
                     <header class="hr-section-heading"><h2>{labels.admin}</h2><lightning-button class="hr-primary slds-var-m-vertical_small slds-var-m-horizontal_x-small" variant="brand" label={labels.HR_CAP_BTN_NEW} icon-name="utility:add" onclick={edit}></lightning-button></header>
                     <ul class="hr-list"><li for:each={rows} for:item="row" key={row.Id} class="hr-list-row">
                         <div class="hr-row-main"><strong>{row.Name}</strong><lightning-badge lwc:if={row.publication} label={row.publication}></lightning-badge></div>
-                        <div class="hr-inline-actions"><lightning-button-icon class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" icon-name="utility:edit" title={labels.HR_GEN_BTN_EDIT} alternative-text={labels.HR_GEN_BTN_EDIT} data-id={row.Id} onclick={edit}></lightning-button-icon><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.members} data-id={row.Id} onclick={selectCourse}></lightning-button></div>
+                        <div class="hr-inline-actions"><lightning-button-icon class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" icon-name="utility:edit" title={row.editName} alternative-text={row.editName} data-id={row.Id} onclick={edit}></lightning-button-icon><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.members} aria-label={row.rosterName} data-id={row.Id} onclick={selectCourse}></lightning-button></div>
                     </li></ul>
                 </section>
-                <section lwc:if={courseId} class="hr-section"><header class="hr-section-heading"><h3>{labels.rosterTitle}</h3></header><p lwc:if={attendees.error} role="alert">{labels.HR_CAP_ERR_PROGRESS}</p>
-                    <ul class="hr-list"><li for:each={rosterRows} for:item="member" key={member.id} class="hr-list-row"><div class="hr-row-main"><strong>{member.name}</strong><lightning-badge lwc:if={member.status} label={member.status}></lightning-badge><span lwc:if={member.hasScore} class="hr-meta">{labels.HR_CAP_LBL_SCORE}: <lightning-formatted-number value={member.score}></lightning-formatted-number></span></div><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.gradeLabel} data-id={member.id} onclick={score}></lightning-button></li></ul>
+                <section lwc:if={courseId} class="hr-section" aria-label={labels.rosterTitle} onkeydown={rosterKey}><header class="hr-section-heading"><h3 tabindex="-1" data-roster-heading>{labels.rosterTitle}</h3><lightning-button-icon icon-name="utility:close" class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" title={closeLabel} alternative-text={closeLabel} onclick={closeRoster}></lightning-button-icon></header><p lwc:if={attendees.error} role="alert">{labels.HR_CAP_ERR_PROGRESS}</p>
+                    <ul class="hr-list"><li for:each={rosterRows} for:item="member" key={member.id} class="hr-list-row"><div class="hr-row-main"><strong>{member.name}</strong><lightning-badge lwc:if={member.status} label={member.status}></lightning-badge><span lwc:if={member.hasScore} class="hr-meta">{labels.HR_CAP_LBL_SCORE}: <lightning-formatted-number value={member.score}></lightning-formatted-number></span></div><lightning-button class="slds-var-m-vertical_small slds-var-m-horizontal_x-small" label={labels.gradeLabel} aria-label={member.gradeName} data-id={member.id} onclick={score}></lightning-button></li></ul>
                 </section>
             </lightning-tab>
         </lightning-tabset>
-        <p aria-live="polite">{message}</p>
+        <p role="status" aria-live="polite" aria-atomic="true">{message}</p>
     </section>
 </template>

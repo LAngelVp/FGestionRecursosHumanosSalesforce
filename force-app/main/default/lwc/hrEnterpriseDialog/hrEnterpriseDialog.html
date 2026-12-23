@@ -1,12 +1,13 @@
 <template>
     <lightning-modal-header class="dialog-header" label={heading}></lightning-modal-header>
-    <lightning-modal-body>
-        <div class="hr-dialog-body"><lightning-progress-indicator lwc:if={multiStep} class="hr-stepper" type="base" current-step={currentStep}>
+    <lightning-modal-body onkeydown={keydown}>
+        <div class="hr-dialog-body" aria-busy={busy}><lightning-progress-indicator lwc:if={multiStep} class="hr-stepper" type="base" aria-label={heading} current-step={currentStep}>
             <lightning-progress-step for:each={steps} for:item="step" key={step.value} value={step.value} label={step.label}></lightning-progress-step>
         </lightning-progress-indicator>
+        <p class="slds-assistive-text" role="status" aria-live="polite" aria-atomic="true"><span lwc:if={multiStep}>{stepLabel}</span></p>
         <h2 lwc:if={multiStep} class="slds-text-heading_small slds-var-m-bottom_small" tabindex="-1" data-heading>{stepLabel}</h2>
         <p lwc:if={fault} class="slds-text-color_error slds-m-bottom_small" role="alert">{fault}</p>
-        <div lwc:if={hasTable} class="hr-table-frame"><lightning-datatable key-field="Id" data={tableRows} columns={tableColumns} hide-checkbox-column></lightning-datatable></div>
+        <div lwc:if={hasTable} class="hr-table-frame"><lightning-datatable aria-label={heading} key-field="Id" data={tableRows} columns={tableColumns} hide-checkbox-column></lightning-datatable></div>
         <template lwc:elseif={readonly}><lightning-record-form object-api-name={objectName} record-id={recordId} layout-type="Full" columns="2" mode="readonly"></lightning-record-form></template>
         <template lwc:elseif={objectName}>
             <lightning-record-edit-form object-api-name={objectName} record-id={recordId} onload={loaded} onsubmit={submit} onsuccess={success} onerror={failed}>
@@ -31,7 +32,7 @@
         </div>
         </div>
     </lightning-modal-body>
-    <lightning-modal-footer><div class="hr-action-bar hr-dialog-actions hr-action-end">
+    <lightning-modal-footer><div onkeydown={keydown} class="hr-action-bar hr-dialog-actions hr-action-end">
         <lightning-button variant="neutral" label={cancelLabel} onclick={cancel} disabled={busy}></lightning-button>
         <lightning-button lwc:if={hasPrevious} class="slds-var-m-left_x-small" variant="neutral" label={previousLabel} onclick={previous} disabled={busy}></lightning-button>
         <lightning-button lwc:if={canAdvance} class="hr-primary slds-var-m-left_x-small" variant="brand" label={nextLabel} onclick={advance} disabled={notReady}></lightning-button>

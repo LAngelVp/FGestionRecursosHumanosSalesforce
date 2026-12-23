@@ -1,7 +1,8 @@
 public with sharing class HR_DynamicSelector {
     private static final Integer CMDT_LONG_TEXT_PREFIX = 255;
-    private static final Pattern PREDICATE = Pattern.compile('(?i)^([a-z][a-z0-9_]*)\\s+(=|!=|<=|>=|<|>|IN|NOT\\s+IN|LIKE)\\s+:([a-z][a-z0-9_]*)$');
-    private static final Pattern SORT_FIELD = Pattern.compile('(?i)^([a-z][a-z0-9_]*)(?:\\s+(ASC|DESC))?$');
+    private static final Pattern PREDICATE = Pattern.compile('(?i)^([a-z][a-z0-9_.]*)\\s+(=|!=|<=|>=|<|>|IN|NOT\\s+IN|LIKE)\\s+:([a-z][a-z0-9_]*)$');
+    private static final Pattern SORT_FIELD = Pattern.compile('(?i)^([a-z][a-z0-9_.]*)(?:\\s+(ASC|DESC))?$');
+    private static final Integer MAX_PARENT_HOPS=5;
 
     public static List<SObject> executeQuery(String queryDevName, Map<String,Object> bindParams) {
         return executePlan(String.isBlank(queryDevName) ? null : HR_Query_Config__mdt.getInstance(queryDevName), bindParams);
@@ -16,11 +17,25 @@ public with sharing class HR_DynamicSelector {
     }
 
     private static Schema.DescribeFieldResult field(Map<String,Schema.SObjectField> fields, String name) {
-        Schema.SObjectField token = fields.get(name.trim());
-        if (token == null || !token.getDescribe().isAccessible()) {
+        String qualified=HR_NamespaceUtil.apiName(name.trim());Schema.SObjectField token=fields.get(qualified);
+        if(token==null){token=fields.get(name.trim());}
+        if (token == null || token.getDescribe().getName()!=qualified || !token.getDescribe().isAccessible()) {
             throw invalidQuery();
         }
         return token.getDescribe();
+    }
+    private class FieldPath{String text;Schema.DescribeFieldResult leaf;}
+    private static FieldPath path(Map<String,Schema.SObjectField> fields,String raw){
+        String name=raw.trim();if(String.isBlank(name)||name.endsWith('.')||name.startsWith('.')||name.contains('..')){throw invalidQuery();}
+        List<String> parts=name.split('\\.'),resolved=new List<String>();if(parts.size()>MAX_PARENT_HOPS+1){throw invalidQuery();}
+        Map<String,Schema.SObjectField> available=fields;for(Integer index=0;index<parts.size()-1;index++){
+            String segment=parts[index],qualified=HR_NamespaceUtil.apiName(segment);String lookup=segment.toLowerCase().endsWith('__r')?segment.substring(0,segment.length()-3)+'__c':segment+'Id';
+            Schema.DescribeFieldResult reference=field(available,lookup);List<Schema.SObjectType> destinations=reference.getReferenceTo();
+            if(reference.getType()!=Schema.DisplayType.Reference||destinations.size()!=1||String.isBlank(reference.getRelationshipName())||HR_NamespaceUtil.apiName(reference.getRelationshipName())!=qualified){throw invalidQuery();}
+            Schema.DescribeSObjectResult target=destinations[0].getDescribe();if(!target.isAccessible()||!target.isQueryable()){throw invalidQuery();}
+            resolved.add(qualified);available=target.fields.getMap();
+        }
+        FieldPath result=new FieldPath();result.leaf=field(available,parts[parts.size()-1]);resolved.add(result.leaf.getName());result.text=String.join(resolved,'.');return result;
     }
 
     @TestVisible
@@ -32,7 +47,7 @@ public with sharing class HR_DynamicSelector {
         if (cfg == null || cfg.Is_Active__c != true) {
             throw new HR_Exception(System.Label.HR_GEN_ERR_QUERY_NOT_FOUND);
         }
-        Schema.SObjectType token = Schema.getGlobalDescribe().get(cfg.Object_API_Name__c);
+        Schema.SObjectType token=HR_NamespaceUtil.objectType(cfg.Object_API_Name__c);
         if (token == null || !token.getDescribe().isQueryable() || !token.getDescribe().isAccessible()) {
             throw new HR_Exception(System.Label.HR_GEN_ERR_INVALID_OBJECT);
         }
@@ -44,7 +59,7 @@ public with sharing class HR_DynamicSelector {
         Map<String,Schema.SObjectField> fields = objectInfo.fields.getMap();
         List<String> projection = new List<String>();
         for (String part : cfg.Fields_CSV__c.split(',')) {
-            projection.add(field(fields, part).getName());
+            projection.add(path(fields,part).text);
         }
         if (projection.isEmpty() || cfg.Fields_CSV__c.trim().endsWith(',')) {
             throw invalidQuery();
@@ -58,11 +73,11 @@ public with sharing class HR_DynamicSelector {
                 if (!term.matches() || !bindings.containsKey(term.group(3))) {
                     throw invalidQuery();
                 }
-                Schema.DescribeFieldResult filtered = field(fields, term.group(1));
-                if (!filtered.isFilterable()) {
+                FieldPath filtered = path(fields, term.group(1));
+                if (!filtered.leaf.isFilterable()) {
                     throw invalidQuery();
                 }
-                terms.add(filtered.getName() + ' ' + term.group(2).toUpperCase() + ' :' + term.group(3));
+                terms.add(filtered.text + ' ' + term.group(2).toUpperCase() + ' :' + term.group(3));
             }
         }
         if (String.isNotBlank(cfg.Optional_Filters__c)) {
@@ -73,9 +88,9 @@ public with sharing class HR_DynamicSelector {
                     Matcher term = PREDICATE.matcher(expression.trim());
                     if (!term.matches() || !bindings.containsKey(term.group(3)) || (parameter != null && parameter != term.group(3))) { throw invalidQuery(); }
                     parameter = term.group(3);
-                    Schema.DescribeFieldResult filtered = field(fields, term.group(1));
-                    if (!filtered.isFilterable()) { throw invalidQuery(); }
-                    alternatives.add(filtered.getName() + ' ' + term.group(2).toUpperCase() + ' :' + parameter);
+                    FieldPath filtered = path(fields, term.group(1));
+                    if (!filtered.leaf.isFilterable()) { throw invalidQuery(); }
+                    alternatives.add(filtered.text + ' ' + term.group(2).toUpperCase() + ' :' + parameter);
                 }
                 if (parameter == null) { throw invalidQuery(); }
                 if (bindings.get(parameter) != null) { terms.add('(' + String.join(alternatives, ' OR ') + ')'); }
@@ -90,11 +105,11 @@ public with sharing class HR_DynamicSelector {
                 if (!item.matches()) {
                     throw invalidQuery();
                 }
-                Schema.DescribeFieldResult sortedField = field(fields, item.group(1));
-                if (!sortedField.isSortable()) {
+                FieldPath sortedField = path(fields, item.group(1));
+                if (!sortedField.leaf.isSortable()) {
                     throw invalidQuery();
                 }
-                ordering.add(sortedField.getName() + (item.group(2) == null ? '' : ' ' + item.group(2).toUpperCase()));
+                ordering.add(sortedField.text + (item.group(2) == null ? '' : ' ' + item.group(2).toUpperCase()));
             }
             if (ordering.isEmpty() || cfg.Order_By__c.trim().endsWith(',')) {
                 throw invalidQuery();

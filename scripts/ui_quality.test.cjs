@@ -117,6 +117,27 @@ test('each field belongs to exactly one step; single-step forms stay simple',()=
     assert.equal(wizard.stepsFor('',[],false).length,1);assert.equal(wizard.stepsFor('',[],true).length,2);
 });
 
+test('modal and training roster leave Tab to Lightning and restore focus on Escape',()=>{
+    const view=modal({prompt:'PIN',promptType:'password'});let closed=0;view.close=()=>closed++;view.answer='012345';
+    const key=(value,shiftKey=false)=>({key:value,shiftKey,preventDefault(){this.defaultPrevented=true;},stopPropagation(){this.stopped=true;}});
+    for(const shift of [false,true]){const tab=key('Tab',shift);view.keydown(tab);assert.equal(tab.defaultPrevented,undefined);}view.keydown({...key('Escape'),defaultPrevented:true});assert.equal(closed,0);
+    view.keydown(key('Escape'));assert.equal(closed,1);assert.equal(view.answer,'');
+    const Catalog=load('hrTrainingCatalog',undefined,{LightningElement:class{},labels:{},col:()=>({}),rowActions:()=>({}),targetLabel:'{0}: {1}'}),catalog=new Catalog();let headingFocus=0,openerFocus=0;
+    const opener={dataset:{id:'course'},isConnected:true,focus(){openerFocus++;}};catalog.template={querySelector:()=>({focus(){headingFocus++;}})};
+    catalog.selectCourse({currentTarget:opener});catalog.renderedCallback();catalog.renderedCallback();assert.equal(headingFocus,1);assert.equal(catalog.context('Inscribir','Curso $&'),'Inscribir: Curso $&');
+    const tab=key('Tab');catalog.rosterKey(tab);assert.equal(tab.defaultPrevented,undefined);catalog.rosterKey(key('Escape'));assert.equal(catalog.courseId,undefined);assert.equal(openerFocus,1);
+    for(const bundle of ['hrTrainingCatalog','hrEnterpriseDialog']){const html=read(bundle,bundle+'.html');assert.match(html,/aria-live="polite"/);assert.doesNotMatch(html,/tabindex="[1-9]/);assert.match(html,/aria-label=/);}
+});
+
+test('hero pill and muted heading text meet AA contrast against their actual backgrounds',()=>{
+    const css=read('hrDesignSystem','hrDesignSystem.css'),block=css.match(/\.hr-hero lightning-badge,[^{]+\{([^}]+)\}/)[1];
+    const color=(source,property)=>source.match(new RegExp(property+':\\s*(#[0-9a-f]{6})','i'))[1];
+    const lum=hex=>hex.slice(1).match(/../g).map(pair=>parseInt(pair,16)/255).map(value=>value<=0.04045?value/12.92:((value+0.055)/1.055)**2.4).reduce((sum,value,index)=>sum+value*[0.2126,0.7152,0.0722][index],0);
+    const contrast=(first,last)=>(Math.max(lum(first),lum(last))+0.05)/(Math.min(lum(first),lum(last))+0.05);
+    assert.ok(contrast(color(block,'--slds-c-badge-text-color'),color(block,'--slds-c-badge-color-background'))>=4.5);
+    const stops=css.match(/--hr-accent:[^;]+/)[0].match(/#[a-f0-9]{6}/gi),caption=color(css.match(/\.hr-hero-label\s*\{[^}]+/)[0],'color');for(const stop of stops)assert.ok(contrast(caption,stop)>=4.5);
+});
+
 test('delegated confirmation blocks invalid PIN, clears it and invokes command once',async()=>{
     const view=modal({confirmPin:true,prompt:'PIN',promptType:'password'}),input=control('answer','bad',{required:true});let calls=0;
     view.template={querySelectorAll:selector=>selector==='[data-field]'?[]:view.stepIndex?[input]:[],querySelector:()=>null};view.command=async(_,pin)=>{calls++;assert.equal(pin,'058194');return 'ack';};
