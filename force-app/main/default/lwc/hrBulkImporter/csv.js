@@ -27,4 +27,9 @@ export function planRows(entries,kind,validation,labels,batchSize){
     for(const entry of entries){if(!entry.invalid&&!scheduled.has(entry)){entry.invalid=labels.parent;invalid.push(entry);}}
     for(let start=0;start<invalid.length;start+=batchSize)batches.push(invalid.slice(start,start+batchSize));return batches;
 }
-export function csvOutput(engine,rows){const safe=rows.map(row=>row.map(cell=>typeof cell==='string'&&/^[\s]*[=+@\-]/.test(cell)?"'"+cell:cell));return '\uFEFF'+engine.utils.sheet_to_csv(engine.utils.aoa_to_sheet(safe),{FS:',',RS:'\r\n'});}
+function csvCell(value){
+    let text=String(value??'');
+    if(typeof value==='string'&&/^(?:[\t\r\n]|\s*[=+@\-\uFF1D\uFF0B\uFF20\uFF0D])/.test(text))text="'"+text;
+    return /[",\r\n]/.test(text)?'"'+text.replace(/"/g,'""')+'"':text;
+}
+export function csvOutput(rows){return '\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');}

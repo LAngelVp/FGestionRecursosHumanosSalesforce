@@ -105,7 +105,49 @@ test('packaged SheetJS reads CSV text faithfully; hierarchy planning and formula
     const staff=[employee('CH','BOSS',2),employee('BOSS','',3),employee('XX','YY',4),employee('YY','XX',5),employee('CH','',6)];
     const batches=csv.planRows(staff,'employees',domain.validation,{parent:'parent',duplicate:'duplicate'},2);
     assert.deepEqual(batches.slice(0,2).map(batch=>batch[0].code),['BOSS','CH']);assert.deepEqual(staff.slice(2).map(row=>row.invalid),['parent','parent','duplicate']);
-    assert.match(csv.csvOutput(engine,[['code','result'],['=1+1','invalid']]),/'=1\+1/);
+    assert.match(csv.csvOutput([['code','result'],['=1+1','invalid']]),/'=1\+1/);
+});
+
+function bulkImporter(bindings){
+    const Importer=load('hrBulkImporter',undefined,{LightningElement:class{},admin:true,core:{ERR_DATA:'invalid'},...domain,...load('hrBulkImporter','csv.js'),...bindings});
+    return ()=>Object.assign(new Importer(),{config:{data:{schemas:{branches:'code,name,country'},limits:{batch:100,bytes:1024,rows:100,preview:50}}}});
+}
+
+test('template and results download on the first click without SheetJS',async()=>{
+    const blobs=[],downloads=[],cleanup=[],revoked=[];let loads=0,globalReads=0;
+    const make=bulkImporter({window:{get XLSX(){globalReads++;}},loadScript:()=>{loads++;return Promise.resolve();},line:'Fila',code:'Código',result:'Resultado',
+        URL:{createObjectURL(blob){blobs.push(blob);return 'blob:test-'+blobs.length;},revokeObjectURL(url){revoked.push(url);}},setTimeout:callback=>cleanup.push(callback)});
+    const view=make(),link={click(){downloads.push([this.download,this.href]);}};view.template={querySelector:selector=>selector==='[data-download]'?link:null};
+    view.rows=[{line:2,code:' \t=1+1',status:'Revisar "código",\r\nsegunda línea'}];
+    for(const name of ['template','results']){const event={currentTarget:{name}};view.exportFile(event);event.currentTarget=null;}
+    assert.deepEqual(downloads,[['branches.csv','blob:test-1'],['branches-result.csv','blob:test-2']]);
+    assert.equal(loads,0);assert.equal(globalReads,0);assert.equal(view.error,'');
+    const content=await Promise.all(blobs.map(async blob=>Buffer.from(await blob.arrayBuffer()).toString('utf8')));
+    assert.deepEqual(content,['\uFEFFcode,name,country','\uFEFFFila,Código,Resultado\r\n2,\' \t=1+1,"Revisar ""código"",\r\nsegunda línea"']);
+    cleanup.forEach(callback=>callback());assert.deepEqual(revoked,['blob:test-1','blob:test-2']);
+});
+
+test('CSV uploads wait for one shared SheetJS load before reading the file',async()=>{
+    let finish,engine,loads=0,globalReads=0,fileReads=0,previews=0;
+    const pending=new Promise(resolve=>{finish=resolve;});
+    const make=bulkImporter({window:{get XLSX(){globalReads++;return engine;}},loadScript:()=>{loads++;return pending;},validateContainer:()=>true,
+        preview:async({payload})=>{previews++;assert.equal(JSON.parse(payload)[0].code,'0002');return [{ok:true}];}});
+    const file={name:'branches.csv',size:32,async text(){fileReads++;return 'code,name,country\r\n0002,Li,CA';}},event={currentTarget:{files:[file]}};
+    const first=make(),second=make(),uploads=[first.choose(event),second.choose(event)];
+    assert.equal(fileReads,0);assert.equal(globalReads,0);assert.equal(previews,0);
+    engine={read:()=>({SheetNames:['csv'],Sheets:{csv:{}}}),utils:{sheet_to_json:()=>[['code','name','country'],['0002','Li','CA']]}};
+    finish();await Promise.all(uploads);assert.equal(loads,1);assert.equal(fileReads,2);assert.equal(previews,2);
+    for(const view of [first,second]){assert.equal(view.error,'');assert.equal(view.rows[0].code,'0002');}
+});
+
+test('a failed or incomplete SheetJS load does not poison later uploads',async()=>{
+    const browser={};let loads=0,fileReads=0;
+    const make=bulkImporter({window:browser,validateContainer:()=>true,loadScript:async()=>{if(++loads===1)throw Error('load');},preview:async()=>[{ok:true}]});
+    const view=make(),event={currentTarget:{files:[{name:'branches.csv',size:32,async text(){fileReads++;return 'code,name,country\r\n0002,Li,CA';}}]}};
+    await view.choose(event);assert.equal(view.error,'invalid');assert.equal(view.busy,false);assert.equal(fileReads,0);
+    await view.choose(event);assert.equal(view.error,'invalid');assert.equal(view.busy,false);assert.equal(fileReads,0);
+    browser.XLSX={read:()=>({SheetNames:['csv'],Sheets:{csv:{}}}),utils:{sheet_to_json:()=>[['code','name','country'],['0002','Li','CA']]}};
+    await view.choose(event);assert.equal(view.error,'');assert.equal(view.rows[0].code,'0002');assert.equal(fileReads,1);assert.equal(loads,3);
 });
 
 test('report every visible control, skip disabled/hidden, focus first; clear errors on correction',()=>{
