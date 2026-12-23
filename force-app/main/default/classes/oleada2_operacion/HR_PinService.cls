@@ -23,13 +23,17 @@ public with sharing class HR_PinService implements HR_ITriggerHandler {
         return EncodingUtil.convertFromHex(secret.HR_Material__c);
     }
     private static String route(Blob secret,String pin){return EncodingUtil.convertToHex(Crypto.generateMac('HmacSHA256',Blob.valueOf(pin),secret));}
+    private static Boolean validFormat(String pin){
+        return String.isNotBlank(pin) && pin.length()>=HR_PayrollData.amount('PinMinLength') && pin.length()<=HR_PayrollData.amount('PinMaxLength') && Pattern.matches('[0-9]+',pin);
+    }
     public static String lookupReference(String pin){
+        if(!validFormat(pin)){return null;}
         Blob secret=indexKey(false);
-        if(secret==null || String.isBlank(pin) || pin.length()>HR_PayrollData.amount('PinMaxLength') || !Pattern.matches('[0-9]+',pin)){return null;}
+        if(secret==null){return null;}
         return route(secret,pin);
     }
     public static Boolean matchesVerifier(String stored,String pin){
-        if(String.isBlank(stored) || !stored.contains(':') || pin==null){return false;}
+        if(String.isBlank(stored) || !stored.contains(':') || !validFormat(pin)){return false;}
         String salt=stored.substringBefore(':'),expected=stored.substringAfter(':');
         String actual=EncodingUtil.convertToHex(Crypto.generateDigest('SHA-256',Blob.valueOf(salt+':'+pin)));
         if(actual.length()!=expected.length()){return false;}
@@ -42,8 +46,8 @@ public with sharing class HR_PinService implements HR_ITriggerHandler {
     public static void resetDemoPins(Map<Id,String> pins){reset(pins,true);}
     private static void reset(Map<Id,String> pins,Boolean demo) {
         if (!FeatureManagement.checkPermission('HR_Manage_Enterprise') || pins==null || pins.isEmpty() || pins.containsKey(null)) {throw HR_Operations.problem(System.Label.HR_ASI_ERR_PIN);}
-        Set<Id> ids=pins.keySet(); Integer maximum=HR_PayrollData.amount('PinMaxLength'),minimum=HR_PayrollData.amount('PinMinLength');
-        for(String pin:pins.values()){if(String.isBlank(pin) || !Pattern.matches('[0-9]+',pin) || pin.length()>maximum || (!demo && pin.length()<minimum)){throw HR_Operations.problem(System.Label.HR_ASI_ERR_PIN);}}
+        Set<Id> ids=pins.keySet();
+        for(String pin:pins.values()){if(!validFormat(pin)){throw HR_Operations.problem(System.Label.HR_ASI_ERR_PIN);}}
         if(new Set<String>(pins.values()).size()!=pins.size()){throw HR_Operations.problem(System.Label.HR_ASI_ERR_DUP_PIN);}
         List<SObject> staff=HR_DynamicSelector.lockRows('PinResetBatch',new Map<String,Object>{'ids'=>ids});
         if (staff.size()!=ids.size()) {throw HR_Operations.problem(System.Label.HR_ASI_ERR_PIN);}
@@ -114,7 +118,7 @@ public with sharing class HR_PinService implements HR_ITriggerHandler {
         List<SObject> staff=HR_DynamicSelector.executeQuery('ApprovalOrg',new Map<String,Object>{'ids'=>new Set<Id>{employeeId}});if(staff.isEmpty()){return false;}return verifyControl(controls[0].Id,pin,HR_PolicyService.policy('PolicyTimes',HR_PolicyService.siteCountry(((HR_Employee__c)staff[0]).HR_Branch__c)).HR_Max_Pin_Failures__c.intValue());
     }
     private static Boolean verifyControl(Id controlId,String pin,Integer maximum){allowedFailures=maximum;
-        try {checking=controlId;proof=Blob.valueOf(pin!=null && pin.length()<=HR_PayrollData.amount('PinMaxLength')?pin:'');accepted=false;employeeLocked=false;
+        try {checking=controlId;proof=Blob.valueOf(validFormat(pin)?pin:'');accepted=false;employeeLocked=false;
             HR_Operations.save(new HR_Pin_Control__c(Id=checking),System.Label.HR_ASI_ERR_PIN);return accepted;
         } finally {checking=null;proof=null;accepted=false;allowedFailures=null;}
     }

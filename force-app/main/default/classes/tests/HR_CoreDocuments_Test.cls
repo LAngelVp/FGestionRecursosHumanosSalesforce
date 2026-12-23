@@ -11,6 +11,9 @@
         HR_Operations.save(new HR_Employee__c(Id=employee,HR_Email__c=null),System.Label.HR_CORE_ERR_DATA);try{HR_CoreDocuments.issue(employee,null,'assets',false,true);Assert.fail();}catch(AuraHandledException denied){Assert.areEqual(System.Label.HR_CORE_ERR_MAIL,denied.getMessage());}
     }
     @isTest static void teamScopeAndSalaryFlsAreNotClientOptions(){User leader=HR_TestDataFactory.minimumUser();HR_TestDataFactory.grantPersona(leader,'HR_Gerente_PS');List<HR_Employee__c> staff;System.runAs(new User(Id=UserInfo.getUserId())){staff=HR_TestDataFactory.coreStaff(3,leader.Id);}
-        System.runAs(leader){try{HR_CoreDocuments.issue(staff[1].Id,null,'letter',true,false);Assert.fail();}catch(AuraHandledException denied){Assert.areEqual(System.Label.HR_CORE_ERR_ACCESS,denied.getMessage());}
-            try{HR_CoreDocuments.issue(staff[2].Id,null,'assets',false,false);Assert.fail();}catch(AuraHandledException denied){Assert.isNotNull(denied.getMessage());}Assert.areEqual(0,Limits.getEmailInvocations());}}
+        System.runAs(leader){Assert.areEqual(staff[1].Id,HR_CoreDocuments.employee(staff[1].Id).Id);Assert.isFalse(HR_Employee__c.HR_Current_Salary__c.getDescribe().isAccessible());try{HR_CoreDocuments.issue(staff[1].Id,null,'letter',true,false);Assert.fail();}catch(AuraHandledException denied){Assert.areEqual(System.Label.HR_CORE_ERR_ACCESS,denied.getMessage());}
+            try{HR_CoreDocuments.issue(staff[2].Id,null,'assets',false,false);Assert.fail();}catch(AuraHandledException denied){Assert.isNotNull(denied.getMessage());}Assert.areEqual(0,Limits.getEmailInvocations());}
+        System.runAs(new User(Id=UserInfo.getUserId())){HR_Operations.save(new HR_Employee__c(Id=staff[1].Id,HR_Manager__c=staff[2].Id),System.Label.HR_CORE_ERR_DATA);}
+        System.runAs(leader){Assert.areEqual(1,HR_TestDataFactory.byIds(HR_Employee__c.SObjectType,new Set<Id>{staff[1].Id},new List<Schema.SObjectField>()).size());
+            try{HR_CoreDocuments.issue(staff[1].Id,null,'letter',true,true);Assert.fail();}catch(AuraHandledException denied){Assert.areEqual(System.Label.HR_EMP_ERR_MAIL,denied.getMessage());}Assert.areEqual(0,Limits.getEmailInvocations());}}
 }

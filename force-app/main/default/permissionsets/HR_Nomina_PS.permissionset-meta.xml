@@ -723,6 +723,7 @@
     <fieldPermissions><editable>false</editable><field>HR_Attendance_Log__c.HR_Overtime_Status__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>HR_Paid_Work__c.HR_Key__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Company_Address__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Sender_Email__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Company_Legal_Name__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Company_Tax_ID__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Employer_Registration__c</field><readable>true</readable></fieldPermissions>

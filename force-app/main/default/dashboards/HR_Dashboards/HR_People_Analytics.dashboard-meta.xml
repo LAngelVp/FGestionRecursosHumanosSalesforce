@@ -29,19 +29,13 @@
         </dashboardGridComponents>
         <dashboardGridComponents>
             <dashboardComponent>
-                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
+                <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <chartAxisRange>Auto</chartAxisRange>
-                <chartSummary>
-                    <aggregate>Average</aggregate>
-                    <axisBinding>y</axisBinding>
-                    <column>HR_Attendance_Log__c$HR_Absence_Rate__c</column>
-                </chartSummary>
                 <componentType>Bar</componentType>
-                <groupingColumn>HR_Attendance_Log__c$HR_Date__c</groupingColumn>
                 <legendPosition>Bottom</legendPosition>
-                <report>HR_Analytics/HR_Recorded_Absence</report>
+                <report>HR_Analytics/HR_Active_Department</report>
                 <sortBy>RowLabelAscending</sortBy>
-                <title>Ausentismo registrado</title>
+                <title>Plantilla activa por departamento</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
             <colSpan>6</colSpan>
@@ -51,19 +45,13 @@
         </dashboardGridComponents>
         <dashboardGridComponents>
             <dashboardComponent>
-                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
+                <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
                 <chartAxisRange>Auto</chartAxisRange>
-                <chartSummary>
-                    <aggregate>Sum</aggregate>
-                    <axisBinding>y</axisBinding>
-                    <column>HR_Payroll_Receipt__c$HR_Recognized_Cost__c</column>
-                </chartSummary>
                 <componentType>Bar</componentType>
-                <groupingColumn>HR_Payroll_Receipt__c$HR_Department__c</groupingColumn>
                 <legendPosition>Bottom</legendPosition>
-                <report>HR_Analytics/HR_Department_Cost</report>
+                <report>HR_Analytics/HR_Active_Branch</report>
                 <sortBy>RowLabelAscending</sortBy>
-                <title>Coste por departamento</title>
+                <title>Plantilla activa por sucursal</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
             <colSpan>6</colSpan>
@@ -114,6 +102,22 @@
             <columnIndex>0</columnIndex>
             <rowIndex>8</rowIndex>
             <rowSpan>4</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>true</autoselectColumnsFromReport><chartAxisRange>Auto</chartAxisRange><componentType>Bar</componentType>
+                <legendPosition>Bottom</legendPosition><report>HR_Analytics/HR_Service_Status</report><sortBy>RowLabelAscending</sortBy>
+                <title>Solicitudes RH por estado</title><useReportChart>false</useReportChart>
+            </dashboardComponent>
+            <colSpan>6</colSpan><columnIndex>6</columnIndex><rowIndex>8</rowIndex><rowSpan>4</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>true</autoselectColumnsFromReport><chartAxisRange>Auto</chartAxisRange><componentType>Bar</componentType>
+                <legendPosition>Bottom</legendPosition><report>HR_Analytics/HR_Assigned_Assets</report><sortBy>RowLabelAscending</sortBy>
+                <title>Activos asignados por categoría</title><useReportChart>false</useReportChart>
+            </dashboardComponent>
+            <colSpan>6</colSpan><columnIndex>0</columnIndex><rowIndex>12</rowIndex><rowSpan>4</rowSpan>
         </dashboardGridComponents>
         <numberOfColumns>12</numberOfColumns>
         <rowHeight>100</rowHeight>

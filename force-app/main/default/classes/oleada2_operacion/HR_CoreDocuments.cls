@@ -34,12 +34,13 @@ public with sharing class HR_CoreDocuments {
         Boolean letter=kind=='letter';PageReference page=letter?Page.HR_EmploymentLetterPDF:Page.HR_AssetReceiptPDF;
         page.getParameters().put('id',String.valueOf(employeeId));page.getParameters().put('salary',String.valueOf(includeSalary==true));
         Blob content=Test.isRunningTest()?testPdf:page.getContentAsPDF();if(content==null || content.size()==0){throw HR_Operations.problem(System.Label.HR_CORE_ERR_MAIL);}
+        subject=employee(employeeId);if(includeSalary==true){salary(employeeId);}
         String title=letter?System.Label.HR_CORE_HDR_LETTER:System.Label.HR_CORE_HDR_RECEIPT;
         Savepoint checkpoint=Database.setSavepoint();try{
             String download;
-            if(email){subject=employee(employeeId);if(String.isBlank(subject.HR_Email__c)){throw HR_Operations.problem(System.Label.HR_CORE_ERR_MAIL);}
+            if(email){if(String.isBlank(subject.HR_Email__c)){throw HR_Operations.problem(System.Label.HR_CORE_ERR_MAIL);}
                 Messaging.EmailFileAttachment attachment=new Messaging.EmailFileAttachment();attachment.setFileName(title+'.pdf');attachment.setContentType('application/pdf');attachment.setBody(content);
-                Messaging.SingleEmailMessage mail=HR_TeamOperations.email(subject,title);mail.setPlainTextBody(System.Label.HR_CORE_MSG_BODY);mail.setFileAttachments(new List<Messaging.EmailFileAttachment>{attachment});HR_TeamOperations.send(mail);
+                Messaging.SingleEmailMessage mail=HR_TeamOperations.email(subject,title);mail.setPlainTextBody(System.Label.HR_CORE_MSG_BODY);mail.setFileAttachments(new List<Messaging.EmailFileAttachment>{attachment});HR_TeamOperations.sendDocument(mail,subject);
             }else{
                 ContentVersion file=new ContentVersion(Title=title,PathOnClient=title+'.pdf',VersionData=content,SharingPrivacy='P');HR_Operations.save(file,System.Label.HR_CORE_ERR_MAIL);
                 download=HR_ConfigService.getText('PdfDownloadPath')+file.Id;

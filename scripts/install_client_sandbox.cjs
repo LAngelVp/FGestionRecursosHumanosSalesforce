@@ -102,4 +102,4 @@ async function install(args, sf, log=console.log) {
 }
 
 if(require.main===module) install(process.argv.slice(2)).catch(error=>{console.error(error.message);process.exitCode=1;});
-module.exports={install,options};
+module.exports={install,options,runner};

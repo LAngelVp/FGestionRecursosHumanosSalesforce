@@ -650,6 +650,7 @@
     <fieldPermissions><editable>true</editable><field>HR_Attendance_Log__c.HR_Overtime_Hours__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>HR_Attendance_Log__c.HR_Overtime_Status__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Company_Address__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Sender_Email__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Company_Legal_Name__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Company_Tax_ID__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>false</editable><field>HR_Policy_Config__c.HR_Employer_Registration__c</field><readable>true</readable></fieldPermissions>
@@ -672,11 +673,10 @@
     <fieldPermissions><editable>false</editable><field>HR_Company_Policy__c.HR_Is_Mandatory__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>false</editable><field>HR_Company_Policy__c.HR_Is_Active__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>false</editable><field>HR_Company_Policy__c.HR_Summary__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>true</editable><field>HR_Policy_Ack__c.HR_Employee__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>HR_Policy_Ack__c.HR_Key__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>HR_Policy_Ack__c.HR_Accepted_At__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>HR_Policy_Ack__c.HR_Accepted_By__c</field><readable>true</readable></fieldPermissions>
-    <fieldPermissions><editable>false</editable><field>HR_Policy_Ack__c.HR_Method__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Employee_Policy_Ack__c.HR_Key__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Employee_Policy_Ack__c.HR_Accepted_By__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Employee_Policy_Ack__c.HR_Accepted_At__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>HR_Employee_Policy_Ack__c.HR_Method__c</field><readable>true</readable></fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Autoservicio de RH</label>
     <objectPermissions>
@@ -805,7 +805,8 @@
     <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Holiday__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Service_Request__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Company_Policy__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
-    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Policy_Ack__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>false</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Policy_Ack__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>HR_Employee_Policy_Ack__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <pageAccesses>
         <apexPage>HR_LeaveRequestPDF</apexPage>
         <enabled>true</enabled>

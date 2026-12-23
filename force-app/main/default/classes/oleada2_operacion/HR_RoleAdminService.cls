@@ -45,6 +45,20 @@ public with sharing class HR_RoleAdminService {
     public static Boolean changeCatalogue(Id userId,String roleKey,Boolean enabled,Boolean core){
         authorize();if(userId==null || userId.getSObjectType()!=User.SObjectType || enabled==null){throw invalid();}
         PermissionSet role=managed(core).get(roleKey);if(role==null){throw invalid();}if(!enabled && userId==UserInfo.getUserId() && role.Name==Managed.HR_Admin_PS.name()){throw HR_Operations.problem(System.Label.HR_ORG_ERR_SELF_ROLE);}
+        if(role.Name!=Managed.HR_Admin_PS.name()){return applyRole(userId,role,enabled);}
+        Savepoint checkpoint=Database.setSavepoint();try{Boolean changed=applyRole(userId,role,enabled);syncCompliance(role.Id);return changed;}
+        catch(Exception failure){Database.rollback(checkpoint);throw failure;}finally{Database.releaseSavepoint(checkpoint);}
+    }
+    public static Integer syncComplianceAdmins(){authorize();return syncCompliance(managed(true).get('admin').Id);}
+    private static Integer syncCompliance(Id roleId){
+        Map<String,Object> settings=HR_PolicyService.settings('AckPrincipals');List<SObject> groups=HR_DynamicSelector.executeQuery('HiringQueues',new Map<String,Object>{'names'=>new Set<String>{(String)settings.get('readers')},'kind'=>settings.get('groupType')});
+        if(groups.size()!=1){throw invalid();}Id groupId=groups[0].Id;Set<Id> admins=new Set<Id>();
+        for(SObject item:HR_ServiceRequestService.window('AckAdminAssignments',new Map<String,Object>{'role'=>roleId,'active'=>true,'empty'=>null})){admins.add(((PermissionSetAssignment)item).AssigneeId);}
+        List<SObject> revoke=new List<SObject>();for(SObject item:HR_ServiceRequestService.window('AckAdminMembers',new Map<String,Object>{'team'=>groupId})){if(!admins.remove(((GroupMember)item).UserOrGroupId)){revoke.add(item);}}
+        List<GroupMember> grant=new List<GroupMember>();for(Id assignee:admins){grant.add(new GroupMember(GroupId=groupId,UserOrGroupId=assignee));}
+        if(!revoke.isEmpty()){Database.delete(revoke,true,AccessLevel.USER_MODE);}if(!grant.isEmpty()){Database.insert(grant,true,AccessLevel.USER_MODE);}return revoke.size()+grant.size();
+    }
+    private static Boolean applyRole(Id userId,PermissionSet role,Boolean enabled){
         List<SObject> people=HR_DynamicSelector.executeQuery('CCTargetUser',new Map<String,Object>{'target'=>userId,'active'=>true});if(people.isEmpty() || ((User)people[0]).UserType!=kind(isGuestSet(role.Name))){throw invalid();}
         List<SObject> found=assignments(new Set<Id>{userId},new Set<Id>{role.Id});if(found.size()>1){throw invalid();}PermissionSetAssignment existing=found.isEmpty()?null:(PermissionSetAssignment)found[0];
         if((enabled && existing!=null && existing.IsActive) || (!enabled && existing==null)){return false;}

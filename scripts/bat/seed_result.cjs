@@ -29,7 +29,14 @@ function summarize(envelope) {
 }
 
 if (require.main === module) {
-    try {const result=summarize(JSON.parse(fs.readFileSync(0,'utf8')));console.log(result.text);process.exitCode=result.ok?0:1;}
+    try {const envelope=JSON.parse(fs.readFileSync(0,'utf8'));
+        if(process.argv[2]==='--ack-history'){
+            const result=envelope.result,markers=[...String(result?.logs||'').matchAll(/\|USER_DEBUG\|\[\d+\]\|INFO\|HR10_ARCHIVE_COUNT=(\d+);COMPLETE=(true|false)\r?$/gm)];
+            if(envelope.status!==0||result?.compiled!==true||result.success!==true||markers.length!==1)throw Error();
+            console.log(`Acuses historicos visibles: ${markers[0][2]==='true'?'':'al menos '}${markers[0][1]}. Sin escrituras.`);
+        }else if(process.argv[2]==='--ack-admins'){
+            const result=envelope.result;if(envelope.status!==0||result?.compiled!==true||result.success!==true||!/^.*\|USER_DEBUG\|\[\d+\]\|INFO\|HR10_ADMINS_VERIFIED\r?$/m.test(result.logs||''))throw Error();console.log('Grupo de cumplimiento verificado.');
+        }else{const result=summarize(envelope);console.log(result.text);process.exitCode=result.ok?0:1;}}
     catch {console.error('Seed no completado. Respuesta no verificable.');process.exitCode=1;}
 }
 module.exports = {summarize};

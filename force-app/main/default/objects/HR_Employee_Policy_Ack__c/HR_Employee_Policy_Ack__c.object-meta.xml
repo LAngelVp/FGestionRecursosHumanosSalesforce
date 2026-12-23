@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <enableReports>true</enableReports>
+    <externalSharingModel>Private</externalSharingModel>
+    <label>Acuse por empleado</label>
+    <nameField><displayFormat>EPA-{000000}</displayFormat><label>Acuse por empleado</label><type>AutoNumber</type></nameField>
+    <pluralLabel>Acuses por empleado</pluralLabel>
+    <sharingModel>Private</sharingModel>
+</CustomObject>

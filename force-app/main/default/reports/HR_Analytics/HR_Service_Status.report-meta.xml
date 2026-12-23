@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns><field>HR_Service_Request__c$Name</field></columns>
+    <description>Solicitudes RH visibles en cada estado del proceso.</description><format>Summary</format>
+    <groupingsDown><dateGranularity>Day</dateGranularity><field>HR_Service_Request__c$HR_Status__c</field><sortOrder>Asc</sortOrder></groupingsDown>
+    <name>Solicitudes RH por estado</name><reportType>HR_Service_Analytics__c</reportType><scope>organization</scope>
+    <showDetails>false</showDetails><showGrandTotal>true</showGrandTotal><showSubTotals>true</showSubTotals>
+</Report>

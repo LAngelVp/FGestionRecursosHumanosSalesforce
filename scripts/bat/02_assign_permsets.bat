@@ -9,7 +9,8 @@ for %%P in (HR_Admin_PS HR_Nomina_PS HR_Gerente_PS HR_Empleado_PS) do (
   call :ensure %%P
   if errorlevel 1 exit /b 1
 )
-exit /b 0
+call sf apex run --file scripts/apex/sync_ack_admins.apex -o ScrathPracticas --json 2>nul | node "%~dp0seed_result.cjs" --ack-admins
+exit /b %errorlevel%
 
 :ensure
 call :active %~1

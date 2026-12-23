@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns><field>HR_Asset_Assignment__c$HR_Status__c</field></columns>
+    <description>Resguardos con estado asignado, agrupados por categoría de activo.</description>
+    <filter><criteriaItems><column>HR_Asset_Assignment__c$HR_Status__c</column><operator>equals</operator><value>Asignado</value></criteriaItems></filter>
+    <format>Summary</format>
+    <groupingsDown><dateGranularity>Day</dateGranularity><field>HR_Asset_Assignment__c$HR_Category__c</field><sortOrder>Asc</sortOrder></groupingsDown>
+    <name>Activos asignados por categoría</name><reportType>HR_Asset_Analytics__c</reportType><scope>organization</scope>
+    <showDetails>false</showDetails><showGrandTotal>true</showGrandTotal><showSubTotals>true</showSubTotals>
+</Report>

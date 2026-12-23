@@ -20,14 +20,15 @@ import shiftError from '@salesforce/label/c.HR_ORG_ERR_SHIFT';
 
 const text = (type,minLength,maxLength,expression,message=format) => ({type,minLength,maxLength,pattern:expression.source,message});
 export const rules = {
-    person:text('text',2,80,/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ'\s.\-]{2,80}$/,nameError),
+    person:text('text',2,80,/^[\p{L}\p{M}'\u2019 .\-]{2,80}$/u,nameError),
     code:text('text',2,40,/^[A-Za-z0-9_\-]{2,40}$/,codeError),
     email:text('email',3,80,/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,emailError),
     phone:text('tel',10,15,/^[0-9+\-\s\(\)]{10,15}$/,phoneError),
     rfc:{...text('text',12,13,/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/,rfcError),upper:true},
     curp:{...text('text',18,18,/^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/),upper:true},
     nss:text('text',11,11,/^\d{11}$/),postal:text('text',5,5,/^\d{5}$/),bank:text('text',10,18,/^\d{10,18}$/),
-    pin:text('password',4,8,/^\d{4,8}$/,pinError),url:text('url',1,255,/^https?:\/\/[^\s\/$.?#][^\s]*$/,urlError),
+    internationalId:text('text',1,80,/^[A-Za-z0-9]+(?:[ \-][A-Za-z0-9]+)*$/),
+    pin:text('password',6,8,/^\d{6,8}$/,pinError),url:text('url',1,255,/^https?:\/\/[^\s\/$.?#][^\s]*$/,urlError),
     country:{...text('text',2,5,/^[A-Z]{2,5}$/),upper:true}, search:{type:'search',maxLength:80},
     device:{type:'text',minLength:2,maxLength:80},token:text('password',64,64,/^[0-9A-Fa-f]{64}$/),
     reason:{type:'textarea',minLength:10,maxLength:2000,required:true},note:{type:'textarea',maxLength:2000},
@@ -42,6 +43,9 @@ const fieldKinds = {
     Overall_Score:'score',Self_Score:'score',Manager_Score:'score',Score:'score',Geo_Location__Latitude__s:'latitude',Geo_Location__Longitude__s:'longitude'
 };
 const ids = name => name?.replace(/^HR_/,'').replace(/__c$/,'');
+const regionalKinds=new Set(['rfc','curp','nss','postal']);
+const countrySpecific=name=>regionalKinds.has(fieldKinds[ids(name)]);
+const localRule=(kind,country)=>regionalKinds.has(kind)&&country?.trim().toUpperCase()!=='MX'?rules.internationalId:rules[kind];
 const msg = (label,...args) => label.replace(/\{(\d+)\}/g,(_,index)=>String(args[Number(index)]));
 const blank = value => value == null || typeof value==='string' && !value.trim() || Array.isArray(value) && !value.length;
 export const messages = {required,format,order,payment,birth,bounds};
@@ -58,7 +62,7 @@ export function fieldRule(name,meta={},options={}){
     }else if(type==='Date')rule={type:'date'};
     else if(type==='TextArea'||type==='LongTextArea')rule={type:'textarea',maxLength:meta.length};
     else if(['String','Text','Email','Phone','Url','URL'].includes(type)||name==='Name')rule={type:'text',maxLength:meta.length||80};
-    const semantic=rules[kind]||(type==='Email'?rules.email:type==='Phone'?rules.phone:['Url','URL'].includes(type)?rules.url:null);
+    const semantic=localRule(kind,options.country)||(type==='Email'?rules.email:type==='Phone'?rules.phone:['Url','URL'].includes(type)?rules.url:null);
     if(semantic){const ceiling=rule.max;rule={...rule,...semantic};if(ceiling!=null&&rule.max!=null)rule.max=Math.min(ceiling,rule.max);}
     if(meta.length&&rule.maxLength)rule.maxLength=Math.min(meta.length,rule.maxLength);
     rule={...rule,required:Boolean(meta.required),label:meta.label,...options};
@@ -81,8 +85,8 @@ export function inputProps(rule){
 
 export function normalize(value,rule){return rule.upper&&typeof value==='string'?value.trim().toUpperCase():value;}
 export const controlProps={...Object.fromEntries(Object.entries(rules).map(([key,rule])=>[key,inputProps(rule)])),choice:{messageWhenValueMissing:required}};
-export function describeInputs(names,metadata={},initial={},requiredNames=[],editing=false){
-    return names.filter(name=>metadata[name]?.[editing?'updateable':'createable']).map(name=>{const meta=metadata[name],rule=fieldRule(name,meta,{required:requiredNames.includes(name)||meta.required});return {name,label:meta.label,value:initial[name],needed:rule.required,area:rule.type==='textarea',input:!['native','textarea'].includes(rule.type),props:inputProps(rule)};});
+export function describeInputs(names,metadata={},initial={},requiredNames=[],editing=false,country){
+    return names.filter(name=>metadata[name]?.[editing?'updateable':'createable']).map(name=>{const meta=metadata[name],rule=fieldRule(name,meta,{country,required:requiredNames.includes(name)||meta.required});return {name,label:meta.label,value:initial[name],needed:rule.required,area:rule.type==='textarea',input:!['native','textarea'].includes(rule.type),props:inputProps(rule)};});
 }
 export function readInputs(container,lds={}){const values={...lds};for(const input of container.querySelectorAll('[data-field]')){if(!input.disabled){const raw=input.value;values[input.dataset.field]=blank(raw)?null:input.type==='number'?Number(raw):raw;}}return values;}
 export function validFile(file,maximum,extensions){return Boolean(file&&maximum>0&&file.size>0&&file.size<=maximum&&extensions.some(ext=>file.name.toLowerCase().endsWith(ext)));}
@@ -99,10 +103,10 @@ export function issue(value,rule){
     }else{
         const size=rule.type==='password'?string.length:string.trim().length;
         if(size<(rule.minLength||0)||rule.maxLength!=null&&string.length>rule.maxLength)return msg(length,rule.minLength||0,rule.maxLength);
-        if(rule.pattern&&!new RegExp(rule.pattern).test(string))return rule.message||format;
+        if(rule.pattern&&!new RegExp(rule.pattern,'u').test(string))return rule.message||format;
         if(rule.type==='url'){try{const url=new URL(string);if(!url.hostname||!['http:','https:'].includes(url.protocol))return urlError;}catch{return urlError;}}
         if(rule.type==='tel'&&!/\d/.test(string))return phoneError;
-        if(rule===rules.person||rule.message===nameError){if(!/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(string))return nameError;}
+        if(rule.message===nameError&&!/\p{L}/u.test(string))return nameError;
     }
     return '';
 }
@@ -121,12 +125,12 @@ export function recordErrors(values,today=localDay()){
 }
 
 const selector='lightning-input,lightning-textarea,lightning-input-field,lightning-combobox,lightning-radio-group,lightning-record-picker,lightning-input-location';
-export function validateContainer(root,{metadata={},values={},overrides={},onError,problemFor}={}){
+export function validateContainer(root,{metadata={},values={},country=values.HR_Country__c||values.HR_Country_Code__c,overrides={},onError,problemFor}={}){
     if(!root)return false;
     const controls=(root.matches?.(selector)?[root]:Array.from(root.querySelectorAll(selector))).filter(control=>!control.disabled&&!control.readOnly&&!control.closest?.('[hidden],.slds-hide'));
     const data={...values},entries=controls.map(control=>{
         const name=control.dataset?.field||control.fieldName||control.name;
-        const rule={...fieldRule(name,metadata[name]),...(rules[control.dataset?.rule]||{}),...overrides[name]};
+        const rule={...fieldRule(name,metadata[name],{country}),...(localRule(control.dataset?.rule,country)||{}),...overrides[name]};
         rule.required=Boolean(control.required||rule.required);if(rule.required&&rule.type==='textarea')rule.minLength=Math.max(10,rule.minLength||0);
         const raw=name&&Object.hasOwn(values,name)?values[name]:control.type==='file'?control.files?.[0]:control.type==='checkbox'?control.checked:control.value;
         const value=normalize(raw,rule);if(name){data[name]=value;if(Object.hasOwn(values,name))values[name]=value;}
@@ -142,4 +146,4 @@ export function validateContainer(root,{metadata={},values={},overrides={},onErr
     if(first){onError?.(firstMessage);first.focus?.();return false;}return true;
 }
 
-export const validation={fieldRule,rules,inputProps,messages,normalize,issue,recordErrors,validateContainer};
+export const validation={fieldRule,countrySpecific,rules,inputProps,messages,normalize,issue,recordErrors,validateContainer};

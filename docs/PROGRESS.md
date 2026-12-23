@@ -4,6 +4,18 @@ Destino exclusivo: `ScrathPracticas`. Un archivo presente no equivale a un compo
 
 Las fases anteriores conservan sus propios contadores históricos. El cierre de calidad sigue a la Suite Core HR comercial publicada en `022ee2af395c725c5efa4fbc0fcc4399fcb9f44b`. Sus gates se ejecutan sobre una revisión nueva.
 
+## Fase 10 | Prepiloto (CERRADA)
+
+Base publicada `610ec8cac0f65251b2decdb32df3518dfe3a665d`. El checkout y `ScrathPracticas` contienen avances de PIN 6–8, reglas por país, remitente organizativo, tablero Core, disciplina/Files y revalidación de constancias. La [especificación de Fase 10](specs/SPEC_FASE_10_PRE_PILOTO.md) distingue las revisiones de permisos:
+
+- Antes de retirar CRUD del detalle: 1769/1769 componentes, permisos 0, 177/177 Apex, mínimo individual 88 % y dos seeds sin escrituras. La API filtraba la jerarquía, pero el objeto seguía siendo legible directamente por las dos personas.
+- Con los permisos retirados: BAT 01 y 02 pasaron. BAT 03 terminó con código 100 en la creación legítima del primer acuse como empleado; el verificador no avanzó a BAT 05. No se restableció el permiso ni se usó acceso privilegiado para ocultar el fallo.
+- Con maestro empleado: esquema y servicio intermedios desplegados sin los permisos operativos candidatos (1782/1782). En pruebas, el registro propio/delegado funciona y el servicio filtra la jerarquía. El release ordinario se revirtió en BAT 01: 177 aprobadas de 178, una fila de acuse visible directamente para cada gerente fuera de equipo con acceso al expediente, antes y después del traslado. No hubo asignación, cobertura ni seed finales. Se encontró un histórico real visible, sin escribirlo ni migrarlo. UI local: 14/14.
+
+El candidato anterior fue reemplazado por un objeto independiente con OWD privado. Modelo verificado en dos APIs; despliegue **1810/1810**, permisos **0**, **181/181** pruebas, **61** clases con mínimo individual **90 %** y **21** triggers al **100 %**. Un histórico fue conciliado y la segunda pasada no escribió. No se generaron datos de estrés en esta fase.
+
+El cierre completo pasó BAT 01/02/03/05/05 en `ScrathPracticas`, con **85 %** de cobertura de la org y `Presentacion verificada sin escrituras.` en ambas pasadas de seed. UI **14/14**, auditoría SLDS independiente y documentación verificadas. No se acredita recepción de correo externo ni una instalación en un suscriptor con namespace.
+
 ## Refactorización visual LWC | CERRADA
 
 Base publicada: `bfb8b9f82322d3b0dac8575d845564d6b961f3b1`. El [sistema visual compartido](../force-app/main/default/lwc/hrDesignSystem/hrDesignSystem.css) es un módulo CSS nativo, no otra pantalla. Los 37 bundles anteriores lo importan; las seis fichas siguen delegando su vista en `hrRecordWorkspace`. Formación separa metadatos, cupo e inscripción; Configuración reúne el país en el encabezado y las acciones en una barra; Autoservicio reúne perfil e indicadores. Las consolas opcionales, formularios y el modal usan el mismo espaciado. No se modificaron backend, Custom Labels, wire adapters, reglas de validación ni `wizard.js`.

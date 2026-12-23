@@ -9,7 +9,20 @@
         try{HR_AttendanceService.kiosk(pin,null,19.43,-99.13);Assert.fail();}catch(AuraHandledException failure){Assert.areEqual(System.Label.HR_ASI_ERR_BRANCH,failure.getMessage());}
         try{HR_AttendanceService.kiosk(pin,site.Id,20,-99);Assert.fail();}catch(AuraHandledException failure){Assert.areEqual(System.Label.HR_ASI_ERR_GEO,failure.getMessage());}
         try{HR_AttendanceService.kiosk(pin,site.Id,null,null);Assert.fail();}catch(AuraHandledException failure){Assert.areEqual(System.Label.HR_ASI_ERR_GEO,failure.getMessage());}Test.stopTest();
-        try{HR_PinService.resetDemo(employee,'1234');Assert.fail();}catch(HR_Exception failure){Assert.areEqual(System.Label.HR_GEN_ERR_CONFIG,failure.getMessage());}
+        try{HR_PinService.resetDemo(employee,'1234');Assert.fail();}catch(AuraHandledException failure){Assert.areEqual(System.Label.HR_ASI_ERR_PIN,failure.getMessage());}
+        try{HR_PinService.resetDemo(employee,pin);Assert.fail();}catch(HR_Exception failure){Assert.areEqual(System.Label.HR_GEN_ERR_CONFIG,failure.getMessage());}
+    }
+    @isTest static void enforcesSixToEightDigitsIncludingLeadingZero(){
+        Id employee=HR_TestDataFactory.activeEmployee(UserInfo.getUserId(),null,UserInfo.getUserId()).Id;
+        Assert.areEqual(6,HR_PayrollData.amount('PinMinLength'));Assert.areEqual(8,HR_PayrollData.amount('PinMaxLength'));
+        for(String value:new List<String>{'012345','0123456','01234567'}){
+            HR_PinService.resetPin(employee,value);Assert.isTrue(HR_PinService.verify(employee,value));
+        }
+        for(String value:new List<String>{'01234','012345678','12345A'}){
+            try{HR_PinService.resetPin(employee,value);Assert.fail();}catch(AuraHandledException failure){Assert.areEqual(System.Label.HR_ASI_ERR_PIN,failure.getMessage());}
+            Assert.isNull(HR_PinService.lookupReference(value));Assert.isFalse(HR_PinService.verify(employee,value));
+        }
+        Assert.isTrue(HR_PinService.verify(employee,'01234567'));
     }
     @isTest static void employeeCannotResetOrReadVerifier(){User actor=HR_TestDataFactory.minimumUser();HR_TestDataFactory.grantPersona(actor,'HR_Empleado_PS');
         System.runAs(actor){Assert.isFalse(HR_Employee__c.HR_Pin_Hash__c.getDescribe().isAccessible());Assert.isFalse(HR_Pin_Control__c.HR_Verifier_Internal__c.getDescribe().isAccessible());

@@ -8,7 +8,8 @@
             Assert.areEqual(actId,HR_ServiceRequestService.acts(employee)[0].Id);HR_TestDataFactory.persist(new List<SObject>{new ContentVersion(Title='Prueba',PathOnClient='prueba.pdf',VersionData=HR_TestDataFactory.corePdf(),FirstPublishLocationId=actId)});
             Assert.areEqual(1,HR_DynamicSelector.executeQuery('CorePolicyLinks',new Map<String,Object>{'entry'=>actId}).size());}
         for(User actor:new List<User>{leader,worker}){System.runAs(actor){Assert.isFalse(HR_Disciplinary_Action__c.SObjectType.getDescribe().isAccessible());Assert.isFalse(HR_Disciplinary_Action__c.SObjectType.getDescribe().isDeletable());
-            try{HR_ServiceRequestService.acts(employee);Assert.fail();}catch(AuraHandledException denied){Assert.areEqual(System.Label.HR_CORE_ERR_ACCESS,denied.getMessage());}}}
+            try{HR_ServiceRequestService.acts(employee);Assert.fail();}catch(AuraHandledException denied){Assert.areEqual(System.Label.HR_CORE_ERR_ACCESS,denied.getMessage());}
+            Assert.isTrue(HR_DynamicSelector.executeQuery('CorePolicyLinks',new Map<String,Object>{'entry'=>actId}).isEmpty());}}
     }
     @isTest static void validatesDescriptionInBulk(){Id employee=HR_TestDataFactory.coreStaff(1,null)[0].Id;List<HR_Disciplinary_Action__c> rows=new List<HR_Disciplinary_Action__c>();
         for(Integer index=0;index<HR_TestDataFactory.BULK_SIZE;index++){rows.add(new HR_Disciplinary_Action__c(HR_Employee__c=employee,HR_Incident_Date__c=Date.today(),HR_Description__c='Caso '+index));}

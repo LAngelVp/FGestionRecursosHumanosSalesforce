@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Queue xmlns="http://soap.sforce.com/2006/04/metadata"><doesSendEmailToMembers>false</doesSendEmailToMembers><name>Custodia de acuses RH</name><queueSobject><sobjectType>HR_Employee_Policy_Ack__c</sobjectType></queueSobject></Queue>

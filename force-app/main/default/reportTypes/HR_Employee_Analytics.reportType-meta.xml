@@ -4,8 +4,10 @@
     <category>other</category>
     <deployed>true</deployed>
     <description>Indicadores RH sobre registros visibles del usuario.</description>
-    <label>Rotación de la cohorte inicial</label>
+    <label>Plantilla, rotación y antigüedad</label>
     <sections>
+        <columns><checkedByDefault>false</checkedByDefault><field>HR_Branch__c</field><table>HR_Employee__c</table></columns>
+        <columns><checkedByDefault>false</checkedByDefault><field>HR_Status__c</field><table>HR_Employee__c</table></columns>
         <columns>
             <checkedByDefault>true</checkedByDefault>
             <field>HR_Cohort_Exit__c</field>

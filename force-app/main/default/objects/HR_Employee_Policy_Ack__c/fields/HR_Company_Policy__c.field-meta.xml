@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HR_Company_Policy__c</fullName><deleteConstraint>Restrict</deleteConstraint><label>Política de empresa</label>
+    <referenceTo>HR_Company_Policy__c</referenceTo><relationshipLabel>Acuses por empleado</relationshipLabel>
+    <relationshipName>HR_BeneficiaryAcks</relationshipName><required>true</required><type>Lookup</type>
+</CustomField>

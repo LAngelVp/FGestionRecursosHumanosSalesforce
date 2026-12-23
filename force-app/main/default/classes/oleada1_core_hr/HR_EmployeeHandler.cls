@@ -1,17 +1,41 @@
 public with sharing class HR_EmployeeHandler implements HR_ITriggerHandler {
+    private static Id rebinding,oldLogin,newLogin;
+    public static void reassignIdentity(Id employeeId,Id expectedUser,Id replacement){
+        HR_PolicyService.authorize();AuraHandledException denied=HR_Operations.problem(System.Label.HR_EMP_ERR_IDENTITY_CHANGE);
+        if(employeeId==null || expectedUser==null || replacement==null || expectedUser==replacement || rebinding!=null){throw denied;}
+        Map<String,Object> technical=new Map<String,Object>{'profile'=>UserInfo.getProfileId(),'yes'=>true};
+        if(HR_DynamicSelector.executeQuery('IdentityFullReader',technical).isEmpty()){throw denied;}
+        if(expectedUser!=UserInfo.getUserId() && HR_DynamicSelector.executeQuery('IdentityFileProfile',technical).isEmpty()){
+            Set<Id> sets=new Map<Id,SObject>(HR_ServiceRequestService.window('IdentityFileSets',new Map<String,Object>{'yes'=>true,'no'=>false})).keySet();
+            if(sets.isEmpty() || HR_DynamicSelector.executeQuery('CCEffectiveGrant',new Map<String,Object>{'users'=>new Set<Id>{UserInfo.getUserId()},'sets'=>sets,'active'=>true}).isEmpty()){throw denied;}
+        }
+        transitionIdentity(employeeId,expectedUser,replacement);
+    }
+    @TestVisible private static void transitionIdentity(Id employeeId,Id expectedUser,Id replacement){
+        AuraHandledException denied=HR_Operations.problem(System.Label.HR_EMP_ERR_IDENTITY_CHANGE);
+        List<SObject> staff=HR_DynamicSelector.lockRows('IdentityEmployee',new Map<String,Object>{'employee'=>employeeId});
+        if(staff.size()!=1 || ((HR_Employee__c)staff[0]).HR_User__c!=expectedUser){throw denied;}
+        List<SObject> login=HR_DynamicSelector.executeQuery('IdentityLogin',new Map<String,Object>{'login'=>replacement,'yes'=>true});
+        if(login.size()!=1 || !HR_DynamicSelector.executeQuery('MyEmployee',new Map<String,Object>{'actor'=>replacement}).isEmpty()){throw denied;}
+        Map<String,Object> args=new Map<String,Object>{'employee'=>employeeId};
+        if(!HR_DynamicSelector.executeQuery('IdentityPayroll',args).isEmpty() || !HR_DynamicSelector.executeQuery('IdentityDispatches',args).isEmpty() || !HR_DynamicSelector.executeQuery('IdentityFiles',new Map<String,Object>{'employeeKey'=>String.valueOf(employeeId)}).isEmpty()){throw denied;}
+        rebinding=employeeId;oldLogin=expectedUser;newLogin=replacement;
+        try{HR_Operations.save(new HR_Employee__c(Id=employeeId,HR_User__c=replacement),System.Label.HR_EMP_ERR_IDENTITY_CHANGE);}finally{rebinding=null;oldLogin=null;newLogin=null;}
+    }
     public void execute(Map<String,Object> context) {
         handle((System.TriggerOperation) context.get('operation'), (List<SObject>) context.get('newRows'), (List<SObject>) context.get('oldRows'));
     }
 
     public void handle(System.TriggerOperation operation, List<SObject> newRows, List<SObject> oldRows) {
-        if(operation==System.TriggerOperation.BEFORE_INSERT){for(SObject row:newRows){HR_PinService.protectEmployee((HR_Employee__c)row,null);HR_EmployeeFiles.protectPhoto((HR_Employee__c)row,null);}return;}
+        if(operation==System.TriggerOperation.BEFORE_INSERT){for(SObject row:newRows){HR_Employee__c employee=(HR_Employee__c)row;employee.HR_User_Binding_Key__c=employee.HR_User__c==null?null:String.valueOf(employee.HR_User__c);HR_PinService.protectEmployee(employee,null);HR_EmployeeFiles.protectPhoto(employee,null);}return;}
         if (operation==System.TriggerOperation.BEFORE_UPDATE) {
             Map<Id,SObject> previousRows=new Map<Id,SObject>(oldRows);
             HR_OffboardingService.protectExits(newRows,previousRows);
             for (SObject entry : newRows) { HR_Employee__c employee=(HR_Employee__c)entry;Id previousUser=((HR_Employee__c)previousRows.get(employee.Id)).HR_User__c;
                 HR_PinService.protectEmployee(employee,(HR_Employee__c)previousRows.get(employee.Id));
                 HR_EmployeeFiles.protectPhoto(employee,(HR_Employee__c)previousRows.get(employee.Id));
-                if(previousUser!=null && previousUser!=employee.HR_User__c){employee.addError(System.Label.HR_EMP_ERR_IDENTITY_CHANGE);}
+                employee.HR_User_Binding_Key__c=employee.HR_User__c==null?null:String.valueOf(employee.HR_User__c);
+                if(previousUser!=null && previousUser!=employee.HR_User__c && !(employee.Id==rebinding && previousUser==oldLogin && employee.HR_User__c==newLogin)){employee.addError(System.Label.HR_EMP_ERR_IDENTITY_CHANGE);}
             }
             return;
         }
@@ -27,7 +51,7 @@ public with sharing class HR_EmployeeHandler implements HR_ITriggerHandler {
         Map<Id,SObject> previous = updating ? new Map<Id,SObject>(oldRows) : new Map<Id,SObject>();
         List<SObject> rows = deleting ? oldRows : newRows;
         List<Schema.SObjectField> tracked = new List<Schema.SObjectField>{HR_Employee__c.HR_Status__c,
-            HR_Employee__c.HR_Current_Salary__c, HR_Employee__c.HR_Bank_Account__c};
+            HR_Employee__c.HR_Current_Salary__c, HR_Employee__c.HR_Bank_Account__c,HR_Employee__c.HR_User__c,HR_Employee__c.HR_Manager__c};
         List<SObject> evidence = new List<SObject>();
         List<HR_Salary_History__c> history = new List<HR_Salary_History__c>();
         String action = HR_ConfigService.getText(actions.get(operation));

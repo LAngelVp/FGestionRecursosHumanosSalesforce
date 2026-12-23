@@ -114,7 +114,7 @@ for name,label,kind,arg in credit:field('Recurring_Deduction',name,label,kind,ar
 for name,label,kind,arg in [('Company_Legal_Name','Razón social','Text',160),('Company_Tax_ID','RFC de la empresa','Text',25),('Employer_Registration','Registro patronal IMSS','Text',60),('Company_Address','Domicilio fiscal','Text',255),('Expiry_Days','Avisos de vencimiento (días)','Text',80),('Overtime_Factor','Factor de pago de horas extra','Number',(5,2))]:field('Policy_Config',name,label,kind,arg)
 field('Leave_Request','Medical_Folio','Folio médico IMSS','Text',80)
 cfg('CommercialDefaults',{'expiry':'30,15,5','maxDays':366,'extraFactor':2,'medical':'Incapacidad','creditCode':'CRED','job':'RH Vencimientos','cron':'0 5 7 * * ?'})
-plan('F8Brand','Policy_Config','Id Key Company_Legal_Name Company_Tax_ID Employer_Registration Company_Address','HR_Key__c IN :keys',201);plan('F8Terms','Policy_Config','Id Key Expiry_Days Overtime_Factor','HR_Key__c IN :keys',201)
+plan('F8Brand','Policy_Config','Id Key Company_Legal_Name Company_Tax_ID Employer_Registration Company_Address Sender_Email','HR_Key__c IN :keys',201);plan('F8Terms','Policy_Config','Id Key Expiry_Days Overtime_Factor','HR_Key__c IN :keys',201)
 plan('F8Credits','Recurring_Deduction','Id Employee Type Calc_Mode Value Start_Date End_Date Remaining_Balance Is_Active','HR_Employee__c IN :ids AND HR_Is_Active__c = :active AND HR_Start_Date__c <= :endDate',1001)
 plan('F8PayrollMarks','Attendance_Log','Id Employee Date Check_Out Status Overtime_Hours Overtime_Status','HR_Employee__c IN :ids AND HR_Date__c >= :startDate AND HR_Date__c <= :endDate',5001)
 for role in ['Admin','Nomina','Gerente','Empleado']:
@@ -137,10 +137,7 @@ field('Kiosk_Device','Share_Level','Nivel interno de distribución','Number',(1,
 for name,label,kind,arg in [('Branch','Sucursal fija','Lookup',('Branch','KioskDevices')),('Token_Hash','Referencia de activación','Unique',128),('Is_Active','Activo','Checkbox',True),('Last_Seen','Último uso','DateTime',None),('Failures','Denegaciones recientes','Number',(5,0)),('Locked_Until','Bloqueo temporal','DateTime',None)]:field('Kiosk_Device',name,label,kind,arg)
 plan('F8Devices','Kiosk_Device','Id Name Branch Is_Active Last_Seen','',501,'Name ASC');plan('F8DeviceAdmin','Kiosk_Device','Id Name Branch Is_Active','Id = :entry',1)
 cfg('TabletTokenBytes','32');cfg('TabletSeenSeconds','60');cfg('TabletTimeFormat','HH:mm')
-pin_lifecycle=minidom.parse(str(BASE/'customMetadata/HR_System_Config.PinMaxLength.md-meta.xml'))
-pin_ceiling=next(pair.getElementsByTagName('value')[0].firstChild.nodeValue for pair in pin_lifecycle.getElementsByTagName('values') if pair.getElementsByTagName('field')[0].firstChild.nodeValue=='Numeric_Value__c')
-assert pin_ceiling.isdigit() and int(pin_ceiling)>0
-store('lwc/hrAttendanceKiosk/pinInput.js',f'export const pinInputLimit = {int(pin_ceiling)};\n')
+store('lwc/hrAttendanceKiosk/pinInput.js',"import { rules } from 'c/hrEnterpriseUi';\n\nexport const pinInputLimit = rules.pin.maxLength;\n")
 labels({'HR_ASI_HDR_DEVICES':'Dispositivos kiosko','HR_ASI_BTN_DEVICE':'Registrar tablet','HR_ASI_BTN_REVOKE':'Revocar dispositivo','HR_ASI_BTN_ENABLE':'Activar dispositivo','HR_ASI_BTN_PAIR':'Vincular tablet','HR_ASI_LBL_TOKEN':'Token de activación','HR_ASI_LBL_TABLET':'Nombre de la tablet','HR_ASI_MSG_PAIRED':'Tablet vinculada a su sucursal.','HR_ASI_MSG_ONCE':'Copie el token ahora. No volverá a mostrarse.','HR_ASI_BTN_COPY':'Copiar token','HR_ASI_BTN_FORGET':'Desvincular tablet','HR_ASI_ERR_DEVICE':'No se pudo validar la tablet o el marcaje. Consulte al operador.','HR_ASI_LBL_LAST_SEEN':'Último uso'})
 xml('permissionsets/HR_Kiosk_Guest_PS.permissionset-meta.xml','PermissionSet','<classAccesses>'+tag('apexClass','HR_PublicKioskService')+tag('enabled','true')+'</classAccesses>'+tag('hasActivationRequired','false')+tag('label','Acceso a la fachada del kiosko RH'))
 perm('Admin','Kiosk_Device','rce','Branch Is_Active Last_Seen','Branch Token_Hash Is_Active',classes=['HR_KioskDevices']);trigger('HR_DeviceTrigger','Kiosk_Device','HR_OperationGuard',['BEFORE_INSERT','BEFORE_UPDATE','BEFORE_DELETE']);

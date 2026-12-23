@@ -493,8 +493,11 @@
     <labels><fullName>HR_UX_ERR_EMAIL</fullName><language>es</language><protected>false</protected><shortDescription>Correo</shortDescription><value>Introduce un correo con usuario y dominio completos.</value></labels>
     <labels><fullName>HR_UX_ERR_PHONE</fullName><language>es</language><protected>false</protected><shortDescription>Teléfono</shortDescription><value>Usa de 10 a 15 caracteres: dígitos, espacios, paréntesis, signo más o guion.</value></labels>
     <labels><fullName>HR_UX_ERR_RFC</fullName><language>es</language><protected>false</protected><shortDescription>RFC</shortDescription><value>Introduce el RFC de 12 o 13 caracteres, con fecha y homoclave.</value></labels>
-    <labels><fullName>HR_UX_ERR_PIN</fullName><language>es</language><protected>false</protected><shortDescription>PIN</shortDescription><value>Introduce un PIN de 4 a 8 dígitos, sin espacios.</value></labels>
+    <labels><fullName>HR_UX_ERR_PIN</fullName><language>es</language><protected>false</protected><shortDescription>PIN</shortDescription><value>Introduce un PIN de 6 a 8 dígitos, sin espacios.</value></labels>
     <labels><fullName>HR_UX_ERR_URL</fullName><language>es</language><protected>false</protected><shortDescription>URL</shortDescription><value>Introduce una dirección completa que comience por http:// o https://.</value></labels>
     <labels><fullName>HR_UX_ERR_FIELD</fullName><language>es</language><protected>false</protected><shortDescription>Error de campo</shortDescription><value>{0}: {1}</value></labels>
     <labels><fullName>HR_UX_ERR_APPROVER</fullName><language>es</language><protected>false</protected><shortDescription>Identidad del aprobador</shortDescription><value>Selecciona un usuario o introduce un correo externo, no ambos.</value></labels>
+    <labels><fullName>HR_ORG_LBL_VERIFIED_SENDER</fullName><language>es</language><protected>false</protected><shortDescription>Remitente verificado</shortDescription><value>Org-Wide Email verificado</value></labels>
+    <labels><fullName>HR_ORG_LBL_DEFAULT_SENDER</fullName><language>es</language><protected>false</protected><shortDescription>Remitente por defecto</shortDescription><value>Remitente por defecto</value></labels>
+    <labels><fullName>HR_ORG_LBL_ACK_DATE</fullName><language>es</language><protected>false</protected><shortDescription>Fecha del acuse</shortDescription><value>Fecha de aceptación de la política</value></labels>
 </CustomLabels>

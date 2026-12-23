@@ -4,6 +4,8 @@
 
 ## Resumen ejecutivo
 
+**Alcance de este expediente:** las cifras de la base original describen las Fases 0 a 9. Consultar el [inventario del checkout](AS-IS.md) y la [evidencia de prepiloto](specs/SPEC_FASE_10_PRE_PILOTO.md) para el modelo posterior. `HR_Employee_Policy_Ack__c` ya es privado: incluso conservando el acceso al expediente, el gerente ajeno y el antiguo gerente obtuvieron cero acuses directamente en `USER_MODE`. El archivo administrativo se conservó.
+
 Producto nativo Lightning, API 68, Fases 0 a 9. `User` identifica al actor con licencia; el personal operativo puede existir sólo como `HR_Employee__c`. El líder opera sobre beneficiarios permitidos, nunca inicia sesión como ellos. Puede gestionar ciertas solicitudes y obtener acuses delegados; el PIN deja evidencia de la operación, no acredita firma electrónica cualificada ni habilita una sesión Salesforce. No se presupone que toda función ESS esté disponible a un empleado sin licencia. El alta, los contratos, el helpdesk y los documentos Core no requieren checador ni nómina.
 
 **Inventario medido en fuente:** 40 objetos de negocio, 6 tipos CMDT, 1 custom setting protegido, 415 campos XML (incluidos 2 en `ContentVersion`), 466 registros CMDT, 497 Custom Labels, 129 clases Apex (60 ejecutables, 4 interfaces, 64 suites y 1 fábrica), 130 métodos de prueba locales, 20 triggers, 5 Flows, 38 bundles LWC (37 consumidores y `hrDesignSystem`, biblioteca CSS sin pantalla) y 4 VF PDF. Ocho permission sets, nueve custom permissions, 24 tabs custom y 19 entradas en la app comercial. Hay 22 layouts, 22 compact layouts, 6 FlexiPages, 15 validation rules, 4 tipos de informe, 5 informes y 1 dashboard. Estos números son definiciones, no usuarios, registros de clientes ni capacidad certificada.

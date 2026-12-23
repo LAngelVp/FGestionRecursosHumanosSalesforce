@@ -21,7 +21,37 @@ public with sharing class HR_PolicyService implements HR_ITriggerHandler {
     public static HR_Policy_Config__c policy(String plan,String nation){String code=country(nation);return policies(plan,new Set<String>{code}).get(code);}
     public static Map<Id,String> sites(Set<Id> ids){Map<Id,String> result=new Map<Id,String>();if(!ids.isEmpty()){for(SObject row:HR_DynamicSelector.executeQuery('PolicySites',new Map<String,Object>{'ids'=>ids})){result.put(row.Id,country(((HR_Branch__c)row).HR_Country__c));}if(result.size()!=ids.size()){throw invalid();}}return result;}
     public static String siteCountry(Id branch){return branch==null?country(null):sites(new Set<Id>{branch}).get(branch);}
+    @AuraEnabled(cacheable=true) public static String validationCountry(Id branchId){return branchId==null?HR_VacationRuleService.primary():siteCountry(branchId);}
     public static void authorize(){if(!FeatureManagement.checkPermission('HR_Manage_Enterprise')){throw invalid();}}
+    @AuraEnabled public static List<SObject> acknowledgements(Id policyId,Id employeeId){
+        HR_CompanyPolicyService.published(policyId);
+        Set<Id> allowed=new Set<Id>();
+        if(FeatureManagement.checkPermission('HR_Manage_Enterprise')){
+            allowed.addAll(new Map<Id,SObject>(HR_ServiceRequestService.employees()).keySet());
+        }else{
+            List<SObject> team=HR_VacationService.beneficiaries();
+            allowed.addAll(new Map<Id,SObject>(team).keySet());
+            if(FeatureManagement.checkPermission('HR_Delegate_Leave')){allowed.remove(HR_Operations.identity().Id);}
+        }
+        if(employeeId!=null){allowed.retainAll(new Set<Id>{employeeId});}
+        if(allowed.isEmpty()){return new List<SObject>();}
+        return HR_ServiceRequestService.window('CoreAcks',new Map<String,Object>{'entry'=>policyId,'ids'=>allowed});
+    }
+    public static Id verifiedSenderId(String address){
+        if(String.isBlank(address)||!OrgWideEmailAddress.SObjectType.getDescribe().isAccessible()){return null;}
+        try{
+            List<SObject> matches=HR_DynamicSelector.executeQuery('CoreVerifiedSender',new Map<String,Object>{'address'=>address.trim(),'verified'=>true});
+            return senderMatch(address,matches);
+        }catch(HR_Exception unavailable){return null;}
+    }
+    @TestVisible private static Id senderMatch(String address,List<SObject> matches){
+        if(matches.size()!=1){return null;}
+        OrgWideEmailAddress sender=(OrgWideEmailAddress)matches[0];
+        return sender.IsVerified && address.trim().equalsIgnoreCase(sender.Address)?sender.Id:null;
+    }
+    @AuraEnabled(cacheable=true) public static Boolean hasVerifiedSender(String nation){
+        authorize();return verifiedSenderId(policy('F8Brand',nation).HR_Sender_Email__c)!=null;
+    }
     @AuraEnabled(cacheable=true) public static Map<String,Boolean> moduleFlags(){
         HR_Policy_Config__c row=policy('CoreModules',HR_VacationRuleService.primary());
         return new Map<String,Boolean>{'attendance'=>row.HR_Enable_Attendance_Module__c==true && FeatureManagement.checkPermission('HR_Use_Attendance_Module'),

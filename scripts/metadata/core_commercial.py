@@ -157,7 +157,7 @@ plan('Requests','Service_Request','Id Name Employee Request_Type Details Propose
 plan('PolicyList','Company_Policy','Id Name Version Category Publish_Date Is_Mandatory Is_Active Summary','HR_Is_Active__c = :active AND HR_Publish_Date__c <= :today',501,'HR_Publish_Date__c DESC')
 plan('Policy','Company_Policy','Id Name Version Is_Active Publish_Date','Id = :entry',1)
 plan('PolicyNames','Company_Policy','Id Name Version Is_Active Summary','Name IN :names',201)
-plan('Acks','Policy_Ack','Id Employee','HR_Company_Policy__c = :entry AND HR_Employee__c IN :ids',5001)
+plan('Acks','Employee_Policy_Ack','Id Employee Accepted_At Method','HR_Company_Policy__c = :entry AND HR_Employee__c IN :ids',5001)
 plan('Staff','Employee','Id Name First_Name Last_Name','HR_Status__c = :active',5001,'Name ASC')
 plan('Employee','Employee','Id First_Name Last_Name Email Hire_Date Position Department Branch Status','Id = :entry',1)
 plan('ActiveEmployee','Employee','Id','Id = :entry AND HR_Status__c = :active',1)
@@ -228,10 +228,14 @@ for role in ('Admin','Gerente','Empleado','Legal_Confidential','Nomina','Kiosk')
         tabs.update([*tab_defs,api('Asset_Assignment')])
         fields('Policy_Config',['Enable_Attendance_Module','Enable_Payroll_Module'],admin)
         fields('Asset_Assignment',['Commercial_Value','Condition'],admin)
+        crud('Employee_Policy_Ack','rc');fields('Employee_Policy_Ack',['Key','Accepted_By','Accepted_At','Method'],False)
     for tab in tabs:
         grant('tabSettings','tab',tab,tag('tab',tab)+tag('visibility','Visible'))
     for obj,(_,_,_,defs) in MODEL.items():
-        if not (admin or (legal and obj=='Disciplinary_Action') or (standard and obj in ('Company_Policy','Policy_Ack','Service_Request'))):
+        if obj=='Policy_Ack' and standard and not admin:
+            crud(obj,'')
+            continue
+        if not (admin or (legal and obj=='Disciplinary_Action') or (standard and obj in ('Company_Policy','Service_Request'))):
             continue
         rights={'Disciplinary_Action':'rce','Service_Request':'rce' if admin else 'rc','Company_Policy':'rce' if admin else 'r','Policy_Ack':'rc','Vacation_Policy_Rule':'rced'}[obj]
         crud(obj,rights)

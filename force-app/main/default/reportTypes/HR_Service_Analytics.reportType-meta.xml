@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ReportType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <baseObject>HR_Service_Request__c</baseObject><category>other</category><deployed>true</deployed>
+    <description>Estado de las solicitudes visibles para el lector, sin detalles de la solicitud.</description>
+    <label>Atención de solicitudes RH</label>
+    <sections>
+        <columns><checkedByDefault>true</checkedByDefault><field>Name</field><table>HR_Service_Request__c</table></columns>
+        <columns><checkedByDefault>true</checkedByDefault><field>HR_Status__c</field><table>HR_Service_Request__c</table></columns>
+        <masterLabel>Solicitudes RH</masterLabel>
+    </sections>
+</ReportType>

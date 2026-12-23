@@ -14,6 +14,9 @@ public with sharing class HR_Operations {
     @AuraEnabled(cacheable=true)
     public static HR_Employee__c identity() {
         List<SObject> rows = HR_DynamicSelector.executeQuery('MyEmployee', new Map<String,Object>{'actor' => UserInfo.getUserId()});
+        return singleIdentity(rows);
+    }
+    @TestVisible private static HR_Employee__c singleIdentity(List<SObject> rows){
         if (rows.isEmpty() || rows.size() != 1) { throw problem(System.Label.HR_GEN_ERR_IDENTITY); }
         return (HR_Employee__c) rows[0];
     }

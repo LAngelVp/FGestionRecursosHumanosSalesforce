@@ -36,9 +36,19 @@ test('all bundles: structurally balanced templates, footer-only actions, typed b
 });
 
 test('patterns work with HTML v semantics and preserve string identifiers',()=>{
-    for(const [key,good,bad] of [ ['person',"Ángela O'Neil",'R2'],['code','MX-A_2','A B'],['email','a@b.mx','a@b'],['phone','+52 5512345678','abcdef1234'],['rfc','abc0101011x2','ABC010101!!2'],['curp','ABCD010101HDFBCD09','a123'],['nss','01234567890','123'],['postal','01234','0123'],['bank','001234567890123456','123A'],['pin','0004','12 34'],['url','https://example.invalid/x','http://?'],['token','f'.repeat(64),'12345678'] ]){
+    for(const [key,good,bad] of [ ['person',"Ángela O'Neil",'R2'],['code','MX-A_2','A B'],['email','a@b.mx','a@b'],['phone','+52 5512345678','abcdef1234'],['rfc','abc0101011x2','ABC010101!!2'],['curp','ABCD010101HDFBCD09','a123'],['nss','01234567890','123'],['postal','01234','0123'],['bank','001234567890123456','123A'],['pin','000042','12 3456'],['url','https://example.invalid/x','http://?'],['token','f'.repeat(64),'12345678'] ]){
         const rule=domain.rules[key];assert.equal(domain.issue(good,rule),'',key);assert.ok(domain.issue(bad,rule),key);assert.ok(new RegExp(rule.pattern,'v').test(domain.normalize(good,rule)),key);}
     assert.ok(domain.issue('1'.repeat(9),domain.rules.pin));assert.equal(domain.normalize('00001234567',domain.rules.nss),'00001234567');assert.equal(domain.normalize('abc0101011x2',domain.rules.rfc),'ABC0101011X2');
+});
+
+test('kiosk and delegated modal accept precisely six to eight decimal digits',()=>{
+    const kiosk=load('hrAttendanceKiosk','pinInput.js',{rules:domain.rules});
+    const dialog=modal({confirmPin:true,prompt:'PIN',promptType:'password'});
+    assert.equal(kiosk.pinInputLimit,8);
+    for(const rule of [domain.rules.pin,dialog.promptRule]){
+        for(const size of [5,6,7,8,9])assert.equal(!domain.issue('0'.repeat(size),rule),size>=6&&size<=8);
+        for(const value of ['12 3456','ABCDEF','123456\n'])assert.ok(domain.issue(value,rule));
+    }
 });
 
 test('schema-derived types, FLS, lengths and numeric precision',()=>{
@@ -51,9 +61,39 @@ test('schema-derived types, FLS, lengths and numeric precision',()=>{
     assert.ok(domain.issue(0,domain.fieldRule('HR_Max_Capacity__c',{dataType:'Int',precision:4})));assert.equal(domain.validFile({size:1,name:'cv.txt'},2,['.pdf']),false);
 });
 
+test('active country selects fiscal rules for both input properties and submission',()=>{
+    for(const value of ['Li',"O'Connor",'Jean-Luc','Nguyễn','李明'])assert.equal(domain.issue(value,domain.rules.person),'');
+    for(const name of names('Tax_ID Company_Tax_ID CURP NSS Postal_Code')){
+        const metadata={[name]:{dataType:'String',length:24,createable:true}},input=control(name,'K1A 0B1',{dataset:{field:name}});
+        for(const [country,accepted] of [['mx',false],['CA',true]]){
+            const field=domain.describeInputs([name],metadata,{},[],false,country)[0];
+            assert.equal(new RegExp(field.props.pattern,'v').test(input.value),accepted);
+            assert.equal(domain.validateContainer({querySelectorAll:()=>[input]},{metadata,country}),accepted);
+        }
+        for(const value of ['a'.repeat(25),'AB<>CD'])assert.ok(domain.issue(value,domain.fieldRule(name,metadata[name],{country:'CA'})));
+    }
+});
+
 test('date, coordinate and compensation relationships reject invalid boundaries',()=>{
     for(const [low,high] of [['Start_Date','End_Date'],['Period_Start','Period_End'],['End_Date','Payment_Date'],['Hire_Date','Termination_Date']]){const [start,end]=names(low+' '+high);assert.ok(domain.recordErrors({[start]:'2026-03-01',[end]:'2026-02-28'})[end]);assert.deepEqual(domain.recordErrors({[start]:'2026-03-01',[end]:'2026-03-01'}),{});}
     assert.ok(domain.recordErrors({HR_Birth_Date__c:'2026-12-22'},'2026-12-22').HR_Birth_Date__c);assert.ok(domain.issue('2025-02-29',{type:'date'}));assert.equal(domain.issue('2024-02-29',{type:'date'}),'');assert.ok(domain.recordErrors({HR_Geo_Location__Latitude__s:0}).HR_Geo_Location__Longitude__s);assert.deepEqual(domain.recordErrors({HR_Start_Time__c:'22:00',HR_End_Time__c:'06:00'}),{});assert.ok(domain.recordErrors({HR_Min_Salary__c:20,HR_Max_Salary__c:10}).HR_Max_Salary__c);
+});
+
+test('branding distinguishes verified, default and an unavailable email diagnosis',()=>{
+    const Settings=load('hrAdminSettings',undefined,{LightningElement:class{},core:{},common:{},verifiedSender:'verified',defaultSender:'default',invalid:'unavailable'});
+    const view=new Settings();
+    for(const [status,label,error] of [[{},'',''],[{data:true},'verified',''],[{data:false},'default',''],[{error:true},'','unavailable']]){
+        view.senderStatus=status;assert.equal(view.senderLabel,label);assert.equal(view.senderError,error);
+    }
+});
+
+test('policy receipt is scoped to the current selection and late replies never restore an old receipt',async()=>{
+    const pending=[],Policy=load('hrPolicyCenter',undefined,{LightningElement:class{},NavigationMixin:base=>base,core:{ERR_ACCESS:'denied'},acknowledgements:args=>new Promise((resolve,reject)=>pending.push({args,resolve,reject}))});
+    const view=new Policy();view.selected='policy';await view.readReceipts();assert.equal(pending.length,0);view.self={data:{Id:'self'}};view.employeeId='first';
+    const first=view.readReceipts();view.employeeId='second';const second=view.readReceipts();assert.equal(view.disabled,true);
+    assert.deepEqual(pending.map(call=>call.args.employeeId),['first','second']);pending[1].resolve([{HR_Employee__c:'second'}]);await second;
+    pending[0].resolve([{HR_Employee__c:'first'}]);await first;assert.equal(view.receipt.HR_Employee__c,'second');assert.equal(view.disabled,true);
+    const denied=view.readReceipts();pending[2].reject(Error());await denied;assert.equal(view.receipt,undefined);assert.equal(view.readError,'denied');assert.equal(view.disabled,true);
 });
 
 test('report every visible control, skip disabled/hidden, focus first; clear errors on correction',()=>{
@@ -73,7 +113,7 @@ test('delegated confirmation blocks invalid PIN, clears it and invokes command o
 
 test('LDS edit preserves earlier steps, omits unchanged/immutable fields and normalizes payload',()=>{
     const object='HR_Employee__c',fields=names('First_Name Last_Name Email Phone Department Hire_Date Current_Salary Tax_ID');const metadata=Object.fromEntries(fields.map(name=>[name,{dataType:'String',length:80,updateable:true}]));metadata.HR_Current_Salary__c={dataType:'Currency',precision:16,scale:2,updateable:true};metadata.HR_Department__c={dataType:'Reference',updateable:false};
-    const view=modal({objectName:object,recordId:'employee',fields,info:{data:{fields:metadata}},record:{data:{fields:{}}},ready:true});let submitted,calls=0;
+    const view=modal({objectName:object,recordId:'employee',fields,info:{data:{fields:metadata}},record:{data:{fields:{}}},countryContext:{data:'MX'},ready:true});let submitted,calls=0;
     const inputs=view.formFields.map(field=>control(field.name,'',{dataset:{field:field.name},closest:()=>view.steps[view.stepIndex].fields.includes(field.name)?null:{}}));const first=inputs.find(el=>el.name==='HR_First_Name__c'),rfc=inputs.find(el=>el.name==='HR_Tax_ID__c');view.template={querySelectorAll:()=>inputs,querySelector:selector=>selector==='lightning-record-edit-form'?{submit(values){submitted=values;calls++;}}:null};
     first.value='X1';view.advance();assert.equal(view.stepIndex,0);first.value='María';view.changed({target:first});view.advance();view.previous();assert.equal(view.baseValues.HR_First_Name__c,'María');view.advance();view.advance();rfc.value='abc0101011x2';view.changed({target:rfc});view.confirm();view.confirm();assert.equal(calls,1);assert.deepEqual(submitted,{HR_First_Name__c:'María',HR_Tax_ID__c:'ABC0101011X2'});assert.equal(view.names.includes('HR_Department__c'),false);
 });
